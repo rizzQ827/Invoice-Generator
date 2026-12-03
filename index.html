@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.0.82</title>
-<!-- v1.0.82 -->
+<title>Invoice Generator · v1.0.83</title>
+<!-- v1.0.83 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2137,7 +2137,7 @@
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.0.82</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.0.83</div>
     </div>
   </div>
 
@@ -3260,7 +3260,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.0.82';
+const APP_VERSION = '1.0.83';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -8782,9 +8782,9 @@ function tmOpenForm(editId) {
     <div style="height:12px;"></div>`}
 
     <label class="cost-modal-label">Nama yang Tampil di Website</label>
-    <input class="input" id="tmName" placeholder="Contoh: Hendra Rusdianto" value="${t ? h(t.display_name || '') : ''}" oninput="tmFormPreview()">
+<div style="display:flex;gap:8px;"><select class="input" id="tmNameSapa" onchange="tmFormPreview()" style="width:86px;flex-shrink:0;"><option value="">Sapaan</option><option value="Pak"${t && sapaPisah(t.display_name).sapa === 'Pak' ? ' selected' : ''}>Pak</option><option value="Bu"${t && sapaPisah(t.display_name).sapa === 'Bu' ? ' selected' : ''}>Bu</option></select><input class="input" id="tmName" placeholder="Contoh: Hendra" value="${t ? h(sapaPisah(t.display_name).nama) : ''}" oninput="tmFormPreview()" style="flex:1;min-width:0;"></div>
     <div style="font-size:10.5px;color:#94a3b8;margin-top:5px;line-height:1.5;">
-      Boleh disamarkan kalau pelanggan tidak mau nama penuhnya muncul.
+      Wajib pakai Pak / Bu — di website tidak boleh nama polos. Nama boleh disamarkan kalau pelanggan tidak mau nama penuhnya muncul.
     </div>
 
     <div style="height:12px;"></div>
@@ -8852,7 +8852,8 @@ function tmOpenForm(editId) {
 // Patokan panjang kutipan — saran, bukan larangan. Kartu ringkas paling rapi
 // di 80–160 karakter; kartu besar (yang terbaru) masih muat sampai ~220.
 function tmFormPreview() {
-  const name  = (document.getElementById('tmName')    || {}).value || '';
+  const spn   = sapaBaca('tmName');
+  const name  = spn.nama ? `${spn.sapa || 'Pak/Bu'} ${spn.nama}` : '';
   const kab   = (document.getElementById('tmKab')     || {}).value || '';
   const quote = (document.getElementById('tmQuote')   || {}).value || '';
   const prod  = (document.getElementById('tmProduct') || {}).value || 'bata';
@@ -8891,7 +8892,7 @@ function tmPickInquiry(idStr) {
   const nm = document.getElementById('tmName');
   const kb = document.getElementById('tmKab');
   const pr = document.getElementById('tmProduct');
-  if (nm) nm.value = e.customer_name || '';
+  if (nm) sapaIsi('tmName', e.customer_name || '');
   // Format lokasi website: "Kabupaten — Kecamatan".
   if (kb) {
     const kab = cpBareName(e.kabupaten || '');
@@ -8915,7 +8916,9 @@ function tmSetRating(n) {
 }
 
 async function tmSave() {
-  const name    = (document.getElementById('tmName')    || {}).value?.trim() || '';
+  const spn     = sapaBaca('tmName');
+  if (!spn.sapa) { toast('Pilih sapaan Pak / Bu dulu', 'error'); return; }
+  const name    = spn.nama ? `${spn.sapa} ${spn.nama}` : '';
   const quote   = (document.getElementById('tmQuote')   || {}).value?.trim() || '';
   const kab     = (document.getElementById('tmKab')     || {}).value?.trim() || '';
   const product = (document.getElementById('tmProduct') || {}).value || 'bata';
@@ -9072,6 +9075,28 @@ async function rrLoadAll() {
   tmRenderList();
 }
 
+// v1.0.83: nama pelanggan di ulasan SELALU pakai Pak / Bu, jangan nama polos.
+// "Bpk. Joko" / "Bapak Joko" → {sapa:'Pak', nama:'Joko'}; "Ibu Siti" → {sapa:'Bu', ...}
+function sapaPisah(full) {
+  full = String(full || '').replace(/\s+/g, ' ').trim();
+  let m = full.match(/^(bpk\.?|bapak|pak)\s+/i);
+  if (m) return { sapa: 'Pak', nama: full.slice(m[0].length) };
+  m = full.match(/^(ibu|bu)\s+/i);
+  if (m) return { sapa: 'Bu', nama: full.slice(m[0].length) };
+  return { sapa: '', nama: full };
+}
+function sapaGabung(full) { const p = sapaPisah(full); return p.nama ? `${p.sapa ? p.sapa + ' ' : ''}${p.nama}` : ''; }
+function sapaIsi(id, full) {
+  const p = sapaPisah(full);
+  const s = document.getElementById(id + 'Sapa'), n = document.getElementById(id);
+  if (s) s.value = p.sapa; if (n) n.value = p.nama;
+}
+function sapaBaca(id) {
+  const s = ((document.getElementById(id + 'Sapa') || {}).value || '').trim();
+  const p = sapaPisah((document.getElementById(id) || {}).value || '');
+  return { sapa: s || p.sapa, nama: p.nama };
+}
+
 function rrUrl(r) { return `https://${WEBSITE_DOMAIN}/ulasan?t=${encodeURIComponent(r.token)}`; }
 function rrStatus(r) {
   if (r.used_at) return 'done';
@@ -9080,7 +9105,7 @@ function rrStatus(r) {
 }
 function rrWaText(r) {
   const prod = r.product === 'panel' ? 'Panel Lantai BRICON' : 'Bata Ringan BRICON';
-  const sapa = r.customer_name ? ` ${r.customer_name}` : '';
+  const sapa = r.customer_name ? ` ${sapaGabung(r.customer_name)}` : '';
   return `Halo${sapa}, terima kasih sudah order ${prod} di Bricon Partner 🙏\n\n` +
     `Boleh minta waktunya 1 menit untuk kasih ulasan? Cukup pilih bintang dan tulis sedikit pengalamannya di link ini:\n` +
     `${rrUrl(r)}\n\nUlasannya sangat membantu kami melayani lebih baik. Terima kasih!`;
@@ -9201,7 +9226,7 @@ function rrRenderList() {
     const sub = [cpProdLabel(r.product || 'bata'), r.kabupaten || '', `dibuat ${dt}`].filter(Boolean).join(' · ');
     return `<div class="rr-item">
       <div class="rr-main">
-        <div class="rr-name">${h(r.customer_name || '—')}</div>
+        <div class="rr-name">${h(sapaGabung(r.customer_name) || '—')}</div>
         <div class="rr-sub">${h(sub)}</div>
       </div>
       <span class="rr-tag ${st}">${lbl[st]}</span>
@@ -9246,8 +9271,8 @@ function rrOpenCreate() {
 
     <div style="height:12px;"></div>
     <label class="cost-modal-label">Nama Pelanggan</label>
-    <input class="input" id="rrName" placeholder="Contoh: Pak Hendra">
-    <div style="font-size:10.5px;color:#94a3b8;margin-top:5px;">Dipakai untuk menyapa di halaman ulasan. Pelanggan bisa mengganti nama yang tampil.</div>
+<div style="display:flex;gap:8px;"><select class="input" id="rrNameSapa"  style="width:86px;flex-shrink:0;"><option value="">Sapaan</option><option value="Pak">Pak</option><option value="Bu">Bu</option></select><input class="input" id="rrName" placeholder="Contoh: Hendra" style="flex:1;min-width:0;"></div>
+    <div style="font-size:10.5px;color:#94a3b8;margin-top:5px;">Wajib pilih Pak / Bu — dipakai untuk menyapa di halaman ulasan & WA. Pelanggan bisa mengganti nama yang tampil.</div>
 
     <div style="height:12px;"></div>
     <label class="cost-modal-label">Nomor WhatsApp</label>
@@ -9282,7 +9307,7 @@ function rrPick(idStr) {
   rrPickedInquiry = e ? id : null;
   if (!e) return;
   const set = (elId, v) => { const el = document.getElementById(elId); if (el) el.value = v; };
-  set('rrName', e.customer_name || '');
+  sapaIsi('rrName', e.customer_name || '');
   set('rrPhone', e.customer_phone || '');
   const kab = cpBareName(e.kabupaten || '');
   const kec = (e.kecamatan || '').trim();
@@ -9292,8 +9317,10 @@ function rrPick(idStr) {
 
 async function rrCreate() {
   const val = id => ((document.getElementById(id) || {}).value || '').trim();
-  const name = val('rrName');
-  if (!name) { toast('Nama pelanggan belum diisi', 'error'); return; }
+  const sp = sapaBaca('rrName');
+  if (!sp.sapa) { toast('Pilih sapaan Pak / Bu dulu', 'error'); return; }
+  if (!sp.nama) { toast('Nama pelanggan belum diisi', 'error'); return; }
+  const name = `${sp.sapa} ${sp.nama}`;
   const row = {
     user_id: CP_OWNER,
     inquiry_id: rrPickedInquiry,
