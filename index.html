@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.0.83</title>
-<!-- v1.0.83 -->
+<title>Invoice Generator · v1.0.84</title>
+<!-- v1.0.84 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2057,6 +2057,10 @@
   }
   .rr-msg { font-size: 11.5px; color: #475569; line-height: 1.6; white-space: pre-wrap; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 10px 12px; margin-top: 6px; }
   .tm-badge.fromlink { background: #ede9fe; color: #6d28d9; }
+  /* v1.0.84: ulasan ringkasan dari chat WA (bintang perkiraan) */
+  .tm-badge.ringkas { background: #dcfce7; color: #166534; }
+  .tm-prev-rk { display:inline-flex; align-items:center; gap:5px; align-self:flex-start; margin:2px 0 6px; padding:3px 8px; border-radius:999px; border:1px dashed rgba(255,255,255,.3); background:rgba(255,255,255,.07); font-size:10.5px; font-weight:600; color:rgba(255,255,255,.75); }
+  .tm-prev:not(.featured) .tm-prev-rk { border-color:#cbd5e1; background:#f8fafc; color:#475569; }
   .tm-badge.filtered { background: #fef3c7; color: #92400e; }
   .tm-act.pin { color: #1C1C1E; border-color: #F5C200; background: #FFF8DB; }
 
@@ -2137,7 +2141,7 @@
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.0.83</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.0.84</div>
     </div>
   </div>
 
@@ -3260,7 +3264,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.0.83';
+const APP_VERSION = '1.0.84';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -8658,17 +8662,31 @@ function tmInitials(name) {
 // persis dengan fungsi database ulasan_publik() yang dibaca website:
 //   tayang + izin nama + bintang >= minimal, urut: disematkan dulu, lalu
 //   (bintang tertinggi kalau dipilih), lalu terbaru; dipotong jumlah maksimal.
+// v1.0.84: nama tanpa Pak/Bu, untuk mencocokkan ringkasan chat dengan ulasan asli.
+function tmNamaInti(n) { return String(n || '').replace(/^\s*(pak|bapak|bpk\.?|bu|ibu)\s+/i, '').trim().toLowerCase(); }
+// Ringkasan chat otomatis tidak tampil kalau pelanggan yang sama (lokasi + nama sama)
+// sudah punya ulasan asli yang tayang. Sama dengan aturan di database ulasan_publik().
+function tmDigantikan(t) {
+  if (!t || t.source !== 'ringkasan_chat') return null;
+  let rq = []; try { if (Array.isArray(rrStore)) rq = rrStore; } catch (e) {}
+  return tmStore.find(a => a.id !== t.id && a.is_published && a.source !== 'ringkasan_chat'
+    && (a.kabupaten || '') === (t.kabupaten || '')
+    && (tmNamaInti(a.display_name) === tmNamaInti(t.display_name)
+        || tmNamaInti((rq.find(r => r.id === a.request_id) || {}).customer_name) === tmNamaInti(t.display_name))) || null;
+}
 function tmLiveList() {
   const rs = rsGet();
   return tmStore
-    .filter(t => t.is_published && t.consent_name && (t.rating == null ? 5 : Number(t.rating)) >= rs.min_rating)
+    .filter(t => t.is_published && t.consent_name && (t.rating == null ? 5 : Number(t.rating)) >= rs.min_rating && !tmDigantikan(t))
     .slice()
     .sort((a, b) => {
       if (!!b.is_pinned !== !!a.is_pinned) return b.is_pinned ? 1 : -1;
       if (rs.urutan === 'bintang' && Number(b.rating) !== Number(a.rating)) return Number(b.rating) - Number(a.rating);
       return new Date(b.created_at) - new Date(a.created_at);
     })
-    .slice(0, rs.max_tampil);
+    .slice(0, rs.max_tampil)
+    // website menaruh ulasan asli di atas ringkasan chat
+    .sort((a, b) => (a.source === 'ringkasan_chat') - (b.source === 'ringkasan_chat'));
 }
 // Baris mana yang jadi kartu besar gelap di website: urutan pertama tmLiveList().
 function tmFeaturedId() {
@@ -8686,8 +8704,9 @@ function tmPreviewHtml(t, featured) {
   return `<div class="tm-prev${featured ? ' featured' : ''}">
     <div class="tm-prev-tag">${featured ? '★ kartu besar — paling depan di website' : 'kartu ringkas'}</div>
     <span class="tm-prev-prod">${h(prod)}</span>
-    ${TM_SVG_KUTIP}
+    ${t.source === 'ringkasan_chat' ? '' : TM_SVG_KUTIP}
     <div class="tm-prev-stars"><span class="tm-stars">${tmStars(t.rating)}</span></div>
+    ${t.source === 'ringkasan_chat' ? '<span class="tm-prev-rk">Ringkasan dari chat WhatsApp · bintang perkiraan</span>' : ''}
     <div class="tm-prev-quote">${h(t.quote || '')}</div>
     <div class="tm-prev-foot">
       <span class="tm-prev-ic">${TM_SVG_ORANG}</span>
@@ -8715,6 +8734,8 @@ function tmRenderList() {
     const locked = !t.consent_name;
     const filtered = live && !locked && !liveIds.has(t.id);
     const fromLink = t.source === 'link';
+    const ringkas = t.source === 'ringkasan_chat';
+    const diganti = tmDigantikan(t);
     return `
     <div class="tm-item">
       <div class="tm-item-top">
@@ -8725,12 +8746,16 @@ function tmRenderList() {
         ${t.id === featId ? '<span class="tm-featured-flag">kartu besar</span>' : ''}
         ${t.is_pinned ? '<span class="tm-badge filtered">disematkan</span>' : ''}
         ${fromLink ? `<span class="tm-badge fromlink">${live ? 'dari link pelanggan' : 'baru dari pelanggan'}</span>` : ''}
-        ${filtered ? `<span class="tm-badge filtered">tersaring aturan</span>` : ''}
+        ${filtered && !diganti ? `<span class="tm-badge filtered">tersaring aturan</span>` : ''}
+        ${ringkas ? '<span class="tm-badge ringkas">ringkasan chat WA · bintang perkiraan</span>' : ''}
+        ${diganti ? '<span class="tm-badge filtered">digantikan ulasan asli</span>' : ''}
       </div>
       <div class="tm-item-sub">${cpProdLabel(t.product || 'bata')}${t.kabupaten ? ' · ' + h(t.kabupaten) : ''} · ${(t.quote || '').length} karakter</div>
       ${tmPreviewHtml(t, t.id === featId)}
       ${locked ? `<div class="tm-lock-note">Belum ada izin nama dari pelanggan — ulasan ini tidak bisa ditayangkan. Website memang hanya membaca baris yang izin namanya sudah tercatat.</div>` : ''}
-      ${filtered ? `<div class="tm-lock-note" style="color:#92400e;background:#fffbeb;border-color:#fde68a;">Statusnya tayang, tapi tidak muncul di website karena aturan: ${Number(t.rating) < rs.min_rating ? `bintangnya di bawah minimal ${tmRatingText(rs.min_rating)}` : `sudah lewat batas ${rs.max_tampil} ulasan`}.</div>` : ''}
+      ${ringkas && !diganti ? `<div class="tm-lock-note" style="color:#166534;background:#f0fdf4;border-color:#bbf7d0;">Ini bukan kata-kata pelanggan, tapi ringkasan dari chat WhatsApp. Di website diberi label "Ringkasan dari chat WhatsApp · bintang perkiraan". Begitu ${h(t.display_name || 'pelanggan ini')} mengisi ulasan sendiri lewat link dan ulasannya tayang, ringkasan ini otomatis tidak tampil lagi.</div>` : ''}
+      ${diganti ? `<div class="tm-lock-note" style="color:#475569;background:#f8fafc;border-color:#e2e8f0;">Tidak tampil di website karena ${h(t.display_name || 'pelanggan ini')} sudah punya ulasan asli yang tayang. Boleh dihapus.</div>` : ''}
+      ${filtered && !diganti ? `<div class="tm-lock-note" style="color:#92400e;background:#fffbeb;border-color:#fde68a;">Statusnya tayang, tapi tidak muncul di website karena aturan: ${Number(t.rating) < rs.min_rating ? `bintangnya di bawah minimal ${tmRatingText(rs.min_rating)}` : `sudah lewat batas ${rs.max_tampil} ulasan`}.</div>` : ''}
       <div class="tm-actions">
         <button class="tm-act${live ? '' : ' go'}"${locked ? ' disabled title="Belum ada izin nama dari pelanggan"' : ` onclick="tmTogglePublished(${t.id})"`}>${live ? 'Sembunyikan dari website' : 'Tampilkan di website'}</button>
         ${locked ? `<button class="tm-act consent" onclick="tmGrantConsent(${t.id})">Catat izin nama</button>` : ''}
@@ -8833,6 +8858,14 @@ function tmOpenForm(editId) {
     <div id="tmPrevBox" class="brw"></div>
 
     <label class="cp-checkline">
+      <input type="checkbox" id="tmRingkas" ${t && t.source === 'ringkasan_chat' ? 'checked' : ''} ${t && t.source === 'link' ? 'disabled' : ''} onchange="tmFormPreview()">
+      <span>
+        <span class="t">Ini ringkasan dari chat WhatsApp, bukan kata-kata pelanggan</span>
+        <span class="s">Website memberi label "Ringkasan dari chat WhatsApp · bintang perkiraan" dan tanda kutipnya dihilangkan. Otomatis tidak tampil lagi begitu pelanggan yang sama mengisi ulasan asli.</span>
+      </span>
+    </label>
+
+    <label class="cp-checkline">
       <input type="checkbox" id="tmConsent" ${t && t.consent_name ? 'checked' : ''}>
       <span>
         <span class="t">Pelanggan sudah mengizinkan namanya ditampilkan di website</span>
@@ -8879,6 +8912,7 @@ function tmFormPreview() {
       product: prod,
       rating: tmRating,
       quote: quote || 'Isi ulasannya akan tampil di sini.',
+      source: (document.getElementById('tmRingkas') || {}).checked ? 'ringkasan_chat' : '',
     }, false);
   }
 }
@@ -8923,6 +8957,8 @@ async function tmSave() {
   const kab     = (document.getElementById('tmKab')     || {}).value?.trim() || '';
   const product = (document.getElementById('tmProduct') || {}).value || 'bata';
   const consent = !!(document.getElementById('tmConsent') || {}).checked;
+  const ringkasEl = document.getElementById('tmRingkas');
+  const ringkas = !!(ringkasEl && ringkasEl.checked);
   if (!name)  { toast('Nama yang tampil belum diisi', 'error'); return; }
   if (!quote) { toast('Isi ulasan belum diisi', 'error'); return; }
 
@@ -8942,6 +8978,7 @@ async function tmSave() {
         display_name: name, kabupaten: kab, rating: tmRating, quote, product,
         consent_name: consent,
         is_published: consent ? cur.is_published : false,   // tanpa izin, tidak boleh tayang
+        ...(cur.source === 'link' ? {} : { source: ringkas ? 'ringkasan_chat' : 'manual' }),
         updated_at: new Date().toISOString(),
       };
       const { data, error } = await _sb.from('testimonials').update(patch).eq('id', tmEditId).select().single();
@@ -8958,6 +8995,7 @@ async function tmSave() {
         product,
         consent_name: consent,
         is_published: false,
+        source: ringkas ? 'ringkasan_chat' : 'manual',
       };
       const { data, error } = await _sb.from('testimonials').insert(row).select().single();
       if (error) { console.error(error); toast('Gagal menyimpan ulasan', 'error'); return; }
