@@ -9143,10 +9143,11 @@ function rrStatus(r) {
 }
 function rrWaText(r) {
   const prod = r.product === 'panel' ? 'Panel Lantai BRICON' : 'Bata Ringan BRICON';
-  const sapa = r.customer_name ? ` ${sapaGabung(r.customer_name)}` : '';
-  return `Halo${sapa}, terima kasih sudah order ${prod} di Bricon Partner 🙏\n\n` +
-    `Boleh minta waktunya 1 menit untuk kasih ulasan? Cukup pilih bintang dan tulis sedikit pengalamannya di link ini:\n` +
-    `${rrUrl(r)}\n\nUlasannya sangat membantu kami melayani lebih baik. Terima kasih!`;
+  const nm = r.customer_name ? sapaGabung(r.customer_name) : '';
+  const sapa = nm ? ` ${nm}` : ' Kak';
+  return `Halo${sapa}, ${prod} dari Bricon Partner sudah sampai ya. Semoga lancar bangunnya 🙏\n\n` +
+    `Boleh minta waktunya 1 menit untuk kasih bintang dan cerita singkat pengalamannya? Cukup lewat link ini:\n` +
+    `${rrUrl(r)}\n\nUlasannya sangat membantu kami melayani lebih baik. Boleh diisi ya, ${nm || 'Kak'}?`;
 }
 
 // ── Aturan tampil ────────────────────────────────────────────
