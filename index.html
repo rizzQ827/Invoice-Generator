@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.3.0</title>
-<!-- v1.3.0 -->
+<title>Invoice Generator · v1.3.1</title>
+<!-- v1.3.1 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2403,7 +2403,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.3.0</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.3.1</div>
     </div>
   </div>
 
@@ -3551,7 +3551,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -10145,7 +10145,7 @@ function renderPriceSuggestion() {
           <div class="sugg-ico">${iconInfo}</div>
           <div style="min-width:0;">
             <div class="sugg-title">Harga Loco (Ambil Pabrik)</div>
-            <div class="sugg-sub">Belum ada Harga Ambil Pabrik tercatat untuk ${h(BRAND_PRODUCT_NAME[currentBrand] || currentBrand)} ${prodName}. Isi dulu di tab Cost.</div>
+            <div class="sugg-sub">Belum ada Harga Ambil Pabrik tercatat untuk ${h(BRAND_PRODUCT_NAME[currentBrand] || currentBrand)} ${prodName}. Isi dulu di tab Data › Harga Pabrik.</div>
           </div>
         </div>`;
       return;
@@ -10574,7 +10574,7 @@ function renderProfitStats() {
       <div class="stat-empty">
         Belum ada invoice yang tercatat keuntungannya.<br>
         Statistik mulai terisi otomatis setelah kamu menyimpan invoice
-        dengan harga patokan yang sudah diisi di halaman Cost.
+        dengan harga patokan yang sudah diisi di tab Data.
       </div>`;
     return;
   }
