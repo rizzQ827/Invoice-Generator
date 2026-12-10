@@ -9,7 +9,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.Canvas
+import android.graphics.CornerPathEffect
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
@@ -41,6 +43,7 @@ class OverlayService : Service() {
         const val ACT_STOP = "stop"
         const val ACT_REFRESH = "refresh"
         @Volatile var running = false
+        @Volatile var instance: OverlayService? = null
         fun start(ctx: Context) {
             if (!Settings.canDrawOverlays(ctx)) return
             val i = Intent(ctx, OverlayService::class.java)
@@ -63,6 +66,7 @@ class OverlayService : Service() {
     override fun onCreate() {
         super.onCreate()
         running = true
+        instance = this
         wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         goForeground()
         readPrefs()
@@ -82,6 +86,7 @@ class OverlayService : Service() {
 
     override fun onDestroy() {
         running = false
+        instance = null
         removeTab()
         panelRoot?.let { if (panelShown) try { wm.removeView(it) } catch (_: Exception) {} }
         panelWeb?.destroy()
@@ -133,6 +138,18 @@ class OverlayService : Service() {
         val v = TabView(this, side == "kiri")
         tab = v; tabLp = lp
         try { wm.addView(v, lp) } catch (_: Exception) { tab = null }
+        refreshVisibility()
+    }
+
+    /** Tab hanya tampil saat WhatsApp / WA Bisnis terbuka (kalau deteksi chat aktif). */
+    fun refreshVisibility() {
+        val show = !WaWatch.on || WaWatch.inWa || panelShown
+        tab?.post { tab?.visibility = if (show) View.VISIBLE else View.GONE; tab?.invalidate() }
+    }
+
+    fun onChat(t: String) {
+        tab?.post { tab?.invalidate() }
+        if (panelShown) panelWeb?.post { panelWeb?.evaluateJavascript("try{pwMiniChat(" + JSONObject.quote(t) + ")}catch(e){}", null) }
     }
 
     private fun removeTab() {
@@ -170,16 +187,25 @@ class OverlayService : Service() {
             override fun onLongPress(e: MotionEvent) { if (!dragging) onGesture("tahan") }
         })
 
+        private val pGreen = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1F8A4C.toInt() }
+        private val path = Path()
+        init { pInk.pathEffect = CornerPathEffect(Web.dp(ctx, 4f).toFloat()) }
+
+        /** Trapesium: alas panjang menempel di tepi layar, sisi pendek menghadap ke dalam. */
         override fun onDraw(c: Canvas) {
             val w = width.toFloat(); val h = height.toFloat()
-            val bw = Web.dp(context, 7f).toFloat(); val bh = h - Web.dp(context, 20f)
-            val x0 = if (left) 0f else w - bw
-            r.set(x0 - bw, (h - bh) / 2, x0 + bw, (h + bh) / 2)
-            c.drawRoundRect(r, bw, bw, pInk)
-            val sw = Web.dp(context, 2.5f).toFloat(); val sh = bh * 0.34f
-            val cx = if (left) bw * 0.5f else w - bw * 0.5f
+            val depth = Web.dp(context, 11f).toFloat()
+            val base = h - Web.dp(context, 8f); val top = base * 0.62f
+            val y0 = (h - base) / 2; val y1 = (h + base) / 2; val t0 = (h - top) / 2; val t1 = (h + top) / 2
+            val edge = if (left) -2f else w + 2f
+            val inner = if (left) depth else w - depth
+            path.reset()
+            path.moveTo(edge, y0); path.lineTo(inner, t0); path.lineTo(inner, t1); path.lineTo(edge, y1); path.close()
+            c.drawPath(path, pInk)
+            val sw = Web.dp(context, 2.5f).toFloat(); val sh = top * 0.5f
+            val cx = if (left) depth * 0.5f else w - depth * 0.5f
             r.set(cx - sw / 2, (h - sh) / 2, cx + sw / 2, (h + sh) / 2)
-            c.drawRoundRect(r, sw, sw, pRed)
+            c.drawRoundRect(r, sw, sw, if (WaWatch.chat.isNotEmpty()) pGreen else pRed)
         }
 
         override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -245,7 +271,7 @@ class OverlayService : Service() {
         val h = (resources.displayMetrics.heightPixels * 0.86f).toInt()
         root.addView(card, FrameLayout.LayoutParams(-1, h, Gravity.BOTTOM))
         panelRoot = root; panelCard = card; panelWeb = web
-        web.loadUrl(Web.BASE + "?mini=1&go=" + android.net.Uri.encode(firstAction))
+        web.loadUrl(Web.BASE + "?mini=1&go=" + android.net.Uri.encode(firstAction) + "&chat=" + android.net.Uri.encode(WaWatch.chat))
     }
 
     fun showPanel(a: String) {
@@ -258,6 +284,7 @@ class OverlayService : Service() {
         lp.gravity = Gravity.BOTTOM
         try { wm.addView(panelRoot, lp) } catch (_: Exception) { return }
         panelShown = true
+        refreshVisibility()
         panelCard?.let { c ->
             c.translationY = resources.displayMetrics.heightPixels.toFloat()
             c.animate().translationY(0f).setDuration(320).setInterpolator(android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f)).start()
@@ -266,7 +293,7 @@ class OverlayService : Service() {
     }
 
     private fun runAction(a: String) {
-        val js = "(function(){try{PWS.load();pwClose();pwMiniRender();" + (if (a != "menu") "pwMiniGo('" + a.replace("'", "") + "');" else "") + "}catch(e){}})()"
+        val js = "(function(){try{PWS.load();pwClose();pwMiniChat(" + JSONObject.quote(WaWatch.chat) + ");" + (if (a != "menu") "pwMiniGo('" + a.replace("'", "") + "');" else "") + "}catch(e){}})()"
         panelWeb?.evaluateJavascript(js, null)
     }
 
@@ -274,6 +301,7 @@ class OverlayService : Service() {
         val root = panelRoot ?: return
         if (!panelShown) return
         panelShown = false
+        refreshVisibility()
         val card = panelCard
         if (card == null) { try { wm.removeView(root) } catch (_: Exception) {}; return }
         card.animate().translationY(card.height.toFloat()).setDuration(220).withEndAction {

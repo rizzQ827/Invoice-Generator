@@ -1,1 +1,5 @@
-<resources><string name="app_name">Invoice Maker</string></resources>
+<resources>
+    <string name="app_name">Invoice Maker</string>
+    <string name="a11y_name">Pendamping WA (deteksi chat)</string>
+    <string name="a11y_desc">Dipakai hanya untuk dua hal: memunculkan tab pendamping saat WhatsApp atau WhatsApp Bisnis dibuka, dan membaca NAMA lawan chat di bagian atas layar chat supaya menu menyesuaikan pembeli itu. Isi pesan tidak dibaca, tidak disimpan, dan tidak ada yang dikirim otomatis.</string>
+</resources>

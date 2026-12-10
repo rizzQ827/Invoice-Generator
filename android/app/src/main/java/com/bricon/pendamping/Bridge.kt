@@ -134,4 +134,22 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
             ctx.startActivity(i)
         }
     }
+
+    @JavascriptInterface fun a11yOn(): Boolean = WaWatch.on
+
+    @JavascriptInterface fun openA11y() {
+        main.post {
+            try { ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+            Toast.makeText(ctx, "Cari \"Pendamping WA (deteksi chat)\" lalu nyalakan", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @JavascriptInterface fun chatNow(): String = if (WaWatch.inWa) WaWatch.chat else ""
+
+    /** Cadangan database ke Download/Invoice Maker/Cadangan (file per hari, ditimpa). */
+    @JavascriptInterface fun backupWrite(name: String, json: String) {
+        Thread { try { Backup.write(ctx, name, json) } catch (_: Exception) {} }.start()
+    }
+
+    @JavascriptInterface fun backupInfo(): String = Backup.info(ctx)
 }
