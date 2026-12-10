@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.1.0</title>
-<!-- v1.1.0 -->
+<title>Invoice Generator · v1.1.1</title>
+<!-- v1.1.1 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2144,6 +2144,60 @@ body.ds-v2 .sync-dot.ok{background:#e4f3ea;color:#1f6b3e}
 body.ds-v2 .sync-dot.wait{background:#fff3cc;color:#7a5600}
 @media(max-width:520px){body.ds-v2 .sync-chip .t{display:none}
 body.ds-v2 .sync-chip{padding:0 8px}}
+body.ds-v2 .mode-tab-bar{background:var(--ds-sand)!important;border-radius:999px!important;padding:4px!important}
+body.ds-v2 .mode-tab-bar .mode-tab{border-radius:999px!important;color:var(--ds-mute)}
+body.ds-v2 .mode-tab-bar .mode-tab.active{color:#fff!important}
+body.ds-v2 .price-mode-switch .price-mode-slider{background:var(--ds-ink)!important;border-radius:999px!important;box-shadow:none!important;transition:left .5s var(--ds-spring),width .5s var(--ds-spring)!important}
+body.ds-v2 .price-mode-tab{border-radius:999px!important;font-size:12.5px!important;font-weight:500!important;color:var(--ds-mute)!important;padding:9px 6px!important}
+body.ds-v2 .price-mode-tab.active{color:#fff!important;font-weight:600!important}
+body.ds-v2 .cost-tabbar{background:var(--ds-sand)!important;border-radius:999px!important}
+body.ds-v2 .cost-tab{border-radius:999px!important;font-weight:500!important;color:var(--ds-mute)!important}
+body.ds-v2 .cost-tab.active{background:var(--ds-ink)!important;color:#fff!important;box-shadow:none!important}
+body.ds-v2 .il-toggle-btn{border-radius:999px!important}
+body.ds-v2 .item-row{background:var(--ds-paper)!important;border:1px solid var(--ds-line)!important;border-radius:18px!important;padding:14px!important}
+body.ds-v2 .item-row:hover{background:var(--ds-paper)!important;border-color:rgba(23,23,26,.2)!important}
+body.ds-v2 .row-badge{font-family:var(--ds-font)!important;border-radius:999px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;background:#fff!important;border:1px solid var(--ds-line)!important;color:var(--ds-ink)!important;padding:3px 10px!important}
+body.ds-v2 .bata-subtotal,body.ds-v2 .panel-subtotal{font-family:var(--ds-font)!important;font-size:12px!important;color:var(--ds-mute)!important}
+body.ds-v2 .remove-btn,body.ds-v2 .history-card-delete,body.ds-v2 .cp-group-del,body.ds-v2 .il-restrict-del,body.ds-v2 .tm-act{border-radius:999px!important;padding:4px 12px!important;font-weight:500!important;background:#fff!important;border:1px solid rgba(180,35,24,.22)!important;color:#b42318!important}
+body.ds-v2 .add-btn,body.ds-v2 .add-btn-bold,body.ds-v2 .hist-action-btn,body.ds-v2 .cost-btn{border-radius:999px!important;border:1px solid rgba(23,23,26,.16)!important;background:#fff!important;color:var(--ds-ink)!important;font-weight:600!important;box-shadow:none!important}
+body.ds-v2 .add-btn:hover,body.ds-v2 .add-btn-bold:hover,body.ds-v2 .hist-action-btn:hover,body.ds-v2 .cost-btn:hover{border-color:var(--ds-ink)!important}
+body.ds-v2 .hist-action-btn{height:44px;justify-content:center}
+body.ds-v2 .hist-action-btn.danger{color:#b42318!important}
+body.ds-v2 #mortarPromoBtn{height:44px;background:#FFF8D6!important;border:1px solid rgba(199,138,0,.35)!important;color:#5c4300!important}
+body.ds-v2 .calc-badge{font-family:var(--ds-font)!important;font-size:13px!important;border-radius:999px!important;background:#fff!important;border:1px solid var(--ds-line)!important;color:var(--ds-ink)!important;padding:10px 16px!important}
+body.ds-v2 .btn-primary{height:52px;padding:0 18px!important;font-weight:600!important;font-size:15px!important;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:none!important;transform:none}
+body.ds-v2 .btn-green{background:var(--ds-ink)!important;color:#fff!important}
+body.ds-v2 .btn-green:hover:not(:disabled){background:#000!important;transform:none!important}
+body.ds-v2 .btn-copy{background:#fff!important;color:var(--ds-ink)!important;border:1px solid rgba(23,23,26,.16)!important;filter:none!important}
+body.ds-v2 .btn-copy:disabled{opacity:.55;background:transparent!important}
+body.ds-v2 .btn-copy.copied,body.ds-v2 .btn-sales.copied{background:#1f8a4c!important;color:#fff!important;border-color:#1f8a4c!important}
+body.ds-v2 .btn-sales{background:var(--brand-color)!important;color:#fff!important;filter:none!important}
+body.ds-v2 .btn-recalc{background:#fff!important;border:1px solid rgba(199,138,0,.45)!important;color:#7a5600!important}
+body.ds-v2 .il-primary-add{height:52px!important;border-radius:999px!important;background:var(--ds-ink)!important;box-shadow:none!important;font-weight:600!important;font-family:var(--ds-font)!important}
+body.ds-v2 .csec-chip{height:40px!important;font-weight:500!important;color:var(--ds-mute)!important;border-color:var(--ds-line)!important}
+body.ds-v2 .csec-chip.active{background:var(--ds-ink)!important;border-color:var(--ds-ink)!important;color:#fff!important;box-shadow:none!important}
+body.ds-v2 .il-status-chip{border-width:1px!important;font-weight:500!important;font-size:12.5px!important;padding:8px 14px!important}
+body.ds-v2 .il-status-chip.active[data-st="all"]{background:var(--ds-ink)!important;border-color:var(--ds-ink)!important}
+body.ds-v2 .hist-chip{border-width:1px!important;font-weight:500!important;padding:7px 14px 7px 10px!important;border-radius:999px!important}
+body.ds-v2 .hist-chip .chip-box{border-radius:999px!important}
+body.ds-v2 .cost-cycle{border-radius:20px!important;border-color:var(--ds-line)!important}
+body.ds-v2 .stat-section-title,body.ds-v2 .hist-filter-label,body.ds-v2 .cost-card-title{font-family:var(--ds-font)!important;text-transform:none!important;letter-spacing:0!important;font-size:14px!important;font-weight:600!important;color:var(--ds-ink)!important}
+body.ds-v2 .hist-filter-label{font-size:12.5px!important;color:var(--ds-mute)!important;font-weight:500!important}
+body.ds-v2 .label-field{font-family:var(--ds-font);font-weight:500;color:var(--ds-mute)}
+body.ds-v2 button[onclick="doChangePassword()"],body.ds-v2 button[onclick="doLogout()"]{height:50px!important;border-radius:999px!important;font-family:var(--ds-font)!important;font-weight:600!important;font-size:14.5px!important}
+body.ds-v2 button[onclick="doChangePassword()"]{background:#fff!important;border-color:rgba(23,23,26,.16)!important;color:var(--ds-ink)!important}
+body.ds-v2 button[onclick="doLogout()"]{background:#fff!important;border-color:rgba(180,35,24,.25)!important;color:#b42318!important}
+body.ds-v2 .history-card{border-radius:var(--ds-r)!important;border-color:var(--ds-line)!important;padding:18px 18px 16px!important}
+body.ds-v2 .history-card::before{display:none!important}
+body.ds-v2 .history-card .hc-wm{position:absolute;top:-26px;right:-22px;width:140px;height:140px;color:var(--ds-ink);opacity:.08;pointer-events:none;z-index:0}
+body.ds-v2 .history-card[data-brand] .hc-wm{color:var(--hc-c,var(--ds-ink))}
+body.ds-v2 .history-card[data-brand="bricon"]{--hc-c:#D42B2B}
+body.ds-v2 .history-card[data-brand="citicon"]{--hc-c:#0E7A3E}
+body.ds-v2 .history-card[data-brand="grandel"]{--hc-c:#b7860b}
+body.ds-v2 .history-card>*{position:relative;z-index:1}
+body.ds-v2 .history-card>.hc-wm{position:absolute;z-index:0}
+body.ds-v2 .footer-credit{font-family:var(--ds-font)}
+body.ds-v2 .preview-scroll>div:first-child>span:first-child{text-transform:none!important;letter-spacing:0!important;font-family:var(--ds-font);font-size:12.5px!important;font-weight:600!important;color:var(--ds-ink)!important}
 html:has(body.ds-v2){background:#F3F1EC}
 </style>
 <style id="pw-css">
@@ -2331,7 +2385,7 @@ html:has(body.ds-v2){background:#F3F1EC}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.1.0</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.1.1</div>
     </div>
   </div>
 
@@ -3479,7 +3533,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.1.0';
+const APP_VERSION = '1.1.1';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -11952,6 +12006,9 @@ async function pwInvRetry() {
   const p = pwInvPending(); if (!p.length || !navigator.onLine) return;
   for (const e of p) await sbUpsertInvoiceForUser(e);
 }
+// ikon garis bata & panel (watermark kartu riwayat)
+const PW_WM_BATA = '<svg class="hc-wm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 24 32 12l26 12-26 12z"/><path d="M6 24v16l26 12V36"/><path d="M58 24v16L32 52"/></svg>';
+const PW_WM_PANEL = '<svg class="hc-wm" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 34 40 16l20 8-36 18z"/><path d="M4 34v6l20 8v-6"/><path d="M60 24v6L24 48"/><path d="M9 36l36-18M14 38l36-18M19 40l36-18" opacity=".6"/></svg>';
 const _pwOrigRenderHistory = renderHistory;
 renderHistory = function () {
   _pwOrigRenderHistory.apply(this, arguments);
@@ -11959,6 +12016,10 @@ renderHistory = function () {
   const pend = new Set(pwInvPending().map(e => String(e.id)));
   document.querySelectorAll('#history-grid .history-card').forEach(card => {
     const m = (card.getAttribute('onclick') || '').match(/loadFromHistory\((\d+)\)/); if (!m) return;
+    if (!card.querySelector('.hc-wm')) {
+      const en = (getHistory() || []).find(x => String(x.id) === m[1]);
+      card.insertAdjacentHTML('afterbegin', (en && en.mode === 'panel' ? PW_WM_PANEL : PW_WM_BATA));
+    }
     if (card.querySelector('.sync-dot')) return;
     const loc = pend.has(m[1]);
     const d = document.createElement('div');
