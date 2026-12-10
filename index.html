@@ -2831,16 +2831,16 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
         <div class="csec-strip" id="csecStrip"></div>
       </div>
 
-      <!-- ── Section: Catatan Tanya Harga ── -->
+      <!-- ── Section: Catatan Modal ── -->
       <div data-csec="catatan">
         <div class="cost-card">
           <button class="il-primary-add" onclick="ilOpenAdd()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            Catat Kejadian Tanya Harga
+            Catat Modal
           </button>
 
           <div class="cost-card-title" style="margin-top:16px;">
-            <span>Catatan Tanya Harga</span>
+            <span>Catatan Modal</span>
           </div>
           <div class="il-status-filter" id="ilStatusFilter">
             <button class="il-status-chip active" data-st="all" onclick="ilSetFilter('all')">Semua</button>
@@ -2958,7 +2958,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
       <!-- ── Section: Peta Sebaran ── -->
       <div data-csec="peta">
         <div class="cost-card">
-          <div class="cost-card-title">Peta Sebaran Tanya Harga</div>
+          <div class="cost-card-title">Peta Sebaran Catatan Modal</div>
           <div id="ilMapWrap"></div>
           <div id="ilMapDetail"></div>
         </div>
@@ -2978,7 +2978,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
         <div class="cost-card">
           <div class="cost-card-title">Daftar Larangan / Limitasi Truk</div>
           <div style="font-size:11px;color:#94a3b8;margin-bottom:10px;line-height:1.5;">
-            Daerah di sini otomatis muncul sebagai peringatan begitu kamu pilih kecamatan yang cocok saat mencatat kejadian Tanya Harga.
+            Daerah di sini otomatis muncul sebagai peringatan begitu kamu pilih kecamatan yang cocok saat mengisi Catatan Modal.
           </div>
           <div id="ilRestrictionList"></div>
           <button class="plog-add-btn" onclick="ilOpenAddRestriction()">
@@ -3001,7 +3001,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
     </button>
     <div class="min-w-0 flex-1">
-      <div class="text-[15px] font-bold text-slate-900 truncate leading-tight">Semua Catatan Tanya Harga</div>
+      <div class="text-[15px] font-bold text-slate-900 truncate leading-tight">Semua Catatan Modal</div>
     </div>
   </header>
   <main class="flex-1 overflow-auto" style="background:#f8fafc;">
@@ -3711,7 +3711,7 @@ let isReadOnly = false;
 let _viewingHistoryDetail = false; // v1.0.37: true saat main-view menampilkan invoice dari history (walau sudah di-Edit)
 let _currentEntryId = null; // v1.0.37: id entry history yang sedang dibuka/diedit (null = invoice baru)
 // v1.0.58 (#11): sekali pakai — kalau true, modal invoice ini TIDAK memakai
-// angka lama yang dibekukan, melainkan dihitung ulang dari catatan Tanya Harga.
+// angka lama yang dibekukan, melainkan dihitung ulang dari Catatan Modal.
 let _forceProfitRecalc = false;
 
 // ════════════════════════════════════════════════════════════════
@@ -3824,7 +3824,7 @@ function samePhone(a, b) {
   return ta.length === 9 && ta === tb;
 }
 
-// Cari catatan Tanya Harga milik customer ini (berdasarkan nomor WA).
+// Cari Catatan Modal milik customer ini (berdasarkan nomor WA).
 // Kalau ada beberapa, ambil yang paling baru & yang modalnya sudah terisi.
 function ilFindByPhone(phone, brand, product, addrText) {
   const phones = Array.isArray(phone) ? phone.filter(Boolean) : (phone ? [phone] : []);
@@ -3897,7 +3897,7 @@ function normalizePhone(raw) {
 }
 
 // v1.0.58 (#3): invoice punya dua kolom nomor — utama & cadangan (sopir).
-// Catatan Tanya Harga dianggap milik customer ini kalau nomornya cocok dengan
+// Catatan Modal dianggap milik customer ini kalau nomornya cocok dengan
 // SALAH SATU dari dua nomor itu. Dulu cuma nomor utama, jadi kalau yang nanya
 // pakai nomor sopir rantainya putus.
 function invoicePhones() {
@@ -4148,9 +4148,9 @@ function initAppUI() {
   updatePhonePreview();
   updatePreview();
 
-  // v1.0.57: catatan Tanya Harga ikut dimuat sejak awal. Dulu baru dimuat kalau
+  // v1.0.57: Catatan Modal ikut dimuat sejak awal. Dulu baru dimuat kalau
   // tab Cost dibuka, jadi kartu History sempat menulis "modal dari perkiraan
-  // daerah" padahal sebenarnya ada catatan Tanya Harga-nya.
+  // daerah" padahal sebenarnya ada Catatan Modal-nya.
   if (costEnabled()) {
     ilLoadAll().then(() => renderHistory());
   } else {
@@ -5342,7 +5342,7 @@ function checkOpenInquiryForCustomer() {
   const hit = ilPickByAddr(cand, currentInvoiceAddr());
   if (!hit || _lastNanyaHit === hit.id) return;
   _lastNanyaHit = hit.id;
-  toast(`💬 ${hit.customer_name || 'Customer ini'} masih berstatus "Nanya" di Tanya Harga — mau dijadiin Closing?`, 'info');
+  toast(`💬 ${hit.customer_name || 'Customer ini'} masih berstatus "Nanya" di Catatan Modal — mau dijadiin Closing?`, 'info');
 }
 
 let _lastDeadWarn = null;
@@ -6003,7 +6003,7 @@ function ilRenderRestrictions() {
 function ilOpenAddRestriction() {
   costModal(`
     <div class="cost-modal-title">Tambah Daerah Larangan/Limitasi</div>
-    <div class="cost-modal-sub">Pilih daerahnya, sama seperti isi Catatan Tanya Harga. Kosongkan kecamatan/desa kalau larangannya berlaku lebih luas.</div>
+    <div class="cost-modal-sub">Pilih daerahnya, sama seperti isi Catatan Modal. Kosongkan kecamatan/desa kalau larangannya berlaku lebih luas.</div>
 
     <label class="cost-modal-label">Lokasi</label>
     <div class="il-region-row">
@@ -6220,7 +6220,7 @@ function ilOpenAdd() {
   ilFormPickup = 'franco';
   ilFormBataSize = '10cm'; // v1.0.58: default selalu 10cm tiap buka form baru
   costModal(`
-    <div class="cost-modal-title">Catat Kejadian Tanya Harga</div>
+    <div class="cost-modal-title">Catat Modal</div>
     <div class="cost-modal-sub">Isi sebisanya dulu — harga & profit boleh nanti kalau belum dijawab Pak Bima.</div>
 
     <label class="cost-modal-label">Cara Ambil Barang</label>
@@ -6672,7 +6672,7 @@ async function ilSetStatus(id, status) {
 }
 
 // v1.0.56: dipanggil tiap invoice disimpan — kalau nomor WA-nya cocok dengan
-// catatan Tanya Harga yang masih "Nanya", otomatis jadikan Closing & isi nama+
+// Catatan Modal yang masih "Nanya", otomatis jadikan Closing & isi nama+
 // sapaan dari invoice. Kalau catatan itu sudah pernah diedit manual (name_locked),
 // nama yang manual itu yang menang, nggak ditimpa.
 async function ilAutoCloseMatchingInquiry(entry) {
@@ -6735,7 +6735,7 @@ async function ilAutoCloseMatchingInquiry(entry) {
   const saved = await ilUpdateEntry(hit.id, patch);
   if (saved) {
     ilRenderAll();
-    toast(`✓ Tanya Harga "${saved.customer_name || 'catatan ini'}" otomatis jadi Closing`);
+    toast(`✓ Catatan Modal "${saved.customer_name || 'catatan ini'}" otomatis jadi Closing`);
   }
 }
 
@@ -6897,7 +6897,7 @@ function recomputeProfitForEntry(entry, inq) {
   };
 }
 
-// Dipanggil setelah catatan Tanya Harga baru berhasil disimpan.
+// Dipanggil setelah Catatan Modal baru berhasil disimpan.
 async function applyPendingProfitFix(newInq) {
   if (!_pendingProfitFixId) return;
   const invoiceId = _pendingProfitFixId;
@@ -6982,7 +6982,7 @@ function ilOrderFromInquiry(id) {
   if (e.product === 'bata' && !vol) kurang.push('jumlah kubik');
   toast(kurang.length
     ? `✓ Form terisi dari catatan — tinggal lengkapi ${kurang.join(', ')}`
-    : '✓ Form terisi lengkap dari catatan Tanya Harga');
+    : '✓ Form terisi lengkap dari Catatan Modal');
 }
 
 function ilSuggestContactName(e) {
@@ -7010,7 +7010,7 @@ function ilCopyEntry(id) {
 //    terakhir — aturan yang sama dengan samePhone()), bukan per catatan.
 //    Jadi sekali ditandai, semua catatan, kontak, dan invoice dengan nomor
 //    itu ikut kelihatan merahnya.
-//  • Nomor dobel = satu nomor WA punya lebih dari satu catatan Tanya Harga.
+//  • Nomor dobel = satu nomor WA punya lebih dari satu Catatan Modal.
 //    Belum tentu salah: bisa order ulang (contoh Ibu Asriani, 3 & 15 Agustus).
 //    Yang dianggap "kemungkinan dobel" = sama-sama masih Nanya untuk merek &
 //    produk yang sama, atau dibuat berselisih ≤ 2 hari. Data TIDAK dihapus
@@ -9067,7 +9067,7 @@ function tmOpenForm(editId) {
   tmRating = t ? tmClampRating(t.rating) : 5;
   tmPickedInquiry = t ? (t.inquiry_id || null) : null;
 
-  // Dropdown pelanggan diambil dari catatan Tanya Harga yang sudah Closing —
+  // Dropdown pelanggan diambil dari Catatan Modal yang sudah Closing —
   // supaya tidak salah orang. Tetap boleh diisi manual tanpa memilih.
   const closings = ilStore
     .filter(e => ilNormStatus(e.status) === 'closing')
@@ -9925,7 +9925,7 @@ function costRegionInfo(key) {
 }
 
 /**
- * Saran harga untuk sebuah daerah, diambil dari catatan Tanya Harga terakhir
+ * Saran harga untuk sebuah daerah, diambil dari Catatan Modal terakhir
  * di kabupaten itu (bukan aturan tetap — cuma referensi histori).
  * v1.0.47: tidak ada lagi "harga patokan" tersimpan — modal ambil sendiri pun
  * sekarang hanya tersedia kalau pernah dicatat di Tanya Harga.
@@ -9947,7 +9947,7 @@ function costQuote(regionKey) {
       .sort((a, b) => b.effective_date < a.effective_date ? -1 : (b.effective_date > a.effective_date ? 1 : b.id - a.id))[0];
     if (!fp) return { modal: 0, markup: 0, jual: 0, noHistory: true, pickup, via: 'pabrik' };
 
-    // Margin loco diambil dari catatan Tanya Harga TERAKHIR yang pickup_method-nya
+    // Margin loco diambil dari Catatan Modal TERAKHIR yang pickup_method-nya
     // "ambil" (brand+produk sama) — modalnya sendiri TIDAK dipakai dari sini,
     // karena Harga Ambil Pabrik yang barusan lebih update.
     const marginHist = ilStore
@@ -10069,7 +10069,7 @@ function checkModalTrackable() {
   }
 }
 
-// v1.0.61: buka form "Catat Kejadian Tanya Harga", terisi otomatis dari data
+// v1.0.61: buka form "Catat Modal", terisi otomatis dari data
 // yang sudah kamu ketik di invoice (nama, no WA, daerah dari deteksi alamat)
 // — supaya nggak perlu ngetik ulang.
 function ilQuickAddFromInvoice() {
@@ -10207,7 +10207,7 @@ function renderPriceSuggestion() {
         <div class="sugg-ico">${iconInfo}</div>
         <div style="min-width:0;">
           <div class="sugg-title">${h(locLabel)}</div>
-          <div class="sugg-sub">Harga patokan di halaman Tanya Harga belum diisi untuk merek ini.</div>
+          <div class="sugg-sub">Harga patokan di tab Data belum diisi untuk merek ini.</div>
         </div>
       </div>`;
     return;
@@ -10220,7 +10220,7 @@ function renderPriceSuggestion() {
         <div class="sugg-ico">${iconInfo}</div>
         <div style="min-width:0;">
           <div class="sugg-title">${h(locLabel)}</div>
-          <div class="sugg-sub">Belum ada catatan Tanya Harga untuk daerah ini. Modal patokan: Rp ${fmtRupiah(q.modal)}.</div>
+          <div class="sugg-sub">Belum ada Catatan Modal untuk daerah ini. Modal patokan: Rp ${fmtRupiah(q.modal)}.</div>
         </div>
       </div>`;
     return;
@@ -10288,7 +10288,7 @@ function applySuggestedPrice(manual) {
 }
 
 // ── (b1) Catatan keuntungan pada tiap invoice ────────────────
-// Dipanggil saat invoice disimpan. Modal diambil dari catatan Tanya Harga
+// Dipanggil saat invoice disimpan. Modal diambil dari Catatan Modal
 // TERAKHIR untuk daerah itu (dibekukan saat itu juga), supaya laporan tetap
 // akurat kalau harga dari Pak Bima berubah nanti. v1.0.47: tidak ada lagi
 // "harga patokan" tersimpan, jadi kalau belum pernah ada catatan untuk
@@ -10384,8 +10384,8 @@ function buildProfitSnapshot(prevEntry) {
   };
 }
 
-// ── v1.0.54: Sinkronisasi balik — invoice jadi → catatan Tanya Harga ──
-// Begitu invoice disimpan, catatan Tanya Harga milik nomor WA yang sama
+// ── v1.0.54: Sinkronisasi balik — invoice jadi → Catatan Modal ──
+// Begitu invoice disimpan, Catatan Modal milik nomor WA yang sama
 // otomatis ditandai "Closing" dan kubik/m²-nya diisi sesuai isi invoice.
 // Jadi kamu nggak perlu update dua tempat secara manual.
 async function syncInquiryFromInvoice(entry) {
@@ -10974,7 +10974,7 @@ async function saveToHistory() {
   // Upsert to Supabase
   await sbUpsertInvoice(entry);
 
-  // v1.0.56: kalau nomor WA invoice ini cocok dengan catatan Tanya Harga yang
+  // v1.0.56: kalau nomor WA invoice ini cocok dengan Catatan Modal yang
   // masih "Nanya", otomatis isi nama+sapaan & ubah status ke Closing.
   await ilAutoCloseMatchingInquiry(entry);
 
@@ -10988,7 +10988,7 @@ async function saveToHistory() {
   _currentEntryId = entry.id; // v1.0.37: setelah save, entry ini jadi acuan id berikutnya
   _forceProfitRecalc = false; // v1.0.58: permintaan hitung ulang berlaku sekali saja
 
-  // v1.0.54: catatan Tanya Harga terkait otomatis jadi "Closing" + kubik terisi
+  // v1.0.54: Catatan Modal terkait otomatis jadi "Closing" + kubik terisi
   await syncInquiryFromInvoice(entry);
 
   // Resync seq for this type against the real history (handles new invoices,
@@ -11695,13 +11695,13 @@ function setReadOnly(ro) {
 }
 
 // v1.0.58 (#11): kalau modal yang dibekukan di invoice lama ternyata salah,
-// tombol ini menyuruh aplikasi mengambil ulang modal dari catatan Tanya Harga
+// tombol ini menyuruh aplikasi mengambil ulang modal dari Catatan Modal
 // saat kamu tekan "Simpan Perubahan".
 function recalcProfitFromInquiry() {
   if (!costEnabled()) return;   // v1.0.67
   if (!_viewingHistoryDetail) return;
   _forceProfitRecalc = true;
-  toast('Modal akan diambil ulang dari catatan Tanya Harga saat kamu tekan Simpan Perubahan');
+  toast('Modal akan diambil ulang dari Catatan Modal saat kamu tekan Simpan Perubahan');
 }
 
 function enableEditMode() {
@@ -12939,7 +12939,7 @@ async function pwMigrateInquiry() {
         phone: q.customer_phone || null, phone_tail: pwTail(q.customer_phone) || null, brand: q.brand || 'bricon', product: q.product === 'panel' ? 'panel' : 'bata',
         kabupaten: q.kabupaten || null, kecamatan: q.kecamatan || null, alamat: q.desa || null, source: 'catatan', inquiry_id: q.id,
         stage: q.status === 'closing' ? 'lunas' : q.status === 'batal' ? 'batal' : 'tanya',
-        note: ['Dari Catatan Tanya Harga ' + pwDate(q.ts), q.note].filter(Boolean).join('. '), created_at: q.ts });
+        note: ['Dari Catatan Modal ' + pwDate(q.ts), q.note].filter(Boolean).join('. '), created_at: q.ts });
       n++;
     });
     localStorage.setItem(flag, '1');
