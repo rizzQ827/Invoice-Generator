@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.3.1</title>
-<!-- v1.3.1 -->
+<title>Invoice Generator · v1.3.2</title>
+<!-- v1.3.2 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2403,7 +2403,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.3.1</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.3.2</div>
     </div>
   </div>
 
@@ -3551,7 +3551,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.3.1';
+const APP_VERSION = '1.3.2';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -10065,7 +10065,7 @@ function checkModalTrackable() {
   box.classList.toggle('show', !hasModal);
   if (!hasModal) {
     box.innerHTML = `⚠️ Untung order ini belum bisa dihitung — belum ada modal tercatat untuk customer atau daerah ini.
-      <button type="button" onclick="ilQuickAddFromInvoice()">+ Catat di Tanya Harga dulu</button>`;
+      <button type="button" onclick="ilQuickAddFromInvoice()">+ Catat modal dulu (tab Data)</button>`;
   }
 }
 
@@ -12907,7 +12907,7 @@ PWT.atur = function () {
 //  Catatan / Peta / Kontak / Ukuran sudah digantikan tab WA (Pelanggan, Peta
 //  pembeli, Kenali pelanggan lama, Hitung bata/panel). Datanya tidak dihapus.
 // ════════════════════════════════════════════════════════════════
-const PW_COST_KEEP = { pabrik: 'Harga Pabrik', hargapublik: 'Harga di Web', cakupan: 'Wilayah Kirim', testimoni: 'Ulasan' };
+const PW_COST_KEEP = { pabrik: 'Harga Pabrik', catatan: 'Catatan Modal', hargapublik: 'Harga di Web', cakupan: 'Wilayah Kirim', testimoni: 'Ulasan' };
 try {
   const _cvs0 = costVisibleSections;
   costVisibleSections = function () {
@@ -12921,7 +12921,7 @@ function pwCostLabels() {
   document.querySelectorAll('[data-tab="cost"] span').forEach(s => { if (!s.dataset.lbl0) s.dataset.lbl0 = s.textContent; s.textContent = on ? 'Data' : s.dataset.lbl0; });
   const h = document.querySelector('#cost-view>header .min-w-0');
   if (h) { const t = h.children[0], st = h.children[1]; if (!h.dataset.t0) { h.dataset.t0 = t.textContent; h.dataset.s0 = st.textContent; }
-    t.textContent = on ? 'Data Harga & Website' : h.dataset.t0; st.textContent = on ? 'Harga pabrik, harga di web, wilayah kirim, ulasan' : h.dataset.s0; }
+    t.textContent = on ? 'Data Harga & Website' : h.dataset.t0; st.textContent = on ? 'Harga pabrik, catatan modal, harga di web, wilayah kirim, ulasan' : h.dataset.s0; }
   const strip = document.getElementById('csecStrip'); if (strip) strip.dataset.sig = '';
 }
 // pindahkan catatan tanya harga lama (inquiry_log) ke daftar pembeli WA, sekali saja
