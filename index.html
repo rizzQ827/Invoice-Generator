@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.1.1</title>
-<!-- v1.1.1 -->
+<title>Invoice Generator · v1.2.0</title>
+<!-- v1.2.0 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2329,6 +2329,21 @@ html:has(body.ds-v2){background:#F3F1EC}
 .pw-fab svg{width:26px;height:26px}
 .pw-note{font-size:12.5px;color:var(--ds-mute);margin-top:8px}
 @media(max-width:520px){.pw-seg button{padding:0 9px;font-size:13px}}
+/* panel mini (apk: tab melayang) */
+body.pw-mini{background:var(--ds-paper)!important;overflow:auto}
+body.pw-mini>*:not(#pwMini):not(.pw-sheet):not(.toast):not(#splash-overlay):not(script):not(style){display:none!important}
+#pwMini{display:none;padding:10px 16px 28px;max-width:640px;margin:0 auto}
+body.pw-mini #pwMini{display:block}
+.pwm-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--ds-paper);padding:6px 0 10px;z-index:3}
+.pwm-top b{flex:1;font:700 18px var(--ds-font);letter-spacing:-.01em}
+.pwm-tab{width:6px;height:28px;border-radius:9px;background:var(--brand-color)}
+.pwm-ctx{display:flex;gap:12px;align-items:center;background:var(--ds-ink);color:#fff;border-radius:22px;padding:12px 12px 12px 14px;margin-bottom:12px}
+.pwm-ctx .b{flex:1;min-width:0;display:flex;flex-direction:column}
+.pwm-ctx small{font-size:12px;opacity:.7}.pwm-ctx b{font:600 16px var(--ds-font)}
+.pwm-ctx .pw-btn{background:rgba(255,255,255,.12);color:#fff;border-color:transparent}
+.pwm-tools{grid-template-columns:repeat(4,minmax(0,1fr))}
+body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
+.pwm-ctx .pw-av{background:#fff!important;color:var(--ds-ink)!important}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2385,7 +2400,7 @@ html:has(body.ds-v2){background:#F3F1EC}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.1.1</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.2.0</div>
     </div>
   </div>
 
@@ -3533,7 +3548,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.1.1';
+const APP_VERSION = '1.2.0';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -12698,6 +12713,123 @@ function pwRemCheck() {
   });
   if (due.length) { PWS.persist(); pwRender(true); }
 }
+
+
+// ════════════════════════════════════════════════════════════════
+//  APK ANDROID: jembatan + panel mini (dibuka dari tab melayang)
+// ════════════════════════════════════════════════════════════════
+const PW_BR = window.AndroidBridge || null;
+const PW_Q = new URLSearchParams(location.search);
+const PW_MINI = PW_Q.get('mini') === '1';
+// unduhan, salin, bagikan → lewat apk (WebView tidak bisa sendiri)
+if (PW_BR) {
+  const _clk = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    const h = this.href || '';
+    if (this.download && /^(data|blob):/.test(h)) {
+      const nm = this.download;
+      if (h.startsWith('data:')) { PW_BR.saveFile(h, nm); return; }
+      fetch(h).then(r => r.blob()).then(b => { const fr = new FileReader(); fr.onload = () => PW_BR.saveFile(fr.result, nm); fr.readAsDataURL(b); });
+      return;
+    }
+    return _clk.apply(this, arguments);
+  };
+  try { Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { PW_BR.copy(String(t)); }, readText: async () => PW_BR.paste() } }); } catch (e) {}
+  if (!navigator.share) navigator.share = async (d) => PW_BR.shareText([d.title, d.text, d.url].filter(Boolean).join('\n'));
+  document.documentElement.classList.add('pw-apk');
+}
+function pwBrSync() {
+  if (!PW_BR || !pwOn()) return;
+  try { PW_BR.setGestures(JSON.stringify({ gest: Object.assign({ tap: 'menu', tap2: 'harga', tahan: 'catatan', kiri: 'hitung', atas: 'ingat' }, PW.settings.gest || {}), side: PW.settings.tabSide || 'kanan', user: currentUser.id })); } catch (e) {}
+  try {
+    const r = PWS.list('wa_reminders').filter(x => !x.done && x.for_user === currentUser.id && new Date(x.due_at) > new Date()).map(x => ({ id: x.id, at: new Date(x.due_at).getTime(), text: x.text }));
+    PW_BR.syncReminders(JSON.stringify(r));
+  } catch (e) {}
+}
+const _pwSaveSettings0 = pwSaveSettings;
+pwSaveSettings = async function () { const r = await _pwSaveSettings0.apply(this, arguments); pwBrSync(); return r; };
+const _pwRem0 = pwRemCheck;
+pwRemCheck = function () { const r = _pwRem0.apply(this, arguments); pwBrSync(); return r; };
+
+// tombol khusus apk di Pengaturan
+const _pwAtur0 = PWT.atur;
+PWT.atur = function () {
+  const r = _pwAtur0.apply(this, arguments);
+  if (!PW_BR) { r[1] += `<p class="pw-note">Tab melayang di atas WhatsApp hanya ada di apk Android. Pasang apk-nya dari halaman rilis Invoice Maker.</p>`; return r; }
+  const on = PW_BR.overlayOn();
+  r[1] = `<div class="pw-res" style="margin-bottom:14px"><small>Tab melayang di atas WhatsApp</small><b>${on ? 'Aktif' : 'Belum aktif'}</b>
+    <button class="pw-btn ${on ? '' : 'acc'} block" style="margin-top:10px" onclick="pwOverlayToggle(${on ? 0 : 1})">${on ? 'Matikan tab melayang' : 'Nyalakan tab melayang'}</button></div>` + r[1];
+  return r;
+};
+function pwOverlayToggle(on) {
+  if (!PW_BR) return;
+  if (on) { pwBrSync(); const ok = PW_BR.startOverlay(); if (!ok) toast('Izinkan "Tampil di atas aplikasi lain", lalu kembali ke sini dan tekan lagi'); else toast('Tab melayang aktif'); }
+  else { PW_BR.stopOverlay(); toast('Tab melayang dimatikan'); }
+  pwClose();
+}
+
+// ── panel mini ──
+const PW_MINI_KEY = () => 'pw_mini_ctx_' + (currentUser && currentUser.id);
+function pwMiniCtx() { try { const o = JSON.parse(localStorage.getItem(PW_MINI_KEY()) || 'null'); if (o && Date.now() - o.t < 2 * 3600e3) return PWS.get('wa_contacts', o.id); } catch (e) {} return null; }
+function pwMiniSetCtx(id) { try { localStorage.setItem(PW_MINI_KEY(), JSON.stringify({ id, t: Date.now() })); } catch (e) {} }
+function pwMiniClose() { pwClose(); if (PW_BR) PW_BR.closePanel(); }
+function pwMiniFull(tab) { if (PW_BR) PW_BR.openFull(tab || 'wa'); }
+function pwMiniInit() {
+  document.body.classList.add('pw-mini');
+  let m = document.getElementById('pwMini');
+  if (!m) { m = document.createElement('div'); m.id = 'pwMini'; document.body.appendChild(m); }
+  if (!pwOn()) { m.innerHTML = `<div class="pwm-top"><b>Pendamping WA</b><button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div><div class="pw-empty"><b>Belum aktif di akun ini</b>Untuk sementara pendamping WA baru dipakai akun Reyhan.</div>`; return; }
+  pwMiniRender();
+  const go = PW_Q.get('go'); if (go) { history.replaceState(null, '', location.pathname + '?mini=1'); setTimeout(() => pwMiniGo(go), 120); }
+}
+function pwMiniGo(a) {
+  const c = pwMiniCtx();
+  if (a === 'menu' || a === 'none' || !a) return;
+  if (a === 'kirim') { pwMiniFull('wa-kirim'); return; }
+  if (['harga', 'catatan'].includes(a) && !c) { PW._after = a; toast('Pilih dulu sedang chat dengan siapa'); return; }
+  pwTool(a, c ? c.id : null);
+}
+function pwMiniPick(id) {
+  pwMiniSetCtx(id); pwMiniRender();
+  if (PW._after) { const a = PW._after; PW._after = null; pwTool(a, id); }
+}
+function pwMiniRender() {
+  const m = document.getElementById('pwMini'); if (!m) return;
+  const c = pwMiniCtx(), q = (PW.mq || '').trim().toLowerCase();
+  let list = pwC().filter(x => x.role === 'pembeli' || q);
+  if (q) list = list.filter(x => [x.name, x.phone, x.kecamatan, x.kabupaten].join(' ').toLowerCase().includes(q) || (pwTail(q) && (x.phone_tail || '').includes(pwTail(q))));
+  list.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || '')); list = list.slice(0, q ? 12 : 6);
+  const tools = c ? pwSuggest(c) : ['hitung', 'panel', 'harga', 'balas'];
+  const more = ['balas', 'harga', 'hitung', 'panel', 'banding', 'media', 'ingat', 'catatan', 'invoice', 'lokasi'].filter(k => !tools.includes(k)).slice(0, 4);
+  m.innerHTML = `
+  <div class="pwm-top"><span class="pwm-tab"></span><b>Pendamping WA</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
+  ${c ? `<div class="pwm-ctx"><span class="pw-av r-${c.role}">${pwE((c.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="b"><small>Sedang chat dengan</small><b>${pwE(pwSapa(c))}</b><small>${pwE([c.kecamatan && 'Kec. ' + c.kecamatan, pwKabOf(c), c.role === 'pembeli' ? PW_STAGE_LBL[c.stage] : PW_ROLE_LBL[c.role]].filter(Boolean).join(' · '))}</small></span>
+    <button class="pw-btn sm" onclick="pwMiniSetCtx('');localStorage.removeItem(PW_MINI_KEY());pwMiniRender()">Ganti</button></div>` :
+    `<p class="pw-sub" style="margin:2px 0 10px">Sedang chat dengan siapa? Pilih supaya alat terisi otomatis.</p>`}
+  <div class="pw-tools pwm-tools">${tools.map(k => `<button class="pw-tool sug" onclick="pwTool('${k}',${c ? `'${c.id}'` : 'null'})"><i>${PW_IC[PW_TOOLS[k][1]]}</i>${PW_TOOLS[k][0]}</button>`).join('')}${more.map(k => `<button class="pw-tool" onclick="pwTool('${k}',${c ? `'${c.id}'` : 'null'})"><i>${PW_IC[PW_TOOLS[k][1]]}</i>${PW_TOOLS[k][0]}</button>`).join('')}</div>
+  ${c ? `<div class="pw-acts" style="margin-top:12px"><button class="pw-btn" onclick="pwDetail('${c.id}')">${PW_IC.edit}Data lengkap</button><button class="pw-btn" onclick="pwMiniFull('invoice:${c.id}')">${PW_IC.doc}Buat invoice</button></div>` : ''}
+  <h3 class="pw-h" style="font-size:16px">${c ? 'Ganti ke pembeli lain' : 'Pembeli terakhir'}</h3>
+  <label class="pw-search" style="display:block;margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Cari nama atau 4 angka terakhir nomor" value="${pwE(PW.mq || '')}" oninput="PW.mq=this.value;pwMiniRender();const i=document.querySelector('#pwMini input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
+  <div class="pw-grid" style="grid-template-columns:minmax(0,1fr)">${list.map(x => pwItem(x).replace(`onclick="pwDetail('${x.id}')"`, `onclick="pwMiniPick('${x.id}')"`)).join('') || '<div class="pw-empty"><b>Belum ada</b>Tempel pesan pembeli untuk menyimpannya.</div>'}</div>
+  <div class="pw-acts" style="margin-top:12px"><button class="pw-btn ink" onclick="pwPaste()">${PW_IC.copy}Tempel pesan</button><button class="pw-btn" onclick="pwEditOpen()">${PW_IC.plus}Pembeli baru</button></div>
+  <button class="pw-btn block" style="margin-top:10px" onclick="pwMiniFull('wa')">Buka aplikasi lengkap</button>`;
+}
+function pwSyncChipMini() { const s = pwSyncState(); return `<button type="button" class="sync-chip ${s.c}" onclick="pwSyncSheet()">${s.ic}<span class="t">${s.t}</span></button>`; }
+// setelah simpan pembeli dari panel mini → jadikan lawan chat
+const _pwEditSave0 = pwEditSave;
+pwEditSave = function () { const before = new Set(pwC().map(x => x.id)); const r = _pwEditSave0.apply(this, arguments); if (PW_MINI) { const n = pwC().find(x => !before.has(x.id)); if (n) pwMiniSetCtx(n.id); setTimeout(pwMiniRender, 50); } return r; };
+// di mode mini, render ulang panel bukan tab WA
+const _pwRender0 = pwRender;
+pwRender = function () { if (PW_MINI) { pwMiniRender(); return; } return _pwRender0.apply(this, arguments); };
+// buka WA dari panel mini → panel ditutup apk
+const _pwOpenWa0 = pwOpenWa;
+pwOpenWa = function (phone, text) { const c = pwByPhone(phone); if (c) pwMiniSetCtx(c.id); return _pwOpenWa0.apply(this, arguments); };
+// jalankan
+const _pwApplyUser1 = pwApplyUser;
+pwApplyUser = function () { const r = _pwApplyUser1.apply(this, arguments); if (PW_MINI) pwMiniInit(); else if (pwOn()) { const t = PW_Q.get('tab'), cid = PW_Q.get('cid'); if (t) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (t === 'invoice' && cid) { pwInvoiceGo(cid); return; } switchTab('wa'); if (t === 'wa-kirim') pwGo('kirim'); if (cid) pwDetail(cid); }, 250); } } pwBrSync(); return r; };
+
+// data ditulis panel mini → tampilan utama ikut segar
+window.addEventListener('storage', e => { if (pwOn() && e.key && e.key.startsWith('pw_cache_v1_')) { PWS.load(); PW_MINI ? pwMiniRender() : pwRender(true); pwSyncUI(); } });
 
 </script>
 </body>

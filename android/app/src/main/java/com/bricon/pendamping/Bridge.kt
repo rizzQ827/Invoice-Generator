@@ -1,0 +1,137 @@
+package com.bricon.pendamping
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
+import android.provider.Settings
+import android.util.Base64
+import android.webkit.JavascriptInterface
+import android.widget.Toast
+import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/** Jembatan JavaScript (window.AndroidBridge) yang dipakai web app. */
+class Bridge(private val ctx: Context, private val panel: OverlayService?) {
+    private val main = Handler(Looper.getMainLooper())
+
+    @JavascriptInterface fun isApk(): Boolean = true
+
+    @JavascriptInterface fun copy(t: String) {
+        main.post {
+            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("teks", t))
+            if (Build.VERSION.SDK_INT < 33) Toast.makeText(ctx, "Teks disalin", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    @JavascriptInterface fun paste(): String {
+        var out = ""
+        val l = CountDownLatch(1)
+        main.post {
+            try {
+                val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                val c = cm.primaryClip
+                if (c != null && c.itemCount > 0) out = c.getItemAt(0).coerceToText(ctx).toString()
+            } catch (_: Exception) {}
+            l.countDown()
+        }
+        l.await(2, TimeUnit.SECONDS)
+        return out
+    }
+
+    @JavascriptInterface fun shareText(t: String) {
+        main.post {
+            val i = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t)
+            ctx.startActivity(Intent.createChooser(i, "Bagikan").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        }
+    }
+
+    @JavascriptInterface fun saveFile(dataUrl: String, name: String) {
+        Thread {
+            val ok = try {
+                val comma = dataUrl.indexOf(',')
+                val head = dataUrl.substring(0, comma)
+                val mime = head.removePrefix("data:").substringBefore(';').ifEmpty { "application/octet-stream" }
+                val bytes = Base64.decode(dataUrl.substring(comma + 1), Base64.DEFAULT)
+                val safe = name.replace(Regex("[\\\\/:*?\"<>|]"), "_")
+                if (Build.VERSION.SDK_INT >= 29) {
+                    val v = ContentValues().apply {
+                        put(MediaStore.MediaColumns.DISPLAY_NAME, safe)
+                        put(MediaStore.MediaColumns.MIME_TYPE, mime)
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Invoice Maker")
+                    }
+                    val uri: Uri? = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v)
+                    uri?.let { u -> ctx.contentResolver.openOutputStream(u)?.use { it.write(bytes) } } != null
+                } else {
+                    @Suppress("DEPRECATION")
+                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Invoice Maker")
+                    dir.mkdirs(); File(dir, safe).writeBytes(bytes); true
+                }
+            } catch (e: Exception) { false }
+            main.post {
+                Toast.makeText(ctx, if (ok) "Tersimpan di folder Download/Invoice Maker" else "Gagal menyimpan file", Toast.LENGTH_LONG).show()
+            }
+        }.start()
+    }
+
+    @JavascriptInterface fun openExternal(url: String) {
+        main.post {
+            Web.openExternal(ctx, url)
+            panel?.hidePanel()
+        }
+    }
+
+    @JavascriptInterface fun setGestures(json: String) {
+        Web.prefs(ctx).edit().putString("gest", json).apply()
+        if (OverlayService.running) main.post {
+            try { ctx.startService(Intent(ctx, OverlayService::class.java).setAction(OverlayService.ACT_REFRESH)) } catch (_: Exception) {}
+        }
+    }
+
+    @JavascriptInterface fun syncReminders(json: String) { Reminders.sync(ctx, json) }
+
+    @JavascriptInterface fun overlayOn(): Boolean =
+        Web.prefs(ctx).getBoolean("overlay", false) && Settings.canDrawOverlays(ctx)
+
+    @JavascriptInterface fun startOverlay(): Boolean {
+        if (!Settings.canDrawOverlays(ctx)) {
+            main.post {
+                val i = Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + ctx.packageName))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                try { ctx.startActivity(i) } catch (_: Exception) {}
+            }
+            return false
+        }
+        Web.prefs(ctx).edit().putBoolean("overlay", true).apply()
+        main.post { OverlayService.start(ctx) }
+        return true
+    }
+
+    @JavascriptInterface fun stopOverlay() {
+        Web.prefs(ctx).edit().putBoolean("overlay", false).apply()
+        main.post { ctx.stopService(Intent(ctx, OverlayService::class.java)) }
+    }
+
+    @JavascriptInterface fun closePanel() { main.post { panel?.hidePanel() } }
+
+    /** Buka aplikasi lengkap. tab bisa "wa", "wa-kirim", atau "invoice:<idPembeli>". */
+    @JavascriptInterface fun openFull(tab: String) {
+        main.post {
+            panel?.hidePanel()
+            val i = Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            val parts = tab.split(":", limit = 2)
+            i.putExtra("tab", parts[0])
+            if (parts.size > 1) i.putExtra("cid", parts[1])
+            ctx.startActivity(i)
+        }
+    }
+}

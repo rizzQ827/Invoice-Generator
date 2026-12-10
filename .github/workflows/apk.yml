@@ -1,0 +1,61 @@
+name: Rakit apk Android
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Ambil kunci tanda tangan (tetap sama antar versi)
+        uses: actions/cache@v4
+        with:
+          path: ks
+          key: pendamping-kunci-v1
+      - name: Siapkan kunci
+        env:
+          KS_B64: ${{ secrets.KS_B64 }}
+          KS_PASS_S: ${{ secrets.KS_PASS }}
+        run: |
+          mkdir -p ks
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ks/secret.jks
+            echo "KS_FILE=$PWD/ks/secret.jks" >> $GITHUB_ENV
+            echo "KS_PASS=$KS_PASS_S" >> $GITHUB_ENV
+          else
+            if [ ! -f ks/rel.jks ]; then
+              keytool -genkeypair -keystore ks/rel.jks -alias pendamping -keyalg RSA -keysize 2048 -validity 10000 \
+                -storepass pendamping-apk -keypass pendamping-apk -dname "CN=Invoice Maker"
+            fi
+            echo "KS_FILE=$PWD/ks/rel.jks" >> $GITHUB_ENV
+            echo "KS_PASS=pendamping-apk" >> $GITHUB_ENV
+          fi
+          echo "VC=${{ github.run_number }}" >> $GITHUB_ENV
+      - name: Rakit apk
+        run: gradle -p android assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk InvoiceMaker.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: InvoiceMaker-apk
+          path: InvoiceMaker.apk
+      - name: Terbitkan di halaman rilis
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: Apk Invoice Maker (terbaru)
+          body: |
+            Apk Invoice Maker + Pendamping WA (versi 1.0.${{ github.run_number }}).
+            Di HP Android: unduh InvoiceMaker.apk di bawah, buka, lalu izinkan pasang dari sumber ini.
+          files: InvoiceMaker.apk
+          make_latest: true
