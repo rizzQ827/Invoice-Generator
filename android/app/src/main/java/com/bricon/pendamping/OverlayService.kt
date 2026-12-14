@@ -201,8 +201,27 @@ class OverlayService : Service() {
     }
 
     // ─── 5 BUBBLE (tahan tab) ───
-    private val LBL = mapOf("harga" to "Harga", "hitung" to "Hitung", "panel" to "Panel", "fu" to "Follow\nup",
-        "bima" to "Pak\nBima", "invoice" to "Invoice", "balas" to "Balasan", "data" to "Data\npembeli", "menu" to "Menu")
+    private val LBL = mapOf("harga" to "Harga", "hitung" to "Hitung", "panel" to "Panel", "fu" to "Follow up",
+        "bima" to "Pak Bima", "invoice" to "Invoice", "balas" to "Balas", "data" to "Data", "kartu" to "Kartu", "menu" to "Menu")
+
+    /** Ikon garis sederhana (grid 24×24), sama dengan ikon di web app. */
+    private fun iconPath(k: String): Path {
+        val p = Path()
+        fun poly(vararg v: Float, close: Boolean = true) { p.moveTo(v[0], v[1]); var i = 2; while (i < v.size) { p.lineTo(v[i], v[i + 1]); i += 2 }; if (close) p.close() }
+        fun line(x1: Float, y1: Float, x2: Float, y2: Float) { p.moveTo(x1, y1); p.lineTo(x2, y2) }
+        when (k) {
+            "harga" -> { poly(3f, 12f, 3f, 4f, 12f, 4f, 21f, 13f, 12f, 22f); p.addCircle(7.5f, 8f, 1.5f, Path.Direction.CW) }
+            "hitung" -> { p.addRoundRect(RectF(5f, 2.5f, 19f, 21.5f), 2f, 2f, Path.Direction.CW); line(8f, 6.5f, 16f, 6.5f); for (y in listOf(11f, 15f)) for (x in listOf(8f, 12f, 16f)) p.addCircle(x, y, .6f, Path.Direction.CW); line(8f, 18.5f, 16f, 18.5f) }
+            "panel" -> { poly(3f, 17f, 17f, 3f, 21f, 7f, 7f, 21f); line(7f, 13f, 9f, 15f); line(10f, 10f, 12f, 12f); line(13f, 7f, 15f, 9f) }
+            "fu", "balas" -> { poly(4f, 5f, 20f, 5f, 20f, 16f, 9f, 16f, 4f, 20f); line(8f, 9f, 16f, 9f); line(8f, 12f, 13f, 12f) }
+            "bima" -> { poly(3f, 21f, 3f, 10f, 9f, 13f, 9f, 9f, 15f, 12f, 15f, 4f, 21f, 4f, 21f, 21f); line(7f, 17f, 9f, 17f); line(13f, 17f, 15f, 17f) }
+            "invoice" -> { poly(6f, 2.5f, 14f, 2.5f, 18f, 6.5f, 18f, 21.5f, 6f, 21.5f); poly(14f, 2.5f, 14f, 7f, 18f, 7f, close = false); line(9f, 12f, 15f, 12f); line(9f, 16f, 15f, 16f) }
+            "data" -> { poly(4f, 20f, 8f, 20f, 19f, 9f, 15f, 5f, 4f, 16f); line(14f, 6f, 18f, 10f) }
+            "kartu" -> { p.addRoundRect(RectF(3.5f, 3.5f, 20.5f, 20.5f), 3f, 3f, Path.Direction.CW); poly(9f, 11.5f, 11.5f, 14f, 16f, 9f, close = false) }
+            else -> { line(5f, 7f, 19f, 7f); line(5f, 12f, 19f, 12f); line(5f, 17f, 19f, 17f) }
+        }
+        return p
+    }
 
     private fun showBubbles(cx: Float, cy: Float, left: Boolean) {
         if (bubbleView != null) return
@@ -234,12 +253,14 @@ class OverlayService : Service() {
     inner class BubbleView(ctx: Context, private val tcx: Float, private val tcy: Float, private val left: Boolean) : View(ctx) {
         var tappable = false
         var hot = -1
-        private val rad = Web.dp(ctx, 29f).toFloat()
+        private val rad = Web.dp(ctx, 31f).toFloat()
+        private val pIc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); style = Paint.Style.STROKE; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+        private val icons = HashMap<String, Path>()
         private val ring = Web.dp(ctx, 112f).toFloat()
         private val pBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.INK }
         private val pHot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.RED }
         private val pScrim = Paint().apply { color = 0x55141416 }
-        private val pTx = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER; textSize = Web.dp(ctx, 11.5f).toFloat(); isFakeBoldText = true }
+        private val pTx = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER; textSize = Web.dp(ctx, 10f).toFloat(); isFakeBoldText = true }
         private val loc = IntArray(2)
         private val pts = ArrayList<Pair<Float, Float>>()
 
@@ -275,10 +296,12 @@ class OverlayService : Service() {
             pts.forEachIndexed { i, p ->
                 val r = if (i == hot) rad * 1.18f else rad
                 c.drawCircle(p.first, p.second, r, if (i == hot) pHot else pBg)
-                val lines = (LBL[bubbles[i]] ?: bubbles[i]).split("\n")
-                val lh = pTx.textSize * 1.1f
-                var y = p.second - (lines.size - 1) * lh / 2 + pTx.textSize * 0.36f
-                for (l in lines) { c.drawText(l, p.first, y, pTx); y += lh }
+                val k = bubbles[i]
+                val ip = icons.getOrPut(k) { iconPath(k) }
+                val s = Web.dp(context, 22f) / 24f
+                pIc.strokeWidth = 2f
+                c.save(); c.translate(p.first - 12f * s, p.second - Web.dp(context, 7f) - 12f * s); c.scale(s, s); c.drawPath(ip, pIc); c.restore()
+                c.drawText(LBL[k] ?: k, p.first, p.second + Web.dp(context, 17f), pTx)
             }
         }
 
@@ -355,7 +378,7 @@ class OverlayService : Service() {
                     val dx = e.rawX - downX; val dy = e.rawY - downY
                     val inward = if (left) dx else -dx
                     when (mode) {
-                        0 -> { performClick(); doAct("menu") }
+                        0 -> { performClick(); if (panelShown) { buzz(); hidePanel() } else doAct("menu") }
                         1 -> Web.prefs(context).edit().putInt("tab_y", lp.y).apply()
                         2 -> if (inward > Web.dp(context, 36f)) doAct(slideAct)
                         3 -> {
@@ -420,7 +443,8 @@ class OverlayService : Service() {
         lp.gravity = Gravity.BOTTOM
         try { wm.addView(panelRoot, lp) } catch (_: Exception) { return }
         panelShown = true
-        refreshVisibility()
+        // tab dipasang ulang supaya berada DI ATAS panel: ketuk tab = tutup panel
+        removeTab(); addTab()
         panelCard?.let { c ->
             c.translationY = resources.displayMetrics.heightPixels.toFloat()
             c.animate().translationY(0f).setDuration(320).setInterpolator(android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f)).start()
