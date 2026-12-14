@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.4</title>
-<!-- v1.5.4 -->
+<title>Invoice Generator · v1.5.5</title>
+<!-- v1.5.5 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2429,6 +2429,25 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .st-tanya{--c:#1E5BD8;--b:#E7EEFC}.st-rundingan{--c:#6B42C9;--b:#EFE8FC}.st-diam{--c:#9A6300;--b:#FFF0CF}.st-deal{--c:#0E7A6A;--b:#DDF3EF}.st-dikirim{--c:#1F3A5F;--b:#E2E8F1}.st-belum_lunas{--c:#B4441A;--b:#FDE7DC}.st-lunas{--c:#1F7A45;--b:#E2F4E9}.st-batal{--c:#77757F;--b:#EEEDEB}
 .cd-acts button .pw-stage{flex:none}
 .cd-done summary span{white-space:nowrap}.cd-done summary .pw-stage{flex:none}
+/* v1.5.5 timeline tahap = tab */
+.st-selesai{--c:#3F3D38;--b:#ECEAE5}
+.cd-tl{position:relative;display:flex;gap:2px;margin:2px -4px 12px;padding:2px 0}
+.cd-tl::before{content:'';position:absolute;left:7%;right:7%;top:17px;height:2px;background:#DDD9D0}
+.cd-step{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:0;font:600 10.5px/1.15 var(--ds-font);color:var(--ds-mute);text-align:center}
+.cd-step i{position:relative;z-index:1;width:32px;height:32px;border-radius:99px;display:grid;place-items:center;background:#fff;color:var(--c);border:1.5px solid var(--c);transition:transform .15s,box-shadow .15s}
+.cd-step i svg{width:16px;height:16px;stroke-width:2.2}
+.cd-step em{position:absolute;top:-5px;right:-7px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:var(--c);color:#fff;font:700 9.5px/16px var(--ds-font);font-style:normal;border:1.5px solid #F3F1EC}
+.cd-step.nil i{border-color:#D6D2C9;color:#B5B1A8}
+.cd-step.on{color:var(--c)}.cd-step.on i{background:var(--c);color:#fff;box-shadow:0 0 0 4px var(--b)}.cd-step.on em{background:#17171A}
+.cd-step.tgt i{transform:scale(1.22);box-shadow:0 0 0 5px var(--b);background:var(--c);color:#fff;border-color:var(--c)}
+.cd-pager{touch-action:pan-y;background:#fff;border-radius:16px;border:1px solid rgba(23,23,26,.07);overflow:hidden}
+.cd-pager .cd-rule{margin:0;padding:9px 12px;font-size:12px;color:var(--ds-mute);border-bottom:1px solid rgba(23,23,26,.06)}.cd-pager .cd-rule b{color:var(--c)}
+.cd-pager .cd-list{border:0;border-radius:0;margin:0;background:#fff}
+.cd-pager .pw-empty{margin:0;border:0}
+.cd-row .cd-av{background:#ECEAE5;color:#3F3D38}
+.cd-row.lift{overflow:visible;z-index:5}.cd-row.lift .cd-fg{box-shadow:0 12px 30px rgba(23,23,26,.22);border-radius:14px;position:relative;z-index:5}
+.cd-drop{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483000;background:#17171A;color:#fff;font:500 13px var(--ds-font);padding:8px 14px;border-radius:12px;pointer-events:none;white-space:nowrap}
+.cd-pager.dragging{overflow:visible}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2485,7 +2504,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.4</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.5</div>
     </div>
   </div>
 
@@ -3633,7 +3652,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.4';
+const APP_VERSION = '1.5.5';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -14140,22 +14159,24 @@ pwMiniRender = function () {
     if (st === 'lunas' || st === 'batal') return pl || (c.updated_at ? pwAgo(c.updated_at) : '');
     const t = st === 'tanya' ? (!c.bima_at ? 'Belum tanya Pak Bima' : (c.product !== 'panel' && !Number(c.modal)) ? 'Menunggu jawaban Pak Bima' : 'Harga siap dikirim') : nx[0];
     return t + (pl ? ' · ' + pl : ''); };
-  const row = (c) => { const st = pwStg(c), a = pwRowAct(c), nx = pwNext(c), done = a[0] === 'Terkirim';
-    return `<div class="cd-row st-${st}${cur && cur.id === c.id ? ' on' : ''}" data-id="${c.id}" role="button" tabindex="0"><span class="cd-bg"><span class="l">${PW_IC.check}${pwE(a[0])}</span><span class="r">Status & aksi${PW_IC.edit}</span></span><span class="cd-fg"><span class="cd-ic">${pwStIc(st)}</span><span class="cd-b"><b>${pwE(nm(c))}</b><small>${pwE(sub(c))}</small></span><button class="cd-act${done ? ' done' : ''}" onclick="event.stopPropagation();${a[1]}">${PW_IC[a[2]] || ''}${pwE(a[0])}</button></span></div>`; };
+  const row = (c) => { const st = pwStg(c), a = pwRowAct(c), done = a[0] === 'Terkirim';
+    const pre = (st === 'lunas' || st === 'batal') && !q ? PW_STAGE_LBL[st] + ' · ' : (q ? PW_STAGE_LBL[st] + ' · ' : '');
+    return `<div class="cd-row st-${st}${cur && cur.id === c.id ? ' on' : ''}" data-id="${c.id}" role="button" tabindex="0"><span class="cd-fg"><span class="cd-av">${pwE((c.name || c.wa_title || '?').trim()[0] || '?').toUpperCase()}</span><span class="cd-b"><b>${pwE(nm(c))}</b><small>${pwE(pre + sub(c))}</small></span><button class="cd-act${done ? ' done' : ''}" onclick="event.stopPropagation();${a[1]}">${PW_IC[a[2]] || ''}${pwE(a[0])}</button></span></div>`; };
   const sec = (k, list, open) => `<section class="cd-sec st-${k}"><header><span class="cd-ic">${pwStIc(k)}</span><b>${pwE(PW_STAGE_LBL[k])}</b><em>${list.length}</em><small>${pwE(PW_ST[k].rule)}</small></header>${open ? `<div class="cd-list">${list.map(row).join('')}</div>` : ''}</section>`;
 
-  let body = '';
+  let body = '', tl = '';
   if (q) {
     const found = all.filter(x => ([x.name, x.phone, x.kecamatan, x.kabupaten, x.wa_title].join(' ').toLowerCase().includes(q) || (pwTail(q) && (x.phone_tail || '').includes(pwTail(q))))).slice(0, 12);
     body = found.length ? `<div class="cd-list">${found.map(row).join('')}</div>` : `<div class="pw-empty"><b>Tidak ditemukan</b></div>`;
   } else {
-    const by = {}; all.forEach(c => { const s = pwStg(c); (by[s] = by[s] || []).push(c); });
     const srt = (l) => l.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
-    const live = PW_FLOW.filter(k => (by[k] || []).length);
-    body = live.map(k => sec(k, srt(by[k]), true)).join('') || `<div class="pw-empty"><b>Belum ada prospek berjalan</b>Ketuk chat WA di atas, atau buat kartu baru.</div>`;
     const lim = Date.now() - 14 * 864e5;
-    const fin = srt([...(by.lunas || []), ...(by.batal || [])].filter(c => new Date(c.updated_at || 0).getTime() > lim));
-    if (fin.length) body += `<details class="cd-done"${PW.mdone ? ' open' : ''} ontoggle="PW.mdone=this.open"><summary><span>Selesai 14 hari terakhir</span><em>${fin.length}</em>${pwStChip('lunas')}${pwStChip('batal')}</summary><div class="cd-list">${fin.map(row).join('')}</div></details>`;
+    const inTab = (c, k) => { const s2 = pwStg(c); return k === 'selesai' ? ((s2 === 'lunas' || s2 === 'batal') && new Date(c.updated_at || 0).getTime() > lim) : s2 === k; };
+    const cnt = (k) => all.filter(c => inTab(c, k)).length;
+    let t = PW.mst; if (!PW_TABS.includes(t)) t = PW_TABS.find(k => cnt(k)) || 'tanya'; PW.mst = t;
+    const list = srt(all.filter(c => inTab(c, t)));
+    tl = `<div class="cd-tl" role="tablist">${PW_TABS.map(k => `<button role="tab" aria-selected="${k === t}" data-k="${k}" class="cd-step st-${k}${k === t ? ' on' : ''}${cnt(k) ? '' : ' nil'}" onclick="PW.mst='${k}';pwMiniRender()"><i>${pwStIc(k)}${cnt(k) ? `<em>${cnt(k)}</em>` : ''}</i><span>${pwE(PW_TAB_LBL(k))}</span></button>`).join('')}</div>`;
+    body = `<div class="cd-pager st-${t}" data-tab="${t}"><p class="cd-rule"><b>${pwE(PW_TAB_LBL(t))}</b> · ${pwE(PW_ST[t].rule)}</p><div class="cd-list">${list.map(row).join('') || `<div class="pw-empty"><b>Kosong</b>${t === 'tanya' ? 'Ketuk chat WA di atas, atau buat kartu baru.' : 'Geser ke kiri/kanan untuk tahap lain.'}</div>`}</div></div>`;
   }
   const chats = PW_BR ? (nt ? (rec.length ? `<h3 class="pw-h" style="font-size:16px;margin-top:0">Chat WA terbaru</h3><div class="pw-grid" style="grid-template-columns:minmax(0,1fr)">${rec.map(r => { const k = pwChatContact(r); const last = (r.msgs || []).slice(-1)[0]; const live = k && !PW_DONE.includes(k.stage); const past = k ? pwPast(k) : [];
       return `<button class="pw-item" onclick="pwMiniChatCard('${pwE(r.k)}')"><span class="pw-av r-pembeli">${pwE((r.title || '?').trim()[0] || '?').toUpperCase()}</span><span class="b"><span class="n">${pwE(k && k.name ? pwSapa(k) : r.title)}</span><span class="s">${past.length ? pwE('Pernah pesan ' + (past[0].invoice_no || '') + ' · ') : ''}${pwE(last ? last.x.replace(/\s+/g, ' ').slice(0, 60) : '')}</span></span><span class="r"><small style="color:var(--ds-mute)">${pwAgo(new Date(r.at).toISOString())}</small>${live ? pwStChip(pwStg(k)) : `<span class="pw-stage st-new">+ Kartu</span>`}</span></button>`; }).join('')}</div>` : '')
@@ -14165,15 +14186,16 @@ pwMiniRender = function () {
   <div class="pwm-top"><span class="pwm-tab"></span><b>Pendamping WA</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
   ${chats}
   <div class="cd-h2"><h3 class="pw-h" style="font-size:16px;margin:0">Prospek berjalan <small style="color:var(--ds-mute);font-weight:500">${n}</small></h3><button class="cd-info" onclick="pwStgHelp()" aria-label="Arti status">?</button></div>
+  ${tl}
   <label class="pw-search" style="display:block;margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Cari nama, nomor, atau daerah" value="${pwE(PW.mq || '')}" oninput="PW.mq=this.value;pwMiniRender();const i=document.querySelector('#pwMini input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
   ${body}
-  <p class="pw-note" style="margin-top:6px">Tombol di kanan = langkah berikutnya. Geser ke kiri = ganti status.</p>
+  <p class="pw-note" style="margin-top:6px">Geser daftar ke kiri/kanan = tahap lain. Tahan kartu lalu seret ke tahap tujuan = ganti status. Tombol kanan = langkah berikutnya.</p>
   <div class="pw-acts" style="margin-top:10px"><button class="pw-btn ink" onclick="pwMiniNew()">${PW_IC.plus}Kartu baru</button><button class="pw-btn" onclick="pwPaste()">${PW_IC.copy}Tempel pesan</button></div>
   <h3 class="pw-h" style="font-size:16px">Alat</h3>
   <div class="pw-tools pwm-tools">${[['hitung', 'Kalkulator', 'calc'], ['fu', 'Follow up', 'chat'], ['balas', 'Balasan lain', 'chat'], ['daerah', 'Harga daerah', 'map']].map(([k, l, i]) => `<button class="pw-tool" onclick="pwMiniGo('${k}')"><i>${PW_IC[i]}</i>${l}</button>`).join('')}</div>
   <button class="pw-btn block" style="margin-top:10px" onclick="pwMiniFull('wa')">Buka aplikasi lengkap</button>`;
-  m.querySelectorAll('.cd-row[data-id]').forEach(r => { r.onclick = () => { if (!r.dataset.noclick) pwMiniCard(r.dataset.id); }; });
-  pwSwipeBind(m);
+  m.querySelectorAll('.cd-row[data-id]').forEach(r => { r.onclick = () => { if (!PW._noclick) pwMiniCard(r.dataset.id); }; });
+  pwTabBind(m);
 };
 
 // ── chip status di tempat lain ikut berwarna + ikon ─────────────
@@ -14191,6 +14213,67 @@ pwCardMenu = function (id) {
     <div class="cd-acts">${S.map(k => `<button onclick="pwSetStage('${id}','${k}')">${pwStChip(k)}<small style="color:var(--ds-mute);font-size:12.5px;line-height:1.3">${PW_STG_INFO[k]}</small></button>`).join('')}</div>
     <button class="pw-btn block" style="margin-top:10px" onclick="pwClose();pwCard('${id}')">Buka kartu lengkap</button>`);
 };
+
+// ════════════════════════════════════════════════════════════════
+//  v1.5.5 · TIMELINE TAHAP = TAB
+//  Timeline berwarna di atas daftar; daftar hanya menampilkan satu tahap.
+//  Geser daftar ← → = pindah tab. Tahan kartu lalu seret = ganti status:
+//  seret ke kiri/kanan untuk melangkah per tahap, atau seret ke ikon di timeline.
+// ════════════════════════════════════════════════════════════════
+PW_ST.selesai = { ic: '<path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/>', rule: 'Lunas & batal 14 hari terakhir' };
+const PW_TABS = [...PW_FLOW, 'selesai'];
+const PW_TAB_LBL = (k) => k === 'selesai' ? 'Selesai' : k === 'belum_lunas' ? 'Belum lunas' : PW_STAGE_LBL[k];
+function pwTabGo(d) {
+  const i = PW_TABS.indexOf(PW.mst), j = Math.max(0, Math.min(PW_TABS.length - 1, i + d));
+  if (j === i) return false; PW.mst = PW_TABS[j]; PW._slide = d; pwMiniRender(); return true;
+}
+function pwDropTo(id, k) {
+  const c = PWS.get('wa_contacts', id); if (!c) return;
+  if (k === 'selesai') {
+    pwOpen('Tutup kartu ' + (pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c)), `<div class="cd-acts">${['lunas', 'batal'].map(x => `<button onclick="pwSetStage('${id}','${x}')">${pwStChip(x)}<small style="color:var(--ds-mute);font-size:12.5px;line-height:1.3">${PW_STG_INFO[x]}</small></button>`).join('')}</div>`);
+    return;
+  }
+  if (k === pwStg(c)) return;
+  PW.mst = k; pwSetStage(id, k);
+}
+function pwTabBind(m) {
+  const pg = m.querySelector('.cd-pager'), tlEl = m.querySelector('.cd-tl'); if (!pg) return;
+  if (PW._slide) { const l = pg.querySelector('.cd-list'); l.style.transform = `translateX(${PW._slide * 40}px)`; l.style.opacity = '0'; requestAnimationFrame(() => { l.style.transition = 'transform .22s ease, opacity .22s ease'; l.style.transform = ''; l.style.opacity = ''; }); PW._slide = 0; }
+  let x0 = 0, y0 = 0, mode = '', row = null, hold = 0, tgt = '', hint = null;
+  const steps = () => [...tlEl.querySelectorAll('.cd-step')];
+  const cur = () => PW.mst;
+  const mark = (k) => { tgt = k; steps().forEach(b => b.classList.toggle('tgt', b.dataset.k === k && k !== pwStg(PWS.get('wa_contacts', row.dataset.id)))); if (hint) hint.innerHTML = k && k !== pwStg(PWS.get('wa_contacts', row.dataset.id)) ? `Lepas → <b>${pwE(PW_TAB_LBL(k))}</b>` : 'Seret ke tahap tujuan'; };
+  const end = () => { clearTimeout(hold); if (hint) hint.remove(); hint = null; steps().forEach(b => b.classList.remove('tgt')); pg.classList.remove('dragging'); if (row) { row.classList.remove('lift'); const fg = row.querySelector('.cd-fg'); fg.style.transform = ''; } };
+  pg.addEventListener('touchstart', e => {
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; mode = ''; tgt = '';
+    row = e.target.closest('.cd-row[data-id]');
+    if (row) hold = setTimeout(() => {
+      mode = 'drag'; row.classList.add('lift'); pg.classList.add('dragging'); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
+      hint = document.createElement('div'); hint.className = 'cd-drop'; document.body.appendChild(hint); mark(cur());
+    }, 420);
+  }, { passive: true });
+  pg.addEventListener('touchmove', e => {
+    const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (mode === 'drag') {
+      e.preventDefault();
+      row.querySelector('.cd-fg').style.transform = `translate(${dx}px,${dy}px) scale(1.03)`;
+      const r = tlEl.getBoundingClientRect();
+      if (t.clientY < r.bottom + 12) { const b = steps().find(s => { const q = s.getBoundingClientRect(); return t.clientX >= q.left && t.clientX <= q.right; }); mark(b ? b.dataset.k : ''); }
+      else { const i = PW_TABS.indexOf(cur()); mark(PW_TABS[Math.max(0, Math.min(PW_TABS.length - 1, i + Math.round(dx / 64)))]); }
+      return;
+    }
+    if (!mode) { if (Math.abs(dx) > 10 || Math.abs(dy) > 10) { clearTimeout(hold); mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'scroll'; } }
+    if (mode === 'swipe') { e.preventDefault(); const l = pg.querySelector('.cd-list'); l.style.transition = 'none'; l.style.transform = `translateX(${dx * .6}px)`; }
+  }, { passive: false });
+  pg.addEventListener('touchend', e => {
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    const id = row && row.dataset.id, k = tgt, was = mode; end();
+    if (was === 'drag' || was === 'swipe') { PW._noclick = 1; setTimeout(() => { PW._noclick = 0; }, 400); }
+    if (was === 'drag') { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return pwCardMenu(id); if (k) pwDropTo(id, k); return; }
+    if (was === 'swipe') { const l = pg.querySelector('.cd-list'); l.style.transition = 'transform .2s ease'; if (Math.abs(dx) > 60 && pwTabGo(dx < 0 ? 1 : -1)) return; l.style.transform = ''; }
+  });
+  pg.addEventListener('touchcancel', () => { mode = ''; end(); });
+}
 
 </script>
 </body>
