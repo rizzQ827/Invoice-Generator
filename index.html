@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.0</title>
-<!-- v1.5.0 -->
+<title>Invoice Generator · v1.5.1</title>
+<!-- v1.5.1 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2379,6 +2379,30 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .cd-b small{font-size:12px;color:var(--ds-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cd-b small.n-kabar,.cd-b small.n-bima,.cd-b small.n-deal{color:var(--brand-color);font-weight:600}
 .cd-row .pw-stage{flex:none;font-size:11px}
 
+.cd-row{position:relative;overflow:hidden;padding:0!important}
+.cd-fg{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;background:#fff;position:relative;z-index:1}
+.cd-row.on .cd-fg{background:#F7F6F3}
+.cd-bg{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 14px;font:600 12.5px var(--ds-font);color:#fff;background:linear-gradient(90deg,#1F8A4C 50%,var(--ds-ink) 50%)}
+.cd-bg span{display:flex;align-items:center;gap:6px;opacity:.55;transition:opacity .15s}.cd-bg svg{width:16px;height:16px}
+.cd-row.go-r .cd-bg .l,.cd-row.go-l .cd-bg .r{opacity:1}
+.cd-opts{display:flex;flex-wrap:wrap;gap:8px}.cd-opts button{padding:10px 14px;border-radius:99px;background:#fff;border:1px solid rgba(23,23,26,.1);font:600 14px var(--ds-font);color:var(--ds-ink)}
+.cd-opts button.st-deal{background:var(--ds-ink);color:#fff}.cd-opts button.st-batal{color:var(--brand-color)}
+.cd-acts{display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden}
+.cd-acts button{display:flex;align-items:center;gap:12px;padding:13px 14px;text-align:left;font:500 15px var(--ds-font);color:var(--ds-ink);border-bottom:1px solid rgba(23,23,26,.06)}.cd-acts button:last-child{border-bottom:0}
+.cd-acts i{width:20px;height:20px;display:grid}.cd-acts svg{width:20px;height:20px}
+.pw-stage.st-gantung{background:#FFF1D6;color:#8A5A00}.pw-stage.st-ghosting{background:#ECEBE8;color:#5E5C57}
+.cd-st{background:#fff;border-radius:18px;margin-top:8px;overflow:hidden}
+.cd-sh{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;background:none;color:var(--ds-ink)}
+.cd-sh em{font-style:normal;width:26px;height:26px;flex:none;border-radius:99px;border:1.5px solid rgba(23,23,26,.2);font:700 12.5px var(--ds-font);display:grid;place-items:center;color:var(--ds-mute)}
+.cd-sh em svg{width:15px;height:15px}
+.cd-st.done .cd-sh em{background:#1F8A4C;border-color:#1F8A4C;color:#fff}
+.cd-st.open .cd-sh em{background:var(--ds-ink);border-color:var(--ds-ink);color:#fff}
+.cd-sh span{flex:1;min-width:0;display:flex;flex-direction:column}.cd-sh b{font:600 15px var(--ds-font)}
+.cd-sh small{font-size:12.5px;color:var(--ds-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-sh>svg{width:18px;height:18px;opacity:.45;transition:transform .2s;flex:none}.cd-st.open .cd-sh>svg{transform:rotate(180deg)}
+.cd-sb{display:none;padding:0 14px 14px}.cd-st.open .cd-sb{display:block}
+.cd-st .pw-out{background:#F7F6F3}
+
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
 </style>
@@ -2434,7 +2458,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.0</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.1</div>
     </div>
   </div>
 
@@ -3582,7 +3606,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.0';
+const APP_VERSION = '1.5.1';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13762,7 +13786,7 @@ pwMiniRender = function () {
   const act = pwActive(), cur = pwMiniCtx();
   let found = [];
   if (q) found = pwC().filter(x => x.role === 'pembeli' && ([x.name, x.phone, x.kecamatan, x.kabupaten, x.wa_title].join(' ').toLowerCase().includes(q) || (pwTail(q) && (x.phone_tail || '').includes(pwTail(q))))).slice(0, 12);
-  const STG = [['semua', 'Semua'], ['tanya', 'Tanya'], ['rundingan', 'Rundingan'], ['deal', 'Deal'], ['dikirim', 'Dikirim'], ['belum_lunas', 'Belum lunas']];
+  const STG = [['semua', 'Semua'], ['tanya', 'Tanya'], ['rundingan', 'Rundingan'], ['gantung', 'Menggantung'], ['ghosting', 'Ghosting'], ['deal', 'Deal'], ['dikirim', 'Dikirim'], ['belum_lunas', 'Belum lunas']];
   const cnt = (k) => k === 'semua' ? act.length : act.filter(c => (c.stage || 'tanya') === k).length;
   const sf = PW.mst || 'semua';
   const shown = q ? found : act.filter(c => sf === 'semua' || (c.stage || 'tanya') === sf);
@@ -13785,6 +13809,143 @@ pwMiniRender = function () {
 const _pwEditSave3 = pwEditSave;
 pwEditSave = function () { const before = new Set(pwC().map(x => x.id)); const r = _pwEditSave3.apply(this, arguments); if (PW_MINI) { const n = pwC().find(x => !before.has(x.id)); if (n) setTimeout(() => pwMiniCard(n.id), 60); } return r; };
 // tab WA lengkap: pembeli aktif punya tombol kartu di halaman detail (lewat saran alat)
+
+// ════════════════════════════════════════════════════════════════
+//  GESER KARTU di daftar prospek
+//  geser kanan = kerjakan langkah berikutnya · geser kiri = ganti status / aksi lain
+// ════════════════════════════════════════════════════════════════
+Object.assign(PW_STAGE_LBL, { gantung: 'Menggantung', ghosting: 'Ghosting' });
+const PW_STG_ALL = ['tanya', 'rundingan', 'gantung', 'ghosting', 'deal', 'dikirim', 'belum_lunas'];
+const _pwNext2 = pwNext;
+pwNext = function (c) { if (c.stage === 'gantung' || c.stage === 'ghosting') return ['Follow up', 'fu']; return _pwNext2(c); };
+function pwFormFromC(c) {
+  const sp = c.name ? { s: c.sapaan || 'Pak', n: c.name, t: (c.sapaan ? c.sapaan + ' ' : '') + c.name } : { s: '', n: '', t: 'Kak' };
+  return { sp, product: c.product || 'bata', cara: c.cara || 'kirim', tebal: c.tebal || '10', kab: pwKabFull(c.kabupaten), kec: c.kecamatan || '', truk: c.truk || 1, m3: c.m3 || PW_TRUK, luas: c.luas_panel || 0, modal: Number(c.modal) || 0, untung: c.untung != null ? Number(c.untung) : pwMargin(), hm2: c.product === 'panel' ? (Number(c.harga) || Number(PW.settings.panelM2) || 0) : 0 };
+}
+function pwActBima(id) {
+  const c = PWS.get('wa_contacts', id), o = pwFormFromC(c);
+  if (o.cara === 'kirim' && !o.kab) { pwCard(id); toast('Lengkapi daerahnya dulu'); return; }
+  const r = pwHargaFor({ kab: o.kab, kec: o.kec, product: o.product, tebal: o.tebal, cara: o.cara });
+  PWS.save('wa_contacts', { id, bima_at: pwNow() }); const b = pwBima(); pwOpenWa(b && b.phone, pwBimaMsg(o, r));
+}
+function pwActKabar(id) {
+  const c = PWS.get('wa_contacts', id), o = pwFormFromC(c), h = o.product === 'panel' ? o.hm2 : (o.modal ? o.modal + o.untung : 0);
+  if (!h || (o.product === 'panel' && !o.luas)) { pwCard(id); toast(o.product === 'panel' ? 'Isi luas & harga per m² dulu' : 'Isi harga dari Pak Bima dulu'); return; }
+  const up = { id, harga: h, kabar_at: pwNow() }; if ((c.stage || 'tanya') === 'tanya') up.stage = 'rundingan';
+  PWS.save('wa_contacts', up); pwOpenWa(c.phone, pwKabarText(c, o, h));
+}
+function pwActInvoice(id) { PWS.save('wa_contacts', { id, stage: 'deal' }); PW_MINI ? pwMiniFull('invoice:' + id) : pwInvoiceGo(id); }
+function pwActPO(id) { const c = PWS.get('wa_contacts', id), o = pwOrdersOf(id)[0], e = o && o.invoice_id && (getHistory() || []).find(x => x.id === o.invoice_id), b = pwBima(); pwOpenWa(b && b.phone, e ? pwPO(e) : pwPOFromContact(c)); }
+function pwActNext(id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return; const k = pwNext(c)[1];
+  if (k === 'bima') return pwActBima(id);
+  if (k === 'kabar') return pwActKabar(id);
+  if (k === 'nego') { PWS.save('wa_contacts', { id, stage: 'deal' }); toast(pwSapa(c) + ' → Deal'); return pwRefreshList(); }
+  if (k === 'deal') return pwActInvoice(id);
+  if (k === 'fu') return pwTool('fu', id);
+  pwCard(id);   // menunggu Pak Bima / pengiriman → buka kartunya
+  if (k === 'tunggu') setTimeout(() => { const e = document.getElementById('cdModal'); if (e) { e.scrollIntoView({ block: 'center' }); e.focus(); } }, 120);
+}
+function pwSetStage(id, st) {
+  PWS.save('wa_contacts', { id, stage: st }); pwClose();
+  const c = PWS.get('wa_contacts', id);
+  toast(pwSapa(c) + ' → ' + (PW_STAGE_LBL[st] || st));
+  if (st === 'gantung' || st === 'ghosting') { pwTool('fu', id); return; }
+  if (st === 'deal') { pwCard(id); return; }
+  pwRefreshList();
+}
+function pwRefreshList() { PW_MINI ? pwMiniRender() : pwRender(); }
+function pwCardMenu(id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return; const st = c.stage || 'tanya', nx = pwNext(c);
+  const S = [['deal', 'Lanjut deal'], ['rundingan', 'Rundingan / nego'], ['gantung', 'Menggantung'], ['ghosting', 'Ghosting (tak dibalas)'], ['batal', 'Batal'], ['lunas', 'Selesai (lunas)']];
+  const A = [['pwActBima', 'Tanya / konfirmasi Pak Bima', 'factory'], ['pwActKabar', 'Kabari harga ke prospek', 'tag'], ['fu', 'Follow up', 'chat'], ['pwActInvoice', 'Buat invoice', 'doc'], ['pwActPO', 'Kirim PO ke Pak Bima', 'factory'], ['card', 'Buka kartu', 'check']];
+  pwOpen(pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c), `<p class="pw-note" style="margin-top:0">Sekarang: <b>${pwE(PW_STAGE_LBL[st] || st)}</b> · berikutnya: ${pwE(nx[0])}</p>
+    <h3 class="pw-h" style="font-size:15px;margin-top:6px">Ganti status</h3><div class="cd-opts">${S.filter(s => s[0] !== st).map(([k, l]) => `<button class="st-${k}" onclick="pwSetStage('${id}','${k}')">${l}</button>`).join('')}</div>
+    <h3 class="pw-h" style="font-size:15px">Aksi</h3><div class="cd-acts">${A.map(([f, l, i]) => `<button onclick="pwClose();${f === 'fu' ? `pwTool('fu','${id}')` : f === 'card' ? `pwCard('${id}')` : `${f}('${id}')`}"><i>${PW_IC[i]}</i>${l}</button>`).join('')}</div>`);
+}
+// gestur geser pada baris kartu
+function pwSwipeBind(root) {
+  root.querySelectorAll('.cd-row[data-id]').forEach(row => {
+    if (row.dataset.sw) return; row.dataset.sw = '1';
+    let x0 = 0, y0 = 0, dx = 0, on = false, lock = '';
+    const fg = row.querySelector('.cd-fg');
+    row.addEventListener('touchstart', e => { const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; on = true; lock = ''; fg.style.transition = 'none'; }, { passive: true });
+    row.addEventListener('touchmove', e => {
+      if (!on) return; const t = e.touches[0]; const mx = t.clientX - x0, my = t.clientY - y0;
+      if (!lock) { if (Math.abs(mx) > 8 && Math.abs(mx) > Math.abs(my)) lock = 'x'; else if (Math.abs(my) > 8) lock = 'y'; }
+      if (lock !== 'x') return; e.preventDefault();
+      dx = Math.max(-130, Math.min(130, mx)); fg.style.transform = `translateX(${dx}px)`;
+      row.classList.toggle('go-r', dx > 70); row.classList.toggle('go-l', dx < -70);
+    }, { passive: false });
+    row.addEventListener('touchend', () => {
+      if (!on) return; on = false; fg.style.transition = 'transform .22s cubic-bezier(.2,.8,.2,1)'; fg.style.transform = '';
+      row.classList.remove('go-r', 'go-l');
+      if (lock === 'x') { row.dataset.noclick = '1'; setTimeout(() => { delete row.dataset.noclick; }, 350); if (dx > 70) pwActNext(row.dataset.id); else if (dx < -70) pwCardMenu(row.dataset.id); }
+    });
+  });
+}
+const _pwMiniRender4 = pwMiniRender;
+pwMiniRender = function () {
+  _pwMiniRender4.apply(this, arguments);
+  const m = document.getElementById('pwMini'); if (!m) return;
+  // baris → bisa digeser
+  m.querySelectorAll('.cd-row').forEach(b => {
+    const id = (b.getAttribute('onclick') || '').match(/pwMiniCard\('([^']+)'\)/); if (!id) return;
+    const c = PWS.get('wa_contacts', id[1]); const nx = pwNext(c);
+    b.removeAttribute('onclick'); b.dataset.id = id[1];
+    b.innerHTML = `<span class="cd-bg"><span class="l">${PW_IC.check}${pwE(nx[0])}</span><span class="r">Status & aksi${PW_IC.edit}</span></span><span class="cd-fg">${b.innerHTML}</span>`;
+    b.onclick = () => { if (!b.dataset.noclick) pwMiniCard(id[1]); };
+  });
+  pwSwipeBind(m);
+  const lst = m.querySelector('.cd-list'); if (lst && lst.querySelector('.cd-row') && !PW.swHint) lst.insertAdjacentHTML('afterend', '<p class="pw-note" style="margin-top:6px">Geser kartu ke kanan = langkah berikutnya · ke kiri = ganti status & aksi lain.</p>');
+};
+
+// ════════════════════════════════════════════════════════════════
+//  KARTU BERTAHAP: satu langkah terbuka, langkah lain ringkas 1 baris
+// ════════════════════════════════════════════════════════════════
+function pwCardWrap(el) {
+  const body = el.querySelector('.body'); if (!body || body.querySelector('.cd-st')) return;
+  body.querySelectorAll('h3.cd-h').forEach(h => {
+    const n = h.querySelector('em').textContent, title = h.textContent.replace(n, '').trim();
+    const sec = document.createElement('section'); sec.className = 'cd-st'; sec.dataset.s = n;
+    sec.innerHTML = `<button type="button" class="cd-sh"><em>${n}</em><span><b>${pwE(title)}</b><small class="cd-sum"></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button><div class="cd-sb"></div>`;
+    h.before(sec);
+    const sb = sec.querySelector('.cd-sb'); let x = h.nextElementSibling;
+    while (x && !(x.matches('h3.cd-h'))) { const nx = x.nextElementSibling; sb.appendChild(x); x = nx; }
+    h.remove();
+    sec.querySelector('.cd-sh').onclick = () => { const o = sec.classList.contains('open'); body.querySelectorAll('.cd-st').forEach(s => s.classList.remove('open')); if (!o) { sec.classList.add('open'); setTimeout(() => sec.scrollIntoView({ block: 'start', behavior: 'smooth' }), 30); } el.dataset.man = '1'; };
+  });
+}
+function pwCardSteps(c, o) {
+  const el = document.querySelector('.pw-sheet'); if (!el || !el.querySelector('.cd-st')) return;
+  const dataOk = !!(o.sp.t && (o.product === 'panel' ? o.luas : true) && (o.cara === 'loco' || o.kab));
+  const r = pwHargaFor({ kab: o.kab, kec: o.kec, product: o.product, tebal: o.tebal, cara: o.cara });
+  const st = c.stage || 'tanya', dealOk = ['deal', 'dikirim', 'belum_lunas', 'lunas'].includes(st);
+  const S = {
+    1: [dataOk, [o.sp.t, o.product === 'panel' ? 'Panel' + (o.luas ? ' ' + pwNum(o.luas, 1) + ' m²' : '') : 'Bata ' + o.tebal + ' cm', o.cara === 'loco' ? 'Loco ' + pwNum(o.m3) + ' m³' : (o.product === 'bata' ? o.truk + ' truk · ' : '') + (pwLokPendek(o.kec, o.kab) || 'daerah belum diisi')].join(' · ')],
+    2: [!!c.bima_at, c.bima_at ? 'Ditanyakan ' + pwAgo(c.bima_at) : (r.exact && r.row ? 'Pernah ' + pwRp(r.row.price) + ' · tinggal konfirmasi' : 'Daerah baru · tanya harga')],
+    3: [!!c.modal_at, c.modal ? pwRp(c.modal) + (c.modal_at ? ' · ' + pwAgo(c.modal_at) : '') : 'Menunggu jawaban'],
+    4: [!!c.kabar_at, c.kabar_at ? 'Terkirim ' + pwRp(c.harga) + ' · ' + pwAgo(c.kabar_at) : (o.product === 'panel' ? (o.hm2 ? pwRp(o.hm2) + '/m² siap dikirim' : 'Isi harga per m²') : (o.modal ? 'Jual ' + pwRp(o.modal + o.untung) + ' (untung ' + pwRp(o.untung) + ')' : 'Butuh harga Pak Bima'))],
+    5: [dealOk, dealOk ? PW_STAGE_LBL[st] : 'Belum deal'],
+  };
+  const k = pwNext(c)[1];
+  const act = !dataOk ? '1' : ({ bima: '2', tunggu: '3', kabar: '4', nego: '4', fu: '4', deal: '5', jalan: '5' })[k] || '2';
+  el.querySelectorAll('.cd-st').forEach(s => {
+    const [ok, sum] = S[s.dataset.s] || [false, ''];
+    s.classList.toggle('done', ok); s.querySelector('.cd-sum').textContent = sum;
+    s.querySelector('em').innerHTML = ok ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12 4 4 8-8"/></svg>' : s.dataset.s;
+  });
+  if (!el.dataset.man && el.dataset.act !== act) { el.dataset.act = act; el.querySelectorAll('.cd-st').forEach(s => s.classList.toggle('open', s.dataset.s === act)); }
+}
+const _pwCardLive5 = pwCardLive;
+pwCardLive = function (id, o, r) {
+  const el = document.querySelector('.pw-sheet'); if (el) pwCardWrap(el);
+  _pwCardLive5(id, o, r);
+  const c = PWS.get('wa_contacts', id); if (c) pwCardSteps(c, o);
+};
+// setelah aksi (kirim ke Pak Bima, simpan jawaban, kirim harga, deal) → langkah berikutnya otomatis terbuka
+const _pwCardRefresh5 = pwCardRefresh;
+pwCardRefresh = function (id) { const el = document.querySelector('.pw-sheet'); if (el) delete el.dataset.man; return _pwCardRefresh5(id); };
 
 </script>
 </body>
