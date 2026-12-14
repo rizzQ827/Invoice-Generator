@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.2</title>
-<!-- v1.5.2 -->
+<title>Invoice Generator · v1.5.3</title>
+<!-- v1.5.3 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2402,6 +2402,8 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .cd-sh>svg{width:18px;height:18px;opacity:.45;transition:transform .2s;flex:none}.cd-st.open .cd-sh>svg{transform:rotate(180deg)}
 .cd-sb{display:none;padding:0 14px 14px}.cd-st.open .cd-sb{display:block}
 .cd-st .pw-out{background:#F7F6F3}
+.pw-stage.st-diam{background:#FFF1D6;color:#8A5A00}
+.cd-stg .cd-info{width:32px;justify-content:center;padding:7px 0;color:var(--ds-mute)}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2458,7 +2460,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.2</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.3</div>
     </div>
   </div>
 
@@ -3606,7 +3608,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.2';
+const APP_VERSION = '1.5.3';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13850,7 +13852,7 @@ function pwSetStage(id, st) {
   PWS.save('wa_contacts', { id, stage: st }); pwClose();
   const c = PWS.get('wa_contacts', id);
   toast(pwSapa(c) + ' → ' + (PW_STAGE_LBL[st] || st));
-  if (st === 'gantung' || st === 'ghosting') { pwTool('fu', id); return; }
+  if (st === 'diam' || st === 'gantung' || st === 'ghosting') { pwTool('fu', id); return; }
   if (st === 'deal') { pwCard(id); return; }
   pwRefreshList();
 }
@@ -13950,6 +13952,77 @@ pwCardRefresh = function (id) { const el = document.querySelector('.pw-sheet'); 
 // invoice baru/berubah → cadangan di folder HP (apk) ikut diperbarui, jadi "Tersimpan di HP & cloud" berlaku juga untuk invoice
 const _pwInvUp6 = sbUpsertInvoiceForUser;
 sbUpsertInvoiceForUser = async function () { const r = await _pwInvUp6.apply(this, arguments); try { pwBackupSoon(); } catch (e) {} return r; };
+
+// ════════════════════════════════════════════════════════════════
+//  STATUS DISEDERHANAKAN (v1.5.3)
+//  Baru → Pikir-pikir / Diam → Deal → Dikirim → Belum lunas → (Lunas / Batal)
+//  Diam = menggantung & ghosting digabung. Muncul OTOMATIS kalau 2 hari setelah
+//  harga dikirim tidak ada balasan, dan hilang sendiri begitu prospek membalas.
+// ════════════════════════════════════════════════════════════════
+Object.assign(PW_STAGE_LBL, { tanya: 'Baru', rundingan: 'Pikir-pikir', diam: 'Diam', gantung: 'Diam', ghosting: 'Diam' });
+PW_STAGES.forEach(s => { if (PW_STAGE_LBL[s[0]]) s[1] = PW_STAGE_LBL[s[0]]; });
+if (!PW_STAGES.some(s => s[0] === 'diam')) PW_STAGES.splice(2, 0, ['diam', 'Diam']);
+const PW_STG_INFO = {
+  tanya: 'Baru tanya, belum kamu kirimi harga.',
+  rundingan: 'Sudah dikirimi harga dan MEMBALAS: minta waktu, nego, atau tanya lagi.',
+  diam: 'Sudah dikirimi harga tapi TIDAK membalas. Otomatis setelah 2 hari tanpa balasan; hilang sendiri kalau ia membalas.',
+  deal: 'Setuju beli. Lanjut invoice & PO ke Pak Bima.',
+  dikirim: 'Barang dalam perjalanan / dimuat.',
+  belum_lunas: 'Barang sampai, pembayaran belum masuk.',
+  lunas: 'Selesai. Kartu ditutup, riwayat tetap tersimpan.',
+  batal: 'Jelas tidak jadi, atau lama diam lalu kamu tutup.',
+};
+const PW_DIAM_MS = 2 * 864e5;
+function pwLastIncoming(c) { const r = pwRecent().find(ch => pwChatContact(ch) && pwChatContact(ch).id === c.id); const m = r && (r.msgs || []).slice(-1)[0]; return m ? m.at : 0; }
+/** Status yang ditampilkan: tahap tersimpan + "Diam" otomatis. */
+function pwStg(c) {
+  const st = c.stage || 'tanya';
+  if (st === 'gantung' || st === 'ghosting') return 'diam';
+  if ((st === 'rundingan' || st === 'tanya') && c.kabar_at) {
+    const t = new Date(c.kabar_at).getTime();
+    if (Date.now() - t > PW_DIAM_MS && pwLastIncoming(c) < t) return 'diam';
+  }
+  if (st === 'diam' && c.kabar_at && pwLastIncoming(c) > new Date(c.updated_at || c.kabar_at).getTime()) return 'rundingan';
+  return st;
+}
+const _pwNext6 = pwNext;
+pwNext = function (c) {
+  const s = pwStg(c);
+  if (s === 'diam') { const d = c.kabar_at ? Math.floor((Date.now() - new Date(c.kabar_at)) / 864e5) : 0; return [d ? `Diam ${d} hari · follow up` : 'Follow up', 'fu']; }
+  if (s === 'rundingan' && c.kabar_at) return ['Pikir-pikir · tunggu / nego', 'nego'];
+  return _pwNext6(Object.assign({}, c, { stage: c.stage === 'gantung' || c.stage === 'ghosting' ? 'diam' : c.stage }));
+};
+// daftar di panel: filter & chip pakai status yang ditampilkan
+const _pwMiniRender7 = pwMiniRender;
+pwMiniRender = function () {
+  const act = pwActive(), sf = PW.mst || 'semua';
+  if (['gantung', 'ghosting'].includes(sf)) PW.mst = 'diam';
+  // render dasar memakai c.stage → sementara isi dengan status tampilan
+  const keep = act.map(c => [c, c.stage]); act.forEach(c => { c.stage = pwStg(c); });
+  try { _pwMiniRender7.apply(this, arguments); } finally { keep.forEach(([c, s]) => { c.stage = s; }); }
+  const m = document.getElementById('pwMini'); if (!m) return;
+  const stg = m.querySelector('.cd-stg'); if (!stg) return;
+  const ORDER = [['semua', 'Semua'], ['tanya', 'Baru'], ['rundingan', 'Pikir-pikir'], ['diam', 'Diam'], ['deal', 'Deal'], ['dikirim', 'Dikirim'], ['belum_lunas', 'Belum lunas']];
+  const cnt = (k) => k === 'semua' ? act.length : act.filter(c => pwStg(c) === k).length;
+  stg.innerHTML = ORDER.filter(([k]) => k === 'semua' || cnt(k) || PW.mst === k).map(([k, l]) => `<button class="${(PW.mst || 'semua') === k ? 'on' : ''}" onclick="PW.mst='${k}';pwMiniRender()">${l}<em>${cnt(k)}</em></button>`).join('') + `<button class="cd-info" onclick="pwStgHelp()" aria-label="Arti status">?</button>`;
+};
+// filter di render dasar membaca c.stage, yang sudah diganti sementara di atas
+function pwStgHelp() {
+  pwOpen('Arti status', `<div class="cd-acts">${['tanya', 'rundingan', 'diam', 'deal', 'dikirim', 'belum_lunas', 'lunas', 'batal'].map(k => `<div style="padding:12px 14px;border-bottom:1px solid rgba(23,23,26,.06)"><span class="pw-stage st-${k}">${PW_STAGE_LBL[k]}</span><p class="pw-note" style="margin:6px 0 0">${PW_STG_INFO[k]}</p></div>`).join('')}</div>
+  <p class="pw-note">Kamu tidak perlu mengubah Baru → Pikir-pikir → Diam sendiri: berubah otomatis saat kamu mengirim harga, dan saat prospek membalas atau tidak.</p>`);
+}
+// menu geser kiri: pilihan status lebih sedikit + penjelasan singkat
+pwCardMenu = function (id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return; const st = pwStg(c), nx = pwNext(c);
+  const S = ['rundingan', 'diam', 'deal', 'batal', 'lunas'].filter(k => k !== st);
+  const A = [['pwActBima', 'Tanya / konfirmasi Pak Bima', 'factory'], ['pwActKabar', 'Kabari harga ke prospek', 'tag'], ['fu', 'Follow up', 'chat'], ['pwActInvoice', 'Buat invoice', 'doc'], ['pwActPO', 'Kirim PO ke Pak Bima', 'factory'], ['card', 'Buka kartu', 'check']];
+  pwOpen(pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c), `<p class="pw-note" style="margin-top:0">Sekarang <span class="pw-stage st-${st}">${pwE(PW_STAGE_LBL[st])}</span> · berikutnya: ${pwE(nx[0])}</p>
+    <h3 class="pw-h" style="font-size:15px;margin-top:6px">Ganti status</h3>
+    <div class="cd-acts">${S.map(k => `<button onclick="pwSetStage('${id}','${k}')"><span class="pw-stage st-${k}" style="flex:none">${PW_STAGE_LBL[k]}</span><small style="color:var(--ds-mute);font-size:12.5px;line-height:1.3">${PW_STG_INFO[k]}</small></button>`).join('')}</div>
+    <h3 class="pw-h" style="font-size:15px">Aksi</h3><div class="cd-acts">${A.map(([f, l, i]) => `<button onclick="pwClose();${f === 'fu' ? `pwTool('fu','${id}')` : f === 'card' ? `pwCard('${id}')` : `${f}('${id}')`}"><i>${PW_IC[i]}</i>${l}</button>`).join('')}</div>`);
+};
+const _pwSetStage7 = pwSetStage;
+pwSetStage = function (id, st) { if (st === 'gantung' || st === 'ghosting') st = 'diam'; return _pwSetStage7(id, st); };
 
 </script>
 </body>
