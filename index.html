@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.7</title>
-<!-- v1.5.7 -->
+<title>Invoice Generator · v1.5.8</title>
+<!-- v1.5.8 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2448,6 +2448,9 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .cd-row.lift{overflow:visible;z-index:5}.cd-row.lift .cd-fg{box-shadow:0 12px 30px rgba(23,23,26,.22);border-radius:14px;position:relative;z-index:5}
 .cd-drop{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:2147483000;background:#17171A;color:#fff;font:500 13px var(--ds-font);padding:8px 14px;border-radius:12px;pointer-events:none;white-space:nowrap}
 .cd-pager.dragging{overflow:visible}
+.cd-hist{background:#F7F6F3;border-radius:12px;padding:8px 10px;margin-bottom:10px}.cd-hist small{display:block;font-size:11.5px;color:var(--ds-mute);margin-bottom:4px}
+.cd-hist div{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;border-top:1px solid rgba(23,23,26,.06)}.cd-hist div span{flex:1}.cd-hist div em{font-style:normal;font-size:11.5px;color:var(--ds-mute)}
+.cd-hist div.same span{font-weight:700}.cd-hist div.same b{color:var(--brand-color)}.cd-hist p{margin:0;font-size:12.5px}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2504,7 +2507,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.7</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.8</div>
     </div>
   </div>
 
@@ -3652,7 +3655,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.7';
+const APP_VERSION = '1.5.8';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -14159,7 +14162,7 @@ pwMiniRender = function () {
   const nm = (c) => pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c);
   const sub = (c) => { const st = pwStg(c), nx = pwNext(c); const pl = c.kecamatan || c.kabupaten || '';
     if (st === 'lunas' || st === 'batal') return pl || (c.updated_at ? pwAgo(c.updated_at) : '');
-    const t = st === 'tanya' ? (!c.bima_at ? 'Belum tanya Pak Bima' : (c.product !== 'panel' && !Number(c.modal)) ? 'Menunggu jawaban Pak Bima' : 'Harga siap dikirim') : nx[0];
+    const t = st === 'tanya' ? (!c.bima_at && !c.kabupaten && (c.cara || 'kirim') !== 'loco' ? 'Isi kota/kab & kecamatan dulu' : !c.bima_at ? 'Belum tanya Pak Bima' : (c.product !== 'panel' && !Number(c.modal)) ? 'Menunggu jawaban Pak Bima' : 'Harga siap dikirim') : nx[0];
     return t + (pl ? ' · ' + pl : ''); };
   const row = (c) => { const st = pwStg(c), a = pwRowAct(c), done = a[0] === 'Terkirim';
     const pre = (st === 'lunas' || st === 'batal') && !q ? PW_STAGE_LBL[st] + ' · ' : (q ? PW_STAGE_LBL[st] + ' · ' : '');
@@ -14276,6 +14279,44 @@ function pwTabBind(m) {
   });
   pg.addEventListener('touchcancel', () => { mode = ''; end(); });
 }
+
+// ════════════════════════════════════════════════════════════════
+//  v1.5.8 · STATUS BARU: isi kota/kab + kecamatan dulu → riwayat harga
+//  daerah itu muncul → template ke Pak Bima menyesuaikan:
+//  ada riwayat  → "Pak, harga kirim ke [kab] [kec] masih sama Rp… pak?"
+//  belum ada    → "Pak, kirim ke [kab] [kec] brp pak?"
+// ════════════════════════════════════════════════════════════════
+function pwLokKabKec(kec, kab) { return [String(kab || '').replace(/^(Kabupaten|Kab\.)\s*/i, ''), kec].filter(Boolean).join(' '); }
+pwBimaMsg = function (o, r) {
+  const lok = pwLokKabKec(o.kec, o.kab);
+  const brg = o.product === 'panel' ? 'panel lantai ' : (o.tebal !== '10' ? `bata ${o.tebal} cm ` : '');
+  if (o.cara === 'loco') {
+    const b = o.product === 'panel' ? 'panel lantai' : `bata ${o.tebal} cm`;
+    return r.exact && r.row ? `Pak, harga loco ${b} masih sama ${pwRp(r.row.price)} pak?` : `Pak, harga loco ${b} brp pak?`;
+  }
+  return r.exact && r.row ? `Pak, harga ${brg}kirim ke ${lok} masih sama ${pwRp(r.row.price)} pak?` : `Pak, ${brg}kirim ke ${lok || '…'} brp pak?`;
+};
+function pwHargaRiwayat(o) {
+  const kk = pwKabKey(o.kab);
+  return PWS.list('wa_harga').filter(h => !h.deleted && (h.product || 'bata') === (o.product || 'bata') && (o.product === 'panel' || String(h.tebal || '10') === String(o.tebal || '10')) && (h.cara || 'kirim') === (o.cara || 'kirim') && (o.cara === 'loco' || pwKabKey(h.kabupaten) === kk))
+    .sort((a, b) => String(b.said_at || '').localeCompare(String(a.said_at || '')));
+}
+const _pwCardLive8 = pwCardLive;
+pwCardLive = function (id, o, r) {
+  _pwCardLive8.apply(this, arguments);
+  const B = document.getElementById('cdBima'); if (!B) return;
+  if (o.cara !== 'loco' && !o.kab) { B.innerHTML = `<div class="pw-warn">Isi dulu <b>kota/kab</b> dan <b>kecamatan</b> di langkah 1. Setelah itu riwayat harga daerahnya muncul di sini, dan pesan ke Pak Bima menyesuaikan.</div>`; return; }
+  const H = pwHargaRiwayat(o);
+  const fmt = (d) => { try { return new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return d || ''; } };
+  const kecKey = String(o.kec || '').toLowerCase();
+  const list = H.length ? `<div class="cd-hist"><small>Riwayat harga ${o.cara === 'loco' ? 'loco' : pwE(pwLokKabKec('', o.kab))}</small>${H.slice(0, 5).map(h => `<div class="${o.cara === 'loco' || String(h.kecamatan || '').toLowerCase() === kecKey ? 'same' : ''}"><span>${pwE(o.cara === 'loco' ? 'Loco' : (h.kecamatan || 'Semua kec.'))}</span><b>${pwRp(h.price)}</b><em>${pwE(fmt(h.said_at))}</em></div>`).join('')}</div>` : `<div class="cd-hist"><small>Riwayat harga ${pwE(pwLokKabKec('', o.kab))}</small><p>Belum ada. Ini daerah baru, jadi tanya harganya.</p></div>`;
+  B.insertAdjacentHTML('afterbegin', list);
+};
+const _pwRowAct8 = pwRowAct;
+pwRowAct = function (c) {
+  if (pwStg(c) === 'tanya' && !c.bima_at && (c.cara || 'kirim') !== 'loco' && !c.kabupaten) return ['Isi daerah', `pwMiniCard('${c.id}')`, 'map'];
+  return _pwRowAct8(c);
+};
 
 </script>
 </body>
