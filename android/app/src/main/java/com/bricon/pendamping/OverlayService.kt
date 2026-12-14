@@ -267,7 +267,7 @@ class OverlayService : Service() {
             return best
         }
 
-        fun setHot(i: Int) { if (i != hot) { hot = i; if (i >= 0) buzz(10); invalidate() } }
+        fun markHot(i: Int) { if (i != hot) { hot = i; if (i >= 0) buzz(10); invalidate() } }
 
         override fun onDraw(c: Canvas) {
             layout()
@@ -347,7 +347,7 @@ class OverlayService : Service() {
                     }
                     when (mode) {
                         1 -> { lp.y = (startY + dy).toInt().coerceAtLeast(0); try { wm.updateViewLayout(this, lp) } catch (_: Exception) {} }
-                        3 -> bubbleView?.setHot(bubbleView?.hitRaw(e.rawX, e.rawY) ?: -1)
+                        3 -> bubbleView?.markHot(bubbleView?.hitRaw(e.rawX, e.rawY) ?: -1)
                     }
                 }
                 MotionEvent.ACTION_UP -> {

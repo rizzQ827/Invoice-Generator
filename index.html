@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.4.0</title>
-<!-- v1.4.0 -->
+<title>Invoice Generator · v1.4.1</title>
+<!-- v1.4.1 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2411,7 +2411,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.4.0</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.4.1</div>
     </div>
   </div>
 
@@ -3559,7 +3559,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.4.0';
+const APP_VERSION = '1.4.1';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13022,6 +13022,7 @@ function pwHargaFor(o) {
   const ex = kc ? kab.find(h => String(h.kecamatan || '').toLowerCase() === kc) : kab.find(h => !h.kecamatan);
   return { row: ex || kab[0] || null, exact: !!ex, hist: kab.filter(h => !kc || String(h.kecamatan || '').toLowerCase() === kc) };
 }
+const PW_LOCO_MAP = 'https://maps.app.goo.gl/REjeSbLpLDbQ3uzeA';
 const pwMargin = () => Number(PW.settings.margin) || 30000;
 function pwHariLalu(d) { if (!d) return ''; const n = Math.round((Date.now() - new Date(d + 'T12:00')) / 864e5); return n <= 0 ? 'hari ini' : n === 1 ? 'kemarin' : n < 31 ? n + ' hari lalu' : Math.round(n / 30) + ' bulan lalu'; }
 function pwHargaLine(h) { return `${pwRp(h.price)}/${h.unit === 'm2' ? 'm²' : 'm³'} · ${pwDate(h.said_at, { day: 'numeric', month: 'short', year: 'numeric' })} (${pwHariLalu(h.said_at)}) · ${pwE(h.source || 'catatan')}${h.note ? ' · ' + pwE(h.note) : ''}`; }
@@ -13117,7 +13118,7 @@ PWT.harga = function (c) {
   return ['Kirim harga bata', `${pwForWho(c)}${pwSapaField(c)}
     <div class="pw-row">${pwF('Tebal', pwSel('hgTb', [['7,5', '7,5 cm'], ['10', '10 cm'], ['12,5', '12,5 cm']], (c && c.tebal) || '10'))}${pwF('Cara', pwSel('hgCara', [['kirim', 'Dikirim'], ['loco', 'Ambil sendiri (loco)']], 'kirim', "pwHgCara()"))}</div>
     <div id="hgLokW">${pwLokField(c, 'hg')}</div>
-    <div class="pw-row"><span id="hgNW">${pwF('Jumlah truk', pwSel('hgN', [1, 2, 3, 4, 5, 6, 8, 10], (c && c.truk) || 1))}</span><span id="hgM3W" style="display:none">${pwF('Jumlah (m³)', `<input id="hgM3" type="number" inputmode="decimal" step="0.01" value="">`)}</span>
+    <div class="pw-row"><span id="hgNW">${pwF('Jumlah truk', pwSel('hgN', [1, 2, 3, 4, 5, 6, 8, 10], (c && c.truk) || 1))}</span><span id="hgM3W" style="display:none">${pwF('Jumlah (m³)', `<input id="hgM3" type="number" inputmode="decimal" step="0.01" value="${pwNum(((c && c.truk) || 1) * PW_TRUK).replace(',', '.')}">`)}</span>
     ${pwF('Harga jual per m³', `<input id="hgH" type="number" inputmode="numeric" value="${(c && c._price) || ''}"${c && c._price ? ' data-man="1"' : ''} placeholder="otomatis">`)}</div>
     <div id="hgInfo"></div><div id="pwLive"></div>`, (el) => {
     let lastKey = '';
@@ -13143,9 +13144,10 @@ function pwHargaOut(c) {
   if (!h) return '<p class="pw-note">Isi harga jual per m³.</p>';
   let txt, res;
   if (cara === 'loco') {
-    const m3 = pwParse(pwV('hgM3')); const pcs = m3 ? Math.round(m3 * (PW_PCS[tb] || PW_PCS['10'])) : 0;
-    txt = `Halo ${nm}, ini harga ambil sendiri di pabrik (loco):\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\n\n*${pwRp(h)}/m³*${m3 ? `\n${pwNum(m3)} m³ (±${pcs.toLocaleString('id-ID')} pcs) = *${pwRp(h * m3)}*` : ''}\n\nBelum termasuk angkutan, muat di pabrik.\n\nIni harga untuk saat ini ya, ${nm}, sewaktu-waktu bisa berubah mengikuti harga pabrik.\nKalau sudah cocok, mau kami bantu proses pesanannya?`;
-    res = `<div class="pw-res"><small>Loco · ${pwRp(h)}/m³${m3 ? ' × ' + pwNum(m3) + ' m³' : ''}</small><b>${m3 ? pwRp(h * m3) : pwRp(h) + '/m³'}</b></div>`;
+    const m3 = Number(String(pwV('hgM3')).replace(',', '.')) || PW_TRUK; const pcs = Math.round(m3 * (PW_PCS[tb] || PW_PCS['10']));
+    const map = PW.settings.locoMap || PW_LOCO_MAP;
+    txt = `Halo ${nm}, ini harga ambil sendiri di pabrik (loco):\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\n\n*${pwRp(h)}/m³*\n${pwNum(m3)} m³ (±${pcs.toLocaleString('id-ID')} pcs) = *${pwRp(h * m3)}*\n\nLokasi muat: Pabrik ${br}, Landep, Banjartanggul, Kec. Pungging, Kab. Mojokerto\n📍 ${map}\n\nMuat pakai truk sendiri (pabrik tidak menyediakan armada). Jadwal muat kami atur setelah pesanan dikonfirmasi.\n\nIni harga untuk saat ini ya, ${nm}, sewaktu-waktu bisa berubah mengikuti harga pabrik.\nKalau sudah cocok, mau kami bantu proses pesanannya?`;
+    res = `<div class="pw-res"><small>Loco · ${pwRp(h)}/m³ × ${pwNum(m3)} m³</small><b>${pwRp(h * m3)}</b><small>±${pcs.toLocaleString('id-ID')} pcs · link map pabrik ikut terkirim</small></div>`;
   } else {
     const n = +pwV('hgN') || 1, m3 = n * PW_TRUK, kec = pwV('hgKec'), kab = pwV('hgKab');
     txt = `Halo ${nm}, ini harga untuk pesanannya:\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\nKirim ke ${pwLok(kec, kab) || '…'}\n\n*${pwRp(h)}/m³*\n${n} truk = ${pwNum(m3)} m³ (±${Math.round(m3 * (PW_PCS[tb] || PW_PCS['10'])).toLocaleString('id-ID')} pcs) = *${pwRp(h * m3)}*\n\nSudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n✅ Bonus ${n * 8} sak Maju Mortar\n✅ Bisa bayar setelah barang datang (syarat tertentu)\n\nIni harga untuk saat ini ya, ${nm}, sewaktu-waktu bisa berubah mengikuti harga pabrik.\nKalau sudah cocok, mau kami bantu proses pesanannya?`;
