@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.5</title>
-<!-- v1.5.5 -->
+<title>Invoice Generator · v1.5.6</title>
+<!-- v1.5.6 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2504,7 +2504,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.5</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.6</div>
     </div>
   </div>
 
@@ -3652,7 +3652,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.5';
+const APP_VERSION = '1.5.6';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -12531,7 +12531,7 @@ const PWT = {
     return ['Kabari jadwal kirim', `${pick}<div id="pwLive"></div>`, pwLive(() => {
       const o = PWS.get('wa_orders', pwV('pwOrd')); if (!o) return '';
       const d = o.ship_date ? pwDate(o.ship_date, { weekday: 'long', day: 'numeric', month: 'long' }) : null;
-      return (d ? '' : '<div class="pw-warn">Tanggal kirim belum diisi. Isi di menu Kirim begitu logistik memberi jadwal.</div>') + pwOutActs(d ? `${pwSapa(c)}, jadwal kirimnya sudah keluar ya: ${d}. Nanti sopir menghubungi nomor ${pwFmtPhone(c.phone) || 'Bapak/Ibu'} sebelum sampai 🙏` : `${pwSapa(c)}, untuk jadwal pengirimannya masih kami tunggu dari pabrik ya. Begitu keluar langsung kami kabari di sini 🙏`, c.phone);
+      return (d ? '' : '<div class="pw-warn">Tanggal kirim belum diisi. Isi di menu Kirim begitu logistik memberi jadwal.</div>') + pwOutActs(d ? `${pwSapa(c)}, jadwal kirimnya sudah keluar ya: ${d}. Kalau di jalan ada kendala atau sopir kesulitan cari lokasi, sopir akan menghubungi nomor ${pwFmtPhone(c.phone) || 'Bapak/Ibu'} ya 🙏` : `${pwSapa(c)}, untuk jadwal pengirimannya masih kami tunggu dari pabrik ya. Begitu keluar langsung kami kabari di sini 🙏`, c.phone);
     })];
   },
   tagihan(c, oid) {
