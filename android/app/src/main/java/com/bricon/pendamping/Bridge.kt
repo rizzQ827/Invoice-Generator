@@ -144,6 +144,30 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
         }
     }
 
+    /** Chat WA terbaru dari notifikasi (disimpan hanya di HP ini). */
+    @JavascriptInterface fun recentChats(): String = WaNotif.json(ctx)
+    @JavascriptInterface fun clearRecent() { WaNotif.clear(ctx) }
+
+    @JavascriptInterface fun notifOn(): Boolean = try {
+        (android.provider.Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: "").contains(ctx.packageName)
+    } catch (e: Exception) { false }
+
+    @JavascriptInterface fun openNotif() {
+        main.post {
+            try { ctx.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+            Toast.makeText(ctx, "Cari \"Invoice Maker\" lalu izinkan akses notifikasi", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    @JavascriptInterface fun usageOn(): Boolean = FgApp.granted(ctx)
+
+    @JavascriptInterface fun openUsage() {
+        main.post {
+            try { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+            Toast.makeText(ctx, "Cari \"Invoice Maker\" lalu nyalakan \"Izinkan akses penggunaan\"", Toast.LENGTH_LONG).show()
+        }
+    }
+
     @JavascriptInterface fun chatNow(): String = if (WaWatch.inWa) WaWatch.chat else ""
 
     /** Cadangan database ke Download/Invoice Maker/Cadangan (file per hari, ditimpa). */

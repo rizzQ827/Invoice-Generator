@@ -21,10 +21,8 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.provider.Settings
 import android.view.Gravity
-import android.view.GestureDetector
 import android.view.KeyEvent
 import android.view.MotionEvent
-import android.view.VelocityTracker
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.WindowManager
@@ -36,7 +34,7 @@ import kotlin.math.abs
 
 /**
  * Tab gepeng di tepi layar (di atas WhatsApp) + panel pendamping.
- * Tidak membaca isi chat dan tidak mengirim apa pun sendiri.
+ * Tidak mengirim apa pun sendiri: semua teks dibuka di WA, kamu yang menekan kirim.
  */
 class OverlayService : Service() {
     companion object {
@@ -70,7 +68,8 @@ class OverlayService : Service() {
         wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         goForeground()
         readPrefs()
-        addTab()
+        refreshVisibility()
+        handler.post(poller)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -79,7 +78,7 @@ class OverlayService : Service() {
                 Web.prefs(this).edit().putBoolean("overlay", false).apply()
                 stopSelf(); return START_NOT_STICKY
             }
-            ACT_REFRESH -> { readPrefs(); removeTab(); addTab() }
+            ACT_REFRESH -> { readPrefs(); removeTab(); refreshVisibility() }
         }
         return START_STICKY
     }
@@ -87,6 +86,8 @@ class OverlayService : Service() {
     override fun onDestroy() {
         running = false
         instance = null
+        handler.removeCallbacksAndMessages(null)
+        hideBubbles()
         removeTab()
         panelRoot?.let { if (panelShown) try { wm.removeView(it) } catch (_: Exception) {} }
         panelWeb?.destroy()
@@ -102,7 +103,7 @@ class OverlayService : Service() {
         @Suppress("DEPRECATION")
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "tab") else Notification.Builder(this)
         val n = b.setSmallIcon(R.drawable.ic_stat).setContentTitle("Tab pendamping WA aktif")
-            .setContentText("Ketuk tab di tepi layar untuk membuka alat.")
+            .setContentText("Ketuk tab = menu · geser ke tengah = alat cepat · tahan = 5 alat")
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, "Matikan", stop).build())
             .setOngoing(true).build()
@@ -110,21 +111,35 @@ class OverlayService : Service() {
         else startForeground(11, n)
     }
 
+    private var slideAct = "harga"
+    private var bubbles = listOf("harga", "hitung", "fu", "bima", "invoice")
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private var bubbleView: BubbleView? = null
+
     private fun readPrefs() {
         try {
             val o = JSONObject(Web.prefs(this).getString("gest", "{}") ?: "{}")
             gest = o.optJSONObject("gest") ?: JSONObject()
             side = o.optString("side", "kanan")
+            slideAct = gest.optString("geser", "harga")
+            val b = gest.optJSONArray("bubble")
+            if (b != null && b.length() > 0) bubbles = (0 until minOf(5, b.length())).map { b.optString(it) }.filter { it.isNotEmpty() }
         } catch (_: Exception) {}
-    }
-
-    private fun action(g: String): String {
-        val d = mapOf("tap" to "menu", "tap2" to "harga", "tahan" to "catatan", "kiri" to "hitung", "atas" to "ingat")
-        return gest.optString(g, d[g] ?: "menu")
     }
 
     private val ovType get() = if (Build.VERSION.SDK_INT >= 26) WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         else @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+
+    // ─── deteksi WhatsApp di layar (tanpa aksesibilitas: Akses penggunaan) ───
+    private val poller = object : Runnable {
+        override fun run() {
+            if (!running) return
+            if (!WaWatch.on && FgApp.granted(this@OverlayService)) {
+                if (FgApp.poll(this@OverlayService)) refreshVisibility()
+            }
+            handler.postDelayed(this, if (tab != null) 900L else 1300L)
+        }
+    }
 
     // ─── TAB GEPENG ───
     private fun addTab() {
@@ -138,13 +153,21 @@ class OverlayService : Service() {
         val v = TabView(this, side == "kiri")
         tab = v; tabLp = lp
         try { wm.addView(v, lp) } catch (_: Exception) { tab = null }
-        refreshVisibility()
     }
 
-    /** Tab hanya tampil saat WhatsApp / WA Bisnis terbuka (kalau deteksi chat aktif). */
+    private fun shouldShow(): Boolean = when {
+        panelShown -> true
+        WaWatch.on -> WaWatch.inWa
+        FgApp.granted(this) -> FgApp.inWa
+        else -> true
+    }
+
+    /** Tab hanya ada di layar saat WhatsApp / WA Bisnis terbuka. Di luar WA, tab benar-benar dilepas (aman untuk apk bank). */
     fun refreshVisibility() {
-        val show = !WaWatch.on || WaWatch.inWa || panelShown
-        tab?.post { tab?.visibility = if (show) View.VISIBLE else View.GONE; tab?.invalidate() }
+        handler.post {
+            if (shouldShow()) { if (tab == null) addTab() else tab?.invalidate() }
+            else { hideBubbles(); removeTab() }
+        }
     }
 
     fun onChat(t: String) {
@@ -152,43 +175,142 @@ class OverlayService : Service() {
         if (panelShown) panelWeb?.post { panelWeb?.evaluateJavascript("try{pwMiniChat(" + JSONObject.quote(t) + ")}catch(e){}", null) }
     }
 
+    fun onNotif() {
+        handler.post {
+            tab?.invalidate()
+            if (panelShown) panelWeb?.evaluateJavascript("try{pwMiniRecent()}catch(e){}", null)
+        }
+    }
+
     private fun removeTab() {
         tab?.let { try { wm.removeView(it) } catch (_: Exception) {} }
         tab = null
     }
 
-    private fun buzz() {
+    private fun buzz(ms: Long = 18) {
         try {
             @Suppress("DEPRECATION") val vb = getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            if (Build.VERSION.SDK_INT >= 26) vb.vibrate(VibrationEffect.createOneShot(18, 120)) else @Suppress("DEPRECATION") vb.vibrate(18)
+            if (Build.VERSION.SDK_INT >= 26) vb.vibrate(VibrationEffect.createOneShot(ms, 120)) else @Suppress("DEPRECATION") vb.vibrate(ms)
         } catch (_: Exception) {}
     }
 
-    private fun onGesture(g: String) {
-        val a = action(g)
-        if (a == "none") return
+    private fun doAct(a: String) {
+        if (a == "none" || a.isEmpty()) return
         buzz()
         showPanel(a)
+    }
+
+    // ─── 5 BUBBLE (tahan tab) ───
+    private val LBL = mapOf("harga" to "Harga", "hitung" to "Hitung", "panel" to "Panel", "fu" to "Follow\nup",
+        "bima" to "Pak\nBima", "invoice" to "Invoice", "balas" to "Balasan", "data" to "Data\npembeli", "menu" to "Menu")
+
+    private fun showBubbles(cx: Float, cy: Float, left: Boolean) {
+        if (bubbleView != null) return
+        val v = BubbleView(this, cx, cy, left)
+        val lp = WindowManager.LayoutParams(-1, -1, ovType,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT)
+        lp.gravity = Gravity.TOP or Gravity.START
+        try { wm.addView(v, lp); bubbleView = v } catch (_: Exception) {}
+        buzz(28)
+    }
+
+    private fun hideBubbles() {
+        bubbleView?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        bubbleView = null
+    }
+
+    /** Bubble tetap terbuka (bisa diketuk) kalau jari dilepas tanpa digeser. */
+    private fun bubblesTappable() {
+        val v = bubbleView ?: return
+        val lp = v.layoutParams as? WindowManager.LayoutParams ?: return
+        lp.flags = lp.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        try { wm.updateViewLayout(v, lp) } catch (_: Exception) {}
+        v.tappable = true
+    }
+
+    @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
+    inner class BubbleView(ctx: Context, private val tcx: Float, private val tcy: Float, private val left: Boolean) : View(ctx) {
+        var tappable = false
+        var hot = -1
+        private val rad = Web.dp(ctx, 29f).toFloat()
+        private val ring = Web.dp(ctx, 112f).toFloat()
+        private val pBg = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.INK }
+        private val pHot = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.RED }
+        private val pScrim = Paint().apply { color = 0x55141416 }
+        private val pTx = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); textAlign = Paint.Align.CENTER; textSize = Web.dp(ctx, 11.5f).toFloat(); isFakeBoldText = true }
+        private val loc = IntArray(2)
+        private val pts = ArrayList<Pair<Float, Float>>()
+
+        private fun layout() {
+            getLocationOnScreen(loc)
+            pts.clear()
+            val n = bubbles.size
+            val cx = tcx - loc[0]; val cy = (tcy - loc[1]).coerceIn(ring + rad, height - ring - rad)
+            for (i in 0 until n) {
+                val ang = Math.toRadians(-70.0 + 140.0 * i / maxOf(1, n - 1))
+                val dx = (ring * Math.cos(ang)).toFloat() * (if (left) 1 else -1)
+                val dy = (ring * Math.sin(ang)).toFloat()
+                pts.add((cx + dx) to (cy + dy))
+            }
+        }
+
+        fun hitRaw(rx: Float, ry: Float): Int {
+            if (pts.isEmpty()) layout()
+            val x = rx - loc[0]; val y = ry - loc[1]
+            var best = -1; var bd = Float.MAX_VALUE
+            pts.forEachIndexed { i, p ->
+                val d = Math.hypot((p.first - x).toDouble(), (p.second - y).toDouble()).toFloat()
+                if (d < rad * 1.45f && d < bd) { bd = d; best = i }
+            }
+            return best
+        }
+
+        fun setHot(i: Int) { if (i != hot) { hot = i; if (i >= 0) buzz(10); invalidate() } }
+
+        override fun onDraw(c: Canvas) {
+            layout()
+            c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), pScrim)
+            pts.forEachIndexed { i, p ->
+                val r = if (i == hot) rad * 1.18f else rad
+                c.drawCircle(p.first, p.second, r, if (i == hot) pHot else pBg)
+                val lines = (LBL[bubbles[i]] ?: bubbles[i]).split("\n")
+                val lh = pTx.textSize * 1.1f
+                var y = p.second - (lines.size - 1) * lh / 2 + pTx.textSize * 0.36f
+                for (l in lines) { c.drawText(l, p.first, y, pTx); y += lh }
+            }
+        }
+
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            if (!tappable) return false
+            if (e.actionMasked == MotionEvent.ACTION_UP) {
+                val i = hitRaw(e.rawX, e.rawY)
+                hideBubbles()
+                if (i >= 0) doAct(bubbles[i])
+            }
+            return true
+        }
     }
 
     @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
     inner class TabView(ctx: Context, private val left: Boolean) : View(ctx) {
         private val pInk = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.INK; alpha = 215 }
         private val pRed = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.RED }
-        private val r = RectF()
-        private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
-        private var downRawX = 0f; private var downRawY = 0f; private var startY = 0; private var dragging = false
-        private var downT = 0L
-        private var vt: VelocityTracker? = null
-        private val det = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDown(e: MotionEvent) = true
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean { onGesture("tap"); return true }
-            override fun onDoubleTap(e: MotionEvent): Boolean { onGesture("tap2"); return true }
-            override fun onLongPress(e: MotionEvent) { if (!dragging) onGesture("tahan") }
-        })
-
         private val pGreen = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1F8A4C.toInt() }
+        private val r = RectF()
         private val path = Path()
+        private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
+        private var downX = 0f; private var downY = 0f; private var startY = 0
+        /** 0 = belum, 1 = geser atas/bawah (pindah), 2 = geser ke tengah, 3 = bubble */
+        private var mode = 0
+        private val longPress = Runnable {
+            if (mode == 0) {
+                mode = 3
+                val l = IntArray(2); getLocationOnScreen(l)
+                showBubbles(l[0] + width / 2f, l[1] + height / 2f, left)
+            }
+        }
         init { pInk.pathEffect = CornerPathEffect(Web.dp(ctx, 4f).toFloat()) }
 
         /** Trapesium: alas panjang menempel di tepi layar, sisi pendek menghadap ke dalam. */
@@ -205,39 +327,53 @@ class OverlayService : Service() {
             val sw = Web.dp(context, 2.5f).toFloat(); val sh = top * 0.5f
             val cx = if (left) depth * 0.5f else w - depth * 0.5f
             r.set(cx - sw / 2, (h - sh) / 2, cx + sw / 2, (h + sh) / 2)
-            c.drawRoundRect(r, sw, sw, if (WaWatch.chat.isNotEmpty()) pGreen else pRed)
+            val fresh = WaWatch.chat.isNotEmpty() || WaNotif.latest(context, 30) != null
+            c.drawRoundRect(r, sw, sw, if (fresh) pGreen else pRed)
         }
 
         override fun onTouchEvent(e: MotionEvent): Boolean {
-            if (vt == null) vt = VelocityTracker.obtain()
-            vt?.addMovement(e)
             val lp = tabLp ?: return false
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { downRawX = e.rawX; downRawY = e.rawY; startY = lp.y; dragging = false; downT = System.currentTimeMillis() }
+                MotionEvent.ACTION_DOWN -> {
+                    downX = e.rawX; downY = e.rawY; startY = lp.y; mode = 0
+                    handler.postDelayed(longPress, 380)
+                }
                 MotionEvent.ACTION_MOVE -> {
-                    val dy = e.rawY - downRawY; val dx = e.rawX - downRawX
-                    if (!dragging && abs(dy) > slop * 2 && abs(dy) > abs(dx)) dragging = true
-                    if (dragging) { lp.y = (startY + dy).toInt().coerceAtLeast(0); try { wm.updateViewLayout(this, lp) } catch (_: Exception) {} }
+                    val dx = e.rawX - downX; val dy = e.rawY - downY
+                    val inward = if (left) dx else -dx
+                    if (mode == 0) {
+                        if (abs(dy) > slop * 1.5f && abs(dy) > abs(dx)) { mode = 1; handler.removeCallbacks(longPress) }
+                        else if (inward > slop * 1.5f && abs(dx) > abs(dy)) { mode = 2; handler.removeCallbacks(longPress) }
+                    }
+                    when (mode) {
+                        1 -> { lp.y = (startY + dy).toInt().coerceAtLeast(0); try { wm.updateViewLayout(this, lp) } catch (_: Exception) {} }
+                        3 -> bubbleView?.setHot(bubbleView?.hitRaw(e.rawX, e.rawY) ?: -1)
+                    }
                 }
                 MotionEvent.ACTION_UP -> {
-                    vt?.computeCurrentVelocity(1000)
-                    val vy = vt?.yVelocity ?: 0f
-                    val dx = e.rawX - downRawX; val dy = e.rawY - downRawY
+                    handler.removeCallbacks(longPress)
+                    val dx = e.rawX - downX; val dy = e.rawY - downY
                     val inward = if (left) dx else -dx
-                    val quick = System.currentTimeMillis() - downT < 350
-                    vt?.recycle(); vt = null
-                    if (inward > Web.dp(context, 28f) && abs(dx) > abs(dy)) { onGesture("kiri"); return true }
-                    if (dragging && quick && vy < -1800 && dy < 0) {
-                        lp.y = startY; try { wm.updateViewLayout(this, lp) } catch (_: Exception) {}
-                        onGesture("atas"); dragging = false; return true
+                    when (mode) {
+                        0 -> { performClick(); doAct("menu") }
+                        1 -> Web.prefs(context).edit().putInt("tab_y", lp.y).apply()
+                        2 -> if (inward > Web.dp(context, 36f)) doAct(slideAct)
+                        3 -> {
+                            val bv = bubbleView
+                            val i = bv?.hitRaw(e.rawX, e.rawY) ?: -1
+                            if (i >= 0) { hideBubbles(); doAct(bubbles[i]) }
+                            else if (abs(dx) < slop * 2 && abs(dy) < slop * 2) bubblesTappable()
+                            else hideBubbles()
+                        }
                     }
-                    if (dragging) { Web.prefs(context).edit().putInt("tab_y", lp.y).apply(); dragging = false; return true }
+                    mode = 0
                 }
-                MotionEvent.ACTION_CANCEL -> { vt?.recycle(); vt = null; dragging = false }
+                MotionEvent.ACTION_CANCEL -> { handler.removeCallbacks(longPress); if (mode == 3) hideBubbles(); mode = 0 }
             }
-            if (!dragging) det.onTouchEvent(e)
             return true
         }
+
+        override fun performClick(): Boolean { super.performClick(); return true }
     }
 
     // ─── PANEL PENDAMPING ───
@@ -271,7 +407,7 @@ class OverlayService : Service() {
         val h = (resources.displayMetrics.heightPixels * 0.86f).toInt()
         root.addView(card, FrameLayout.LayoutParams(-1, h, Gravity.BOTTOM))
         panelRoot = root; panelCard = card; panelWeb = web
-        web.loadUrl(Web.BASE + "?mini=1&go=" + android.net.Uri.encode(firstAction) + "&chat=" + android.net.Uri.encode(WaWatch.chat))
+        web.loadUrl(Web.BASE + "?mini=1&go=" + android.net.Uri.encode(firstAction) + "&chat=" + android.net.Uri.encode(WaWatch.chat) + "&t=" + System.currentTimeMillis() / 600000)
     }
 
     fun showPanel(a: String) {
