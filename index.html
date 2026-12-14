@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.6</title>
-<!-- v1.5.6 -->
+<title>Invoice Generator · v1.5.7</title>
+<!-- v1.5.7 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2504,7 +2504,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.6</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.7</div>
     </div>
   </div>
 
@@ -3652,7 +3652,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.6';
+const APP_VERSION = '1.5.7';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13050,6 +13050,8 @@ async function pwMigrateInquiry() {
 const _pwApplyUser2 = pwApplyUser;
 pwApplyUser = function () { const r = _pwApplyUser2.apply(this, arguments); try { pwCostLabels(); if (pwOn() && !PW_MINI) setTimeout(pwMigrateInquiry, 2500); } catch (e) {} return r; };
 
+/** Sapaan waktu otomatis: Selamat pagi/siang/sore/malam (WIB, jam HP). */
+function pwWaktu() { const h = new Date().getHours(); return 'Selamat ' + (h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam'); }
 // ════════════════════════════════════════════════════════════════
 //  v1.4.0 ROMBAK APK: alat yang benar-benar dipakai saat chat WA
 //  - deteksi chat dari notifikasi WA (tanpa aksesibilitas)
@@ -13309,9 +13311,9 @@ PWT.fu = function (c) {
     <div id="pwLive"></div>`, pwLive(() => {
     const nm = pwSapaVal().t, k = pwV('fuK'), lok = pwLok(pwV('fuKec'), pwV('fuKab')), pr = pwV('fuP') === 'panel' ? 'panel lantai' : `bata ringan${c && c.tebal ? ' ' + c.tebal + ' cm' : ''}`;
     const T = {
-      rencana: `Halo ${nm}, kemarin sempat tanya soal ${pr}${lok ? ' untuk ' + lok : ''}. Masih jadi rencana bangunnya? Kalau berkenan, boleh info ${lok ? '' : 'lokasi kirim (kecamatan & kabupaten) dan '}perkiraan kebutuhannya, nanti kami hitungkan harganya 🙏`,
-      harga: `Halo ${nm}, mau tanya kabar soal harga ${pr}${lok ? ' kirim ke ' + lok : ''} yang kemarin kami kirim 🙏 Apakah sudah cocok, atau ada yang mau ditanyakan lagi? Kalau perlu dihitungkan ulang jumlahnya, kami bantu.`,
-      data: `Halo ${nm}, untuk pesanannya kami tinggal menunggu data alamat lengkap dan nomor HP penerima ya, supaya invoice bisa segera kami buat 🙏`,
+      rencana: `${pwWaktu()} ${nm}, kemarin sempat tanya soal ${pr}${lok ? ' untuk ' + lok : ''}. Masih jadi rencana bangunnya? Kalau berkenan, boleh info ${lok ? '' : 'lokasi kirim (kecamatan & kabupaten) dan '}perkiraan kebutuhannya, nanti kami hitungkan harganya 🙏`,
+      harga: `${pwWaktu()} ${nm}, mau tanya kabar soal harga ${pr}${lok ? ' kirim ke ' + lok : ''} yang kemarin kami kirim 🙏 Apakah sudah cocok, atau ada yang mau ditanyakan lagi? Kalau perlu dihitungkan ulang jumlahnya, kami bantu.`,
+      data: `${pwWaktu()} ${nm}, untuk pesanannya kami tinggal menunggu data alamat lengkap dan nomor HP penerima ya, supaya invoice bisa segera kami buat 🙏`,
     };
     return pwOutActs(T[k], c && c.phone, pwSaveBtn(c, `pwFuSave('${c && c.id}')`, 'Catat sudah di-follow up'));
   })];
