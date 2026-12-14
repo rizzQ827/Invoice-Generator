@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.1</title>
-<!-- v1.5.1 -->
+<title>Invoice Generator · v1.5.2</title>
+<!-- v1.5.2 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2458,7 +2458,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.1</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.2</div>
     </div>
   </div>
 
@@ -3606,7 +3606,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.1';
+const APP_VERSION = '1.5.2';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -11922,7 +11922,7 @@ function importHistoryData(event) {
 // ════════════════════════════════════════════════════════════════
 //  v1.1.0 PENDAMPING WA + SISTEM DESAIN BARU (sementara: akun proconlite)
 //  Data: Supabase (tabel wa_*) + simpanan lokal di HP. Setiap data punya
-//  tanda: "Hanya di HP ini" (belum terkirim) atau "Tersimpan di cloud".
+//  tanda: "Hanya di HP ini" (belum terkirim) atau "Tersimpan di HP &amp; cloud".
 //  Aplikasi TIDAK membaca chat WA dan TIDAK mengirim pesan sendiri:
 //  tombol "Buka di WA" hanya membuka chat dengan teks terisi.
 // ════════════════════════════════════════════════════════════════
@@ -12100,7 +12100,7 @@ renderHistory = function () {
     const loc = pend.has(m[1]);
     const d = document.createElement('div');
     d.style.cssText = 'padding:8px 0 0 8px';
-    d.innerHTML = loc ? `<span class="sync-dot wait">${PW_IC.phone}Hanya di HP ini</span>` : `<span class="sync-dot ok">${PW_IC.cloud}Tersimpan di cloud</span>`;
+    d.innerHTML = loc ? `<span class="sync-dot wait">${PW_IC.phone}Hanya di HP ini</span>` : `<span class="sync-dot ok">${PW_IC.cloud}Tersimpan di HP &amp; cloud</span>`;
     card.appendChild(d);
   });
 };
@@ -12126,7 +12126,7 @@ function pwSyncSheet() {
   pwOpen('Status data', `
     <div class="pw-res"><small>${navigator.onLine ? 'Internet tersambung' : 'Tidak ada internet'}</small><b>${pwE(s.t)}</b><small>Terakhir tersinkron: ${pwAgo(PWS.db.syncedAt)}</small></div>
     <div class="pw-tl" style="margin-top:12px">
-      <div><span>${PW_IC.cloud.replace('<svg', '<svg width="16" height="16"')}</span><span><b>Tersimpan di cloud</b>: data aman walau HP hilang, dan terlihat juga di HP/laptop lain yang login.</span></div>
+      <div><span>${PW_IC.cloud.replace('<svg', '<svg width="16" height="16"')}</span><span><b>Tersimpan di HP &amp; cloud</b>: ada di HP ini (bisa dibuka tanpa internet) dan sudah masuk cloud, jadi aman walau HP hilang dan terlihat juga di HP/laptop lain yang login.</span></div>
       <div><span>${PW_IC.phone.replace('<svg', '<svg width="16" height="16"')}</span><span><b>Hanya di HP ini</b>: sudah tersimpan di HP, akan terkirim sendiri begitu ada internet.</span></div>
     </div>
     <div class="pw-kv"><span>Data WA di HP ini</span><b>${cnt} data</b></div>
@@ -12221,7 +12221,7 @@ function pwItem(c) {
     <span class="b"><span class="n">${pwE(pwSapa(c))}${n ? ` <small style="color:var(--brand-color);font-weight:600">· ${n}x order</small>` : ''}</span><span class="s">${pwE(sub || pwFmtPhone(c.phone) || '—')}</span></span>
     <span class="r">${c.role === 'pembeli' ? `<span class="pw-stage st-${c.stage}">${PW_STAGE_LBL[c.stage] || c.stage}</span>` : ''}${pwDot(c)}</span></button>`;
 }
-function pwDot(r) { return r._s === 'lokal' ? `<span class="sync-dot wait" title="Hanya di HP ini, akan terkirim saat ada internet">${PW_IC.phone}HP</span>` : `<span class="sync-dot ok" title="Tersimpan di cloud">${PW_IC.cloud}</span>`; }
+function pwDot(r) { return r._s === 'lokal' ? `<span class="sync-dot wait" title="Hanya di HP ini, akan terkirim saat ada internet">${PW_IC.phone}HP</span>` : `<span class="sync-dot ok" title="Tersimpan di HP &amp; cloud">${PW_IC.cloud}</span>`; }
 
 function pwVList() {
   const q = PW.q.trim().toLowerCase();
@@ -12320,7 +12320,7 @@ function pwDetail(id) {
   const tags = [PW_BRAND_LBL[c.brand] || '', c.role === 'pembeli' ? (c.product === 'panel' ? 'Panel lantai' : 'Bata ' + (c.tebal || '10') + ' cm') : PW_ROLE_LBL[c.role], c.source && 'Dari ' + c.source, ords.length && ords.length + 'x order'].filter(Boolean);
   pwOpen(pwSapa(c), `
     <div class="pw-hero"><div class="n">${pwE(pwSapa(c))}</div><div class="s">${pwE([pwFmtPhone(c.phone), [c.kecamatan && 'Kec. ' + c.kecamatan, pwKabOf(c)].filter(Boolean).join(', ')].filter(Boolean).join(' · ') || 'Nomor belum diisi')}</div>
-      <div class="tags">${c.role === 'pembeli' ? `<span class="hi">${PW_STAGE_LBL[c.stage]}</span>` : ''}${tags.map(t => `<span>${pwE(t)}</span>`).join('')}<span>${c._s === 'lokal' ? 'Hanya di HP ini' : 'Tersimpan di cloud'}</span></div>
+      <div class="tags">${c.role === 'pembeli' ? `<span class="hi">${PW_STAGE_LBL[c.stage]}</span>` : ''}${tags.map(t => `<span>${pwE(t)}</span>`).join('')}<span>${c._s === 'lokal' ? 'Hanya di HP ini' : 'Tersimpan di HP &amp; cloud'}</span></div>
       <div class="acts"><button class="pw-btn wa" onclick="pwOpenWa('${pwE(c.phone)}','')">${PW_IC.wa}Buka chat</button>${c.phone ? `<a class="pw-btn" href="tel:${pwE(pwPhone62(c.phone).replace(/^62/, '0'))}" style="text-decoration:none">${PW_IC.call}Telepon</a>` : ''}</div></div>
     ${c.role === 'pembeli' ? `<div class="pw-chips" style="margin-top:12px">${PW_STAGES.concat([['batal', 'Batal']]).map(s => `<button class="pw-chip${c.stage === s[0] ? ' on' : ''}" onclick="PWS.save('wa_contacts',{id:'${id}',stage:'${s[0]}'});pwDetail('${id}');pwRender(true)">${s[1]}</button>`).join('')}</div>` : ''}
     <h3 class="pw-h" style="margin-top:14px">Disarankan untuk tahap ini</h3>
@@ -13946,6 +13946,10 @@ pwCardLive = function (id, o, r) {
 // setelah aksi (kirim ke Pak Bima, simpan jawaban, kirim harga, deal) → langkah berikutnya otomatis terbuka
 const _pwCardRefresh5 = pwCardRefresh;
 pwCardRefresh = function (id) { const el = document.querySelector('.pw-sheet'); if (el) delete el.dataset.man; return _pwCardRefresh5(id); };
+
+// invoice baru/berubah → cadangan di folder HP (apk) ikut diperbarui, jadi "Tersimpan di HP & cloud" berlaku juga untuk invoice
+const _pwInvUp6 = sbUpsertInvoiceForUser;
+sbUpsertInvoiceForUser = async function () { const r = await _pwInvUp6.apply(this, arguments); try { pwBackupSoon(); } catch (e) {} return r; };
 
 </script>
 </body>
