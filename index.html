@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.8</title>
-<!-- v1.5.8 -->
+<title>Invoice Generator · v1.5.9</title>
+<!-- v1.5.9 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2451,6 +2451,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .cd-hist{background:#F7F6F3;border-radius:12px;padding:8px 10px;margin-bottom:10px}.cd-hist small{display:block;font-size:11.5px;color:var(--ds-mute);margin-bottom:4px}
 .cd-hist div{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;border-top:1px solid rgba(23,23,26,.06)}.cd-hist div span{flex:1}.cd-hist div em{font-style:normal;font-size:11.5px;color:var(--ds-mute)}
 .cd-hist div.same span{font-weight:700}.cd-hist div.same b{color:var(--brand-color)}.cd-hist p{margin:0;font-size:12.5px}
+.kb-chips{display:flex;gap:6px;margin-top:8px}.kb-chips button{flex:1;height:34px;border-radius:99px;border:1px solid rgba(23,23,26,.14);background:#fff;font:600 12.5px var(--ds-font)}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2507,7 +2508,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.8</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.9</div>
     </div>
   </div>
 
@@ -3655,7 +3656,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.8';
+const APP_VERSION = '1.5.9';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -14317,6 +14318,46 @@ pwRowAct = function (c) {
   if (pwStg(c) === 'tanya' && !c.bima_at && (c.cara || 'kirim') !== 'loco' && !c.kabupaten) return ['Isi daerah', `pwMiniCard('${c.id}')`, 'map'];
   return _pwRowAct8(c);
 };
+
+// ════════════════════════════════════════════════════════════════
+//  v1.5.9 · KIRIM HARGA = FORM MARGIN DULU
+//  Tombol "Kirim harga" membuka form: modal Pak Bima + margin (untung) yang
+//  bisa diubah, hitungan langsung, lalu pesan ke prospek. Margin tidak terkirim.
+// ════════════════════════════════════════════════════════════════
+const _pwKabarText9 = pwKabarText;
+pwKabarText = function (c, o, h) {
+  return _pwKabarText9(c, o, h).replace(/\n\nIni harga untuk saat ini ya, (.+?), sewaktu-waktu bisa berubah mengikuti harga pabrik\./, '\n\nIni harga saat ini ya, $1, bisa berubah sewaktu-waktu.');
+};
+pwActKabar = function (id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return; const o = pwFormFromC(c), pan = o.product === 'panel';
+  if (!pan && !o.modal) { pwCard(id); toast('Isi harga dari Pak Bima dulu'); return; }
+  const qty0 = pan ? (o.luas || '') : (o.cara === 'loco' ? o.m3 : o.truk * PW_TRUK);
+  const chips = [20000, 30000, 40000, 50000].map(v => `<button type="button" data-v="${v}">+${v / 1000}rb</button>`).join('');
+  pwOpen('Kirim harga · ' + pwSapa(c), `
+    ${pan ? `<div class="pw-row">${pwF('Luas (m²)', `<input id="kbQ" inputmode="decimal" value="${pwE(String(qty0 || ''))}">`)}${pwF('Harga terpasang /m²', `<input id="kbH" inputmode="numeric" value="${o.hm2 ? pwNum(o.hm2) : ''}">`)}</div>`
+      : `<div class="pw-row">${pwF('Harga Pak Bima /m³', `<input id="kbM" inputmode="numeric" value="${pwNum(o.modal)}">`)}${pwF('Marginku /m³', `<input id="kbU" inputmode="numeric" value="${pwNum(o.untung)}">`)}</div><div class="kb-chips">${chips}</div>`}
+    <p class="pw-note" style="margin-top:2px">${pan ? 'Harga per m² yang dikirim ke prospek.' : 'Margin tidak ikut terkirim. Kalau nego, buka lagi dan ubah marginnya.'}</p>
+    <div id="kbOut"></div>`, { onOpen: (el) => {
+      const calc = () => {
+        const cc = PWS.get('wa_contacts', id), oo = pwFormFromC(cc);
+        let h, q = qty0;
+        if (pan) { oo.luas = Number(String(pwV('kbQ')).replace(',', '.')) || 0; oo.hm2 = pwParse(pwV('kbH')); h = oo.hm2; q = oo.luas; }
+        else { oo.modal = pwParse(pwV('kbM')); oo.untung = pwParse(pwV('kbU')); h = oo.modal + oo.untung; }
+        const txt = h ? pwKabarText(cc, oo, h) : ''; PW._kb = { h, oo, txt };
+        el.querySelector('#kbOut').innerHTML = h ? `<div class="pw-res"><small>Harga jual ${pwRp(h)}/${pan ? 'm²' : 'm³'}${pan ? '' : ` (modal ${pwRp(oo.modal)} + margin ${pwRp(oo.untung)})`}</small><b>${q ? pwRp(h * q) : pwRp(h)}</b><small>${!pan && q ? 'Untungmu ±' + pwRp(oo.untung * q) : ''}</small></div><div class="pw-out">${pwE(txt)}</div>
+          <div class="pw-acts"><button class="pw-btn wa" onclick="pwKabarSend('${id}')">${PW_IC.wa}Kirim ke prospek</button><button class="pw-btn" onclick="pwCopyText(PW._kb.txt)">${PW_IC.copy}Salin</button></div>` : '<p class="pw-note">Isi harganya dulu.</p>';
+      };
+      el.querySelectorAll('.kb-chips button').forEach(b => b.onclick = () => { const i = el.querySelector('#kbU'); i.value = pwNum(Number(b.dataset.v)); calc(); });
+      el.addEventListener('input', calc); calc();
+    } });
+};
+function pwKabarSend(id) {
+  const k = PW._kb; if (!k || !k.h) return; const c = PWS.get('wa_contacts', id), o = k.oo;
+  const up = { id, harga: k.h, kabar_at: pwNow() };
+  if (o.product === 'panel') { up.luas_panel = o.luas; } else { up.modal = o.modal; up.untung = o.untung; }
+  if ((c.stage || 'tanya') === 'tanya') up.stage = 'rundingan';
+  PWS.save('wa_contacts', up); pwClose(); pwOpenWa(c.phone, k.txt); setTimeout(pwRefreshList, 300);
+}
 
 </script>
 </body>
