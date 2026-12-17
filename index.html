@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.9</title>
-<!-- v1.5.9 -->
+<title>Invoice Generator · v1.5.10</title>
+<!-- v1.5.10 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2331,7 +2331,7 @@ html:has(body.ds-v2){background:#F3F1EC}
 @media(max-width:520px){.pw-seg button{padding:0 9px;font-size:13px}}
 /* panel mini (apk: tab melayang) */
 body.pw-mini{background:var(--ds-paper)!important;overflow:auto}
-body.pw-mini>*:not(#pwMini):not(.pw-sheet):not(.toast):not(#splash-overlay):not(script):not(style){display:none!important}
+body.pw-mini>*:not(#pwMini):not(.pw-sheet):not(.pw-pick):not(.cd-drop):not(.toast):not(#splash-overlay):not(script):not(style){display:none!important}
 #pwMini{display:none;padding:10px 16px 28px;max-width:640px;margin:0 auto}
 body.pw-mini #pwMini{display:block}
 .pwm-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--ds-paper);padding:6px 0 10px;z-index:3}
@@ -2452,6 +2452,13 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .cd-hist div{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:13px;border-top:1px solid rgba(23,23,26,.06)}.cd-hist div span{flex:1}.cd-hist div em{font-style:normal;font-size:11.5px;color:var(--ds-mute)}
 .cd-hist div.same span{font-weight:700}.cd-hist div.same b{color:var(--brand-color)}.cd-hist p{margin:0;font-size:12.5px}
 .kb-chips{display:flex;gap:6px;margin-top:8px}.kb-chips button{flex:1;height:34px;border-radius:99px;border:1px solid rgba(23,23,26,.14);background:#fff;font:600 12.5px var(--ds-font)}
+/* v1.5.10 pilihan daerah + hapus kartu */
+.pw-selbtn.ph span{color:var(--ds-mute)}
+.pw-pick .ls button small{display:block;font-size:12.5px;font-weight:500;opacity:.6;margin-top:2px}
+.pw-pick .pk-sub{font:600 12px var(--ds-font);color:var(--ds-mute);text-transform:uppercase;letter-spacing:.05em;margin:10px 4px 2px}
+.pw-btn.danger{background:#c0392b;color:#fff;border-color:#c0392b}
+.cd-del{color:#c0392b}
+.cd-del svg{width:16px;height:16px}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2508,7 +2515,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.9</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.10</div>
     </div>
   </div>
 
@@ -3656,7 +3663,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.9';
+const APP_VERSION = '1.5.10';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -12429,7 +12436,7 @@ const PWT = {
     if (!c) return null;
     if (c.product === 'panel') return PWT.balas(c, null, '/panel');
     const auto = pwPrice(c);
-    return ['Kartu harga', `${pwF('Kabupaten', `<input id="pKab" value="${pwE(pwKabOf(c))}" list="pwKabL">`)}${pwF('Kecamatan', `<input id="pKec" value="${pwE(c.kecamatan || '')}">`)}
+    return ['Kartu harga', `${pwLokField(c, 'p')}
       <div class="pw-row">${pwF('Tebal', pwSel('pTb', [['7,5', '7,5 cm'], ['10', '10 cm'], ['12,5', '12,5 cm']], c.tebal || '10'))}${pwF('Jumlah truk', pwSel('pN', [1, 2, 3, 4, 5, 6], c.truk || 1))}</div>
       ${pwF('Harga per m³' + (auto ? ' (dari daftar harga kota)' : ''), `<input id="pHarga" type="number" inputmode="numeric" value="${auto || ''}" placeholder="isi harga">`)}
       ${auto ? '' : '<p class="pw-note">Harga kota ini belum ada di daftar. Isi manual; daftar harga diatur di tab Data.</p>'}<div id="pwLive"></div>`, pwLive(() => {
@@ -12470,7 +12477,7 @@ const PWT = {
   lokasi(c) {
     if (!c) return null;
     return ['Lokasi & akses truk', `${pwF('Alamat lengkap', `<textarea id="lA" placeholder="Desa/dusun, RT/RW">${pwE(c.alamat || '')}</textarea>`)}${pwF('Patokan', `<input id="lP" value="${pwE(c.patokan || '')}" placeholder="contoh: depan masjid">`)}
-      <div class="pw-row">${pwF('Kecamatan', `<input id="lKec" value="${pwE(c.kecamatan || '')}">`)}${pwF('Kabupaten', `<input id="lKab" value="${pwE(pwKabOf(c))}" list="pwKabL">`)}</div>
+      ${pwLokField(c, 'l')}
       ${pwF('Link share lokasi', `<input id="lM" value="${pwE(c.maps_url || '')}" placeholder="tempel link 📍 dari WA">`)}
       ${pwF('Lebar jalan masuk', pwSel('lJ', ['belum tahu (minta foto)', '± 3 m atau lebih', '± 2,5 m', 'kurang dari 2,5 m'], c._jalan || 'belum tahu (minta foto)'))}
       ${pwF('Catatan untuk sopir', `<input id="lS" value="${pwE(c.akses || '')}" placeholder="contoh: masuk gang kedua setelah pasar">`)}<div id="pwLive"></div>
@@ -12729,17 +12736,15 @@ function pwEditForm(c, isNew) {
     <div id="eBuy"${isP ? '' : ' hidden'}>
       <div class="pw-row">${pwF('Merek', pwSel('eB', PW_BRANDS, c.brand || 'bricon'))}${pwF('Produk', pwSel('ePr', [['bata', 'Bata ringan'], ['panel', 'Panel lantai']], c.product || 'bata'))}</div>
       <div class="pw-row">${pwF('Tebal bata', pwSel('eTb', [['7,5', '7,5 cm'], ['10', '10 cm'], ['12,5', '12,5 cm']], c.tebal || '10'))}${pwF('Jumlah truk', `<input id="eT" type="number" inputmode="numeric" value="${c.truk || ''}">`)}</div>
-      <div class="pw-row">${pwF('Kabupaten', `<input id="eKab" value="${pwE(pwKabOf(c))}" list="pwKabL">`)}${pwF('Kecamatan', `<input id="eKec" value="${pwE(c.kecamatan || '')}" list="pwKecL">`)}</div>
+      ${pwLokField(c, 'e')}
       ${pwF('Alamat', `<textarea id="eA" placeholder="Desa/dusun, RT/RW">${pwE(c.alamat || '')}</textarea>`)}
       <div class="pw-row">${pwF('Asal pembeli', pwSel('eS', ['', 'Iklan', 'Website', 'Kenalan', 'Pelanggan lama', 'Lainnya'], c.source || ''))}${pwF('Dibutuhkan', `<input id="eNd" value="${pwE(c.needed || '')}">`)}</div>
     </div>
     ${pwF('Catatan', `<textarea id="eNo">${pwE(c.note || '')}</textarea>`)}
-    <div class="pw-acts"><button class="pw-btn ink" onclick="pwEditSave('${c.id || ''}')">Simpan</button>${!isNew ? `<button class="pw-btn" onclick="if(confirm('Hapus data ini?')){PWS.remove('wa_contacts','${c.id}');pwClose();pwRender()}">Hapus</button>` : ''}</div>`, (el) => {
+    <div class="pw-acts"><button class="pw-btn ink" onclick="pwEditSave('${c.id || ''}')">Simpan</button>${!isNew ? `<button class="pw-btn" onclick="pwCardDel('${c.id}')">Hapus</button>` : ''}</div>`, (el) => {
     const dup = () => { const p = pwTail(pwV('eP')); const d = p && pwC().find(x => x.phone_tail === p && x.id !== c.id); el.querySelector('#eDup').innerHTML = d ? `<div class="pw-warn">Nomor ini sudah tersimpan sebagai <b>${pwE(pwSapa(d))}</b>. <button class="pw-btn sm" style="margin-left:6px" onclick="pwDetail('${d.id}')">Buka</button></div>` : ''; };
     el.querySelector('#eP').addEventListener('input', dup); dup();
     el.querySelector('#eR').addEventListener('change', e => el.querySelector('#eBuy').hidden = e.target.value !== 'pembeli');
-    const kecL = () => { const k = pwV('eKab').toLowerCase(); const key = Object.keys(PW_KEC).find(x => x.replace(/^(Kab\.|Kota)\s*/, '').toLowerCase() === k); document.getElementById('pwKecL').innerHTML = key ? PW_KEC[key].split('|').map(x => `<option value="${pwE(x)}">`).join('') : ''; };
-    el.querySelector('#eKab').addEventListener('change', kecL); kecL();
   }];
 }
 function pwEditSave(id) {
@@ -14182,11 +14187,10 @@ pwMiniRender = function () {
     let t = PW.mst; if (!PW_TABS.includes(t)) t = PW_TABS.find(k => cnt(k)) || 'tanya'; PW.mst = t;
     const list = srt(all.filter(c => inTab(c, t)));
     tl = `<div class="cd-tl" role="tablist">${PW_TABS.map(k => `<button role="tab" aria-selected="${k === t}" data-k="${k}" class="cd-step st-${k}${k === t ? ' on' : ''}${cnt(k) ? '' : ' nil'}" onclick="PW.mst='${k}';pwMiniRender()"><i>${pwStIc(k)}${cnt(k) ? `<em>${cnt(k)}</em>` : ''}</i><span>${pwE(PW_TAB_LBL(k))}</span></button>`).join('')}</div>`;
-    body = `<div class="cd-pager st-${t}" data-tab="${t}"><p class="cd-rule"><b>${pwE(PW_TAB_LBL(t))}</b> · ${pwE(PW_ST[t].rule)}</p><div class="cd-list">${list.map(row).join('') || `<div class="pw-empty"><b>Kosong</b>${t === 'tanya' ? 'Ketuk chat WA di atas, atau buat kartu baru.' : 'Geser ke kiri/kanan untuk tahap lain.'}</div>`}</div></div>`;
+    body = `<div class="cd-pager st-${t}" data-tab="${t}"><p class="cd-rule"><b>${pwE(PW_TAB_LBL(t))}</b> · ${pwE(PW_ST[t].rule)}</p><div class="cd-list">${list.map(row).join('') || `<div class="pw-empty"><b>Kosong</b>${t === 'tanya' ? 'Tekan Kartu baru di bawah. Data dari chat WA yang sedang dibuka terisi sendiri.' : 'Geser ke kiri/kanan untuk tahap lain.'}</div>`}</div></div>`;
   }
-  const chats = PW_BR ? (nt ? (rec.length ? `<h3 class="pw-h" style="font-size:16px;margin-top:0">Chat WA terbaru</h3><div class="pw-grid" style="grid-template-columns:minmax(0,1fr)">${rec.map(r => { const k = pwChatContact(r); const last = (r.msgs || []).slice(-1)[0]; const live = k && !PW_DONE.includes(k.stage); const past = k ? pwPast(k) : [];
-      return `<button class="pw-item" onclick="pwMiniChatCard('${pwE(r.k)}')"><span class="pw-av r-pembeli">${pwE((r.title || '?').trim()[0] || '?').toUpperCase()}</span><span class="b"><span class="n">${pwE(k && k.name ? pwSapa(k) : r.title)}</span><span class="s">${past.length ? pwE('Pernah pesan ' + (past[0].invoice_no || '') + ' · ') : ''}${pwE(last ? last.x.replace(/\s+/g, ' ').slice(0, 60) : '')}</span></span><span class="r"><small style="color:var(--ds-mute)">${pwAgo(new Date(r.at).toISOString())}</small>${live ? pwStChip(pwStg(k)) : `<span class="pw-stage st-new">+ Kartu</span>`}</span></button>`; }).join('')}</div>` : '')
-    : `<div class="pwm-new"><span><b>Nyalakan baca notifikasi WA</b><small>Chat prospek langsung muncul di sini dan datanya terisi sendiri. Tidak perlu aksesibilitas.</small></span><button class="pw-btn ink sm" onclick="PW_BR.openNotif()">Izinkan</button></div>`) : '';
+  // v1.5.10: daftar "Chat WA terbaru" dihapus (Reyhan). Notifikasi WA tetap dipakai diam-diam untuk mengenali chat yang sedang dibuka.
+  const chats = PW_BR && !nt ? `<div class="pwm-new"><span><b>Nyalakan baca notifikasi WA</b><small>Supaya kartu baru langsung terisi dari chat yang sedang kamu buka. Tidak perlu aksesibilitas.</small></span><button class="pw-btn ink sm" onclick="PW_BR.openNotif()">Izinkan</button></div>` : '';
   const n = all.filter(c => PW_FLOW.includes(pwStg(c))).length;
   m.innerHTML = `
   <div class="pwm-top"><span class="pwm-tab"></span><b>Pendamping WA</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
@@ -14358,6 +14362,92 @@ function pwKabarSend(id) {
   if ((c.stage || 'tanya') === 'tanya') up.stage = 'rundingan';
   PWS.save('wa_contacts', up); pwClose(); pwOpenWa(c.phone, k.txt); setTimeout(pwRefreshList, 300);
 }
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.5.10 · DAERAH = PILIHAN (tanpa ketik manual) · HAPUS KARTU
+// ════════════════════════════════════════════════════════════════
+// Semua isian Kabupaten/kota & Kecamatan memakai pilihan + kolom cari, di panel melayang
+// maupun aplikasi lengkap. Data: 38 kab/kota + 666 kecamatan Jawa Timur (PW_KEC).
+const pwIsLok = (sel) => /K(ab|ec)$/.test(sel.id || '');
+pwSelFix = function () {
+  const q = PW_MINI ? '#pwMini select:not([data-fx]), .pw-sheet select:not([data-fx])' : 'select[id$="Kab"]:not([data-fx]), select[id$="Kec"]:not([data-fx])';
+  document.querySelectorAll(q).forEach(sel => {
+    if (!PW_MINI && !sel.closest('.pw-sheet, #pwApp, .pw-wrap, [id^="pw"]')) return;
+    sel.dataset.fx = '1'; sel.style.display = 'none';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'pw-selbtn';
+    sel._upd = () => { const o = sel.options[sel.selectedIndex]; const ph = !o || !o.value; b.classList.toggle('ph', ph); b.innerHTML = `<span>${pwE(ph ? (/Kec$/.test(sel.id) && sel.options.length < 2 ? 'Pilih kabupaten/kota dulu' : 'Pilih') : o.text)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>`; };
+    sel._upd(); sel.addEventListener('change', sel._upd);
+    b.onclick = (e) => { e.preventDefault(); pwSelOpen(sel); };
+    sel.after(b);
+  });
+};
+pwSelOpen = function (sel) {
+  const f = sel.closest('label,.pw-field'), lbl = (f && f.querySelector('span') || {}).textContent || 'Pilih';
+  const lok = pwIsLok(sel), isKab = /Kab$/.test(sel.id), pre = sel.id.slice(0, -3);
+  const opts = [...sel.options].filter(o => o.value);
+  if (/Kec$/.test(sel.id) && !opts.length) { toast('Pilih kabupaten/kota dulu'); const k = document.getElementById(pre + 'Kab'); if (k) pwSelOpen(k); return; }
+  const ov = document.createElement('div'); ov.className = 'pw-pick';
+  const btn = (v, t, on, extra) => `<button type="button" data-v="${pwE(v)}"${extra || ''} class="${on ? 'on' : ''}">${t}</button>`;
+  const draw = (q) => {
+    let h = opts.filter(o => !q || o.text.toLowerCase().includes(q)).map(o => btn(o.value, pwE(o.text), o.value === sel.value)).join('');
+    if (isKab && q.length >= 3) {   // cari langsung nama kecamatan → kab & kec terisi sekaligus
+      const hit = []; Object.keys(PW_KEC).forEach(k => PW_KEC[k].split('|').forEach(x => { if (x.toLowerCase().includes(q)) hit.push([k, x]); })); const rk = (x) => { x = x.toLowerCase(); return x === q ? 0 : x.startsWith(q) ? 1 : 2; }; hit.sort((a, b) => rk(a[1]) - rk(b[1]) || a[1].localeCompare(b[1]));
+      if (hit.length) h += `<small class="pk-sub">Kecamatan</small>` + hit.slice(0, 30).map(([k, x]) => btn(k, `Kec. ${pwE(x)} <small>${pwE(k)}</small>`, false, ` data-kec="${pwE(x)}"`)).join('');
+    }
+    return h || `<p class="pw-note" style="margin:8px 4px">Tidak ada yang cocok. Cek ejaannya, contoh: Candi, Krian, Waru.</p>`;
+  };
+  ov.innerHTML = `<div class="box"><div class="hd"><b>${pwE(lbl)}</b><button type="button" class="pw-x" aria-label="Tutup">${PW_IC.x}</button></div>${lok || opts.length > 12 ? `<input type="search" placeholder="${isKab ? 'Cari kota/kab atau kecamatan…' : 'Cari…'}" autocomplete="off">` : ''}<div class="ls">${draw('')}</div></div>`;
+  const close = () => ov.remove();
+  ov.addEventListener('click', e => {
+    if (e.target === ov || e.target.closest('.pw-x')) { close(); return; }
+    const b = e.target.closest('.ls button'); if (!b) return;
+    sel.value = b.dataset.v; sel.dispatchEvent(new Event('change', { bubbles: true })); sel._upd && sel._upd();
+    if (b.dataset.kec) { const k = document.getElementById(pre + 'Kec'); if (k) { k.value = b.dataset.kec; k.dispatchEvent(new Event('change', { bubbles: true })); k._upd && k._upd(); } }
+    close();
+    if (isKab && !b.dataset.kec) { const k = document.getElementById(pre + 'Kec'); if (k && !k.value && k.options.length > 1) setTimeout(() => pwSelOpen(k), 120); }
+  });
+  const inp = ov.querySelector('input'); if (inp) inp.addEventListener('input', () => { ov.querySelector('.ls').innerHTML = draw(inp.value.trim().toLowerCase()); });
+  document.body.appendChild(ov);
+  const on = ov.querySelector('.ls .on'); if (on) on.scrollIntoView({ block: 'center' });
+  if (inp && !on && !PW_MINI) inp.focus();
+};
+if (!PW_MINI) { const st = () => new MutationObserver(() => pwSelFix()).observe(document.body, { childList: true, subtree: true }); document.body ? st() : document.addEventListener('DOMContentLoaded', st); }
+
+// ── hapus kartu prospek (konfirmasi di dalam aplikasi, bukan popup browser) ──
+function pwCardDel(id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return;
+  const nm = pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c);
+  pwOpen('Hapus kartu?', `<p style="margin:0 0 6px;font:600 16px var(--ds-font)">${pwE(nm)}</p>
+    <p class="pw-note" style="margin:0 0 14px">Kartu ini hilang dari daftar prospek, di HP ini dan di cloud. Invoice yang sudah dibuat tidak ikut terhapus.</p>
+    <div class="pw-acts"><button class="pw-btn danger" onclick="pwCardDelGo('${id}')">${PW_IC.x}Ya, hapus</button><button class="pw-btn" onclick="pwClose()">Batal</button></div>`);
+}
+function pwCardDelGo(id) {
+  PWS.remove('wa_contacts', id); pwClose();
+  if (PW.ctx === id) PW.ctx = null;
+  toast('Kartu dihapus');
+  if (PW_MINI) pwMiniRender(); else if (typeof pwRender === 'function') pwRender();
+}
+const _pwCard10 = pwCard;
+pwCard = function (id) {
+  const r = _pwCard10.apply(this, arguments);
+  const b = document.querySelector('.pw-sheet .body');
+  if (b && PWS.get('wa_contacts', id) && !b.querySelector('.cd-del')) b.insertAdjacentHTML('beforeend', `<button class="pw-btn block cd-del" style="margin-top:18px" onclick="pwCardDel('${id}')">${PW_IC.x}Hapus kartu</button>`);
+  return r;
+};
+const _pwCardMenu10 = pwCardMenu;
+pwCardMenu = function (id) {
+  _pwCardMenu10(id);
+  const b = document.querySelector('.pw-sheet .body');
+  if (b) b.insertAdjacentHTML('beforeend', `<button class="pw-btn block cd-del" style="margin-top:8px" onclick="pwCardDel('${id}')">${PW_IC.x}Hapus kartu</button>`);
+};
+
+// ── Kartu baru: kalau chat WA yang sedang dibuka belum punya kartu, isi dari chat itu ──
+pwMiniNew = function () {
+  const r = pwRecent()[0];
+  if (r && Date.now() - r.at < 15 * 60e3 && !pwChatContact(r)) { pwMiniChatCard(r.k); return; }
+  const c = PWS.save('wa_contacts', { owner: currentUser.id, role: 'pembeli', brand: PW.settings.brand || 'bricon', product: 'bata', tebal: '10', stage: 'tanya', cara: 'kirim', source: 'WA', sapaan: '' }); pwMiniCard(c.id);
+};
 
 </script>
 </body>
