@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.6.0</title>
-<!-- v1.6.0 -->
+<title>Invoice Generator · v1.6.1</title>
+<!-- v1.6.1 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2459,9 +2459,6 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .pw-btn.danger{background:#c0392b;color:#fff;border-color:#c0392b}
 .cd-del{color:#c0392b}
 .cd-del svg{width:16px;height:16px}
-
-.pw-btn svg{width:18px;height:18px}
-@media(max-width:520px){.pw-hide-s{display:none}}
 /* v1.6.0 form pesanan dari web */
 .psn-bn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:#17171A;color:#fff;border-radius:20px;padding:12px 14px;margin:0 0 12px;cursor:pointer;font:inherit}
 .psn-bn i{position:relative;width:40px;height:40px;border-radius:12px;background:#F7C600;color:#17171A;display:flex;align-items:center;justify-content:center;flex:none}
@@ -2480,6 +2477,91 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .psn-kv{padding:9px 0;border-bottom:1px solid rgba(23,23,26,.06)}
 .psn-kv small{display:block;font-size:12px;color:var(--ds-mute,#5A5A62)}
 .psn-kv b{font-weight:600;white-space:pre-line}
+
+/* ═══ v1.6.1 · rapikan panel melayang + animasi halus ═══ */
+:root{--pw6-out:cubic-bezier(.2,.8,.2,1);--pw6-in:cubic-bezier(.4,0,.6,1)}
+/* tombol & elemen yang bisa ditekan: tekan = mengecil sedikit, warna berpindah halus */
+.pw-btn,.cd-act,.pw-pills button,.cd-acts button,.pw-pick .ls button,.pw6-full,.pw6-del,.pw-x,.cd-info,.pw-selbtn,.sync-chip{transition:transform .18s var(--pw6-out),background-color .2s,color .2s,border-color .2s,box-shadow .2s,opacity .2s}
+.cd-act:active,.pw-pills button:active,.pw-x:active,.cd-info:active,.pw-selbtn:active,.sync-chip:active{transform:scale(.94)}
+.cd-acts button:active,.pw-pick .ls button:active,.pw6-full:active{background:#F1EFEA}
+.cd-row .cd-fg{transition:background-color .2s,transform .25s var(--pw6-out)}
+.cd-row:active .cd-fg{background:#F7F6F3}
+.cd-step i{transition:transform .25s var(--ds-spring),box-shadow .25s,background-color .25s,color .25s}
+.cd-step:active i{transform:scale(.9)}
+/* sheet: buka naik, tutup turun, ganti isi bergeser halus */
+.pw-sheet{animation:pw6Fade .24s var(--pw6-out)}
+.pw-sheet>.box{animation:pw6Up .36s var(--pw6-out)}
+.pw-sheet.pw6-swap{animation:none}
+.pw-sheet.pw6-swap>.box{animation:pw6Swap .28s var(--pw6-out)}
+.pw-sheet.pw6-out{animation:pw6FadeOut .24s var(--pw6-in) forwards;pointer-events:none}
+.pw-sheet.pw6-out>.box{animation:pw6Down .24s var(--pw6-in) forwards}
+.pw-pick{animation:pw6Fade .2s var(--pw6-out)}
+.pw-pick .box{animation:pw6Up .32s var(--pw6-out)}
+.pw-pick.pw6-out{animation:pw6FadeOut .22s var(--pw6-in) forwards;pointer-events:none}
+.pw-pick.pw6-out .box{animation:pw6Down .22s var(--pw6-in) forwards}
+@keyframes pw6Fade{from{opacity:0}}
+@keyframes pw6FadeOut{to{opacity:0}}
+@keyframes pw6Up{from{transform:translateY(100%)}}
+@keyframes pw6Down{to{transform:translateY(100%)}}
+@keyframes pw6Swap{from{opacity:.2;transform:translateY(14px)}}
+/* langkah kartu: tinggi mengalir saat dibuka/ditutup */
+.pw6-acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s var(--pw6-out)}
+.cd-st.open>.pw6-acc{grid-template-rows:1fr}
+.pw6-acc>.cd-sb{display:block!important;overflow:hidden;min-height:0;padding:0 14px!important;opacity:0;transition:opacity .22s}
+.cd-st.open>.pw6-acc>.cd-sb{opacity:1;transition:opacity .3s .06s}
+.pw6-acc>.cd-sb::after{content:"";display:block;height:14px}
+.cd-st{transition:box-shadow .25s}
+.cd-st.open{box-shadow:0 6px 20px rgba(23,23,26,.06)}
+.cd-sh>svg{transition:transform .3s var(--pw6-out)!important}
+/* daftar prospek: ganti tab = geser masuk, baris muncul berurutan */
+.cd-pager.pw6-in .cd-row,.cd-pager.pw6-in-r .cd-row,.cd-pager.pw6-in-l .cd-row{animation:pw6Row .34s var(--pw6-out) both;animation-delay:calc(var(--i,0) * 35ms)}
+.cd-pager.pw6-in-r .cd-row{--dx:22px}.cd-pager.pw6-in-l .cd-row{--dx:-22px}
+.cd-pager.pw6-in-r .cd-rule,.cd-pager.pw6-in-l .cd-rule{animation:pw6Rule .3s var(--pw6-out)}
+@keyframes pw6Row{from{opacity:0;transform:translateX(var(--dx,0)) translateY(var(--dy,6px))}}
+.cd-pager.pw6-in-r .cd-row,.cd-pager.pw6-in-l .cd-row{--dy:0px}
+@keyframes pw6Rule{from{opacity:0}}
+.cd-step i.pw6-pop{animation:pw6Pop .38s var(--ds-spring)}
+@keyframes pw6Pop{0%{transform:scale(.8)}}
+.toast{transition:opacity .25s,transform .3s var(--pw6-out)}
+/* satu tombol kirim, penuh lebar */
+.pw-acts.pw6-one .pw-btn.wa{flex:1 1 100%}
+.pw6-ph{display:block;margin-top:12px}
+.pw6-ph>span{display:block;font:600 13px var(--ds-font);color:var(--ds-ink);margin-bottom:6px}
+.pw6-ph input{width:100%;box-sizing:border-box;height:46px;border:1px solid rgba(23,23,26,.14);border-radius:14px;padding:0 14px;font:500 16px var(--ds-font);background:#fff;color:var(--ds-ink);transition:border-color .2s,box-shadow .2s}
+.pw6-ph input:focus{outline:0;border-color:#1F8A4C;box-shadow:0 0 0 3px rgba(31,138,76,.15)}
+.pw6-ph small{display:block;margin-top:5px;font:12px var(--ds-font);color:var(--ds-mute)}
+.pw6-ph.shake input{animation:pw6Shake .36s;border-color:#c0392b}
+@keyframes pw6Shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+/* panel: Kartu baru + Kalkulator, lalu tautan aplikasi lengkap */
+.pw6-bar{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+.pw6-bar .pw-btn svg{width:18px;height:18px}
+.pw6-full{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:13px 14px;border-radius:16px;background:#fff;border:1px solid rgba(23,23,26,.07);font:600 14px var(--ds-font);color:var(--ds-ink);text-align:left;cursor:pointer}
+.pw6-full span{flex:1}.pw6-full svg{width:18px;height:18px;flex:none}.pw6-full svg:last-child{opacity:.4}
+/* menu kartu */
+.pw6-now{margin:0 0 12px!important}
+.pw6-h{font-size:15px!important;margin:18px 0 8px!important}
+.pw6-list button i{color:var(--ds-ink)}
+.pw6-list button span{flex:1}
+.pw6-chev{display:grid;opacity:.35}.pw6-chev svg{width:16px;height:16px}
+/* hapus kartu: tautan merah kecil di paling bawah, terpisah dari tombol lain */
+.pw6-del{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;margin:18px 0 2px;padding:12px;border:0;border-top:1px solid rgba(23,23,26,.08);background:none;color:#c0392b!important;font:600 14px var(--ds-font);cursor:pointer;border-radius:0}
+.pw6-del svg{width:17px;height:17px}
+.pw6-del:active{opacity:.6}
+.pw6-delbox{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:18px;padding:14px}
+.pw6-delbox>span{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#FBEAE8;color:#c0392b}.pw6-delbox>span svg{width:20px;height:20px}
+.pw6-delbox p{margin:0;font:13px/1.45 var(--ds-font);color:var(--ds-mute)}.pw6-delbox b{display:block;font:600 16px var(--ds-font);color:var(--ds-ink);margin-bottom:2px}
+.pw-btn.danger svg{width:17px;height:17px}
+.pw6-tips p{margin:0;padding:12px 14px;border-bottom:1px solid rgba(23,23,26,.06);font:13px/1.4 var(--ds-font);color:var(--ds-mute)}.pw6-tips p:last-child{border-bottom:0}
+.pw6-tips b{display:block;color:var(--ds-ink);font-weight:600;margin-bottom:1px}
+/* pilihan Cara (franco/loco) dua kolom sejajar */
+.pw-sheet [data-pill="cara"]{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pw-sheet [data-pill="cara"] button{padding:6px 10px;line-height:1.25;white-space:normal}
+.pw-pills button.on{animation:pw6Pick .3s var(--ds-spring)}
+@keyframes pw6Pick{0%{transform:scale(.94)}}
+@media (prefers-reduced-motion:reduce){.pw-sheet,.pw-sheet>.box,.pw-pick,.pw-pick .box,.cd-pager .cd-row,.cd-step i,.pw-pills button.on{animation:none!important}.pw6-acc,.pw6-acc>.cd-sb{transition:none!important}}
+
+.pw-btn svg{width:18px;height:18px}
+@media(max-width:520px){.pw-hide-s{display:none}}
 </style>
 </head>
 <body>
@@ -2533,7 +2615,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.6.0</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.6.1</div>
     </div>
   </div>
 
@@ -3249,7 +3331,6 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     <div class="pw-wrap">
       <div class="pw-top">
         <label class="pw-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" id="pwQ" placeholder="Cari nama, nomor, kecamatan" aria-label="Cari pelanggan" oninput="pwSearch(this.value)" autocomplete="off"></label>
-        <button type="button" class="pw-btn ink" onclick="pwPaste()" aria-label="Tempel pesan dari WA"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="3" width="8" height="4" rx="1.5"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/></svg><span class="pw-hide-s">Tempel pesan</span></button>
         <button type="button" class="pw-btn" onclick="pwEditOpen()" aria-label="Tambah pelanggan baru"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span class="pw-hide-s">Baru</span></button>
       </div>
       <nav class="pw-seg" id="pwSeg" aria-label="Bagian tab WA"></nav>
@@ -3681,7 +3762,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.6.0';
+const APP_VERSION = '1.6.1';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -14671,7 +14752,6 @@ pwCardMenu = function (id) {
   }
   return r;
 };
-
 // balasan /invoice sekarang mengirim link form pesanan (2026-12-21), bukan daftar data yang diketik di chat
 const _psnTpl = pwTemplates;
 pwTemplates = function (c) {
@@ -14679,6 +14759,255 @@ pwTemplates = function (c) {
   T['/invoice'] = () => `Siap, kami proses ya, ${nm} 🙏 Supaya invoice dan pengirimannya pas, mohon isi data pesanannya di link ini, cukup 2 menit:\n${psnLinkUrl(c)}\n\nSetelah dikirim, otomatis lanjut ke chat ini lagi. Untuk hari pengirimannya akan segera kami konfirmasi. Pembayaran transfer BCA, bisa setelah barang datang dengan syarat tertentu (kami jelaskan bersama invoice).`;
   return T;
 };
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.6.1 · RAPIKAN PANEL MELAYANG (Reyhan 2026-12-21)
+//  1. Kirim ke Pak Bima / prospek = SATU tombol, langsung ke room chat orangnya.
+//     Tidak pernah lagi membuka daftar "Kirim ke…" WA: kalau nomor belum ada,
+//     kolom nomor muncul tepat di atas tombol dan tersimpan untuk berikutnya.
+//  2. Tombol dirapikan: Tempel pesan & Salin dihapus, Hapus kartu jadi tautan merah
+//     di paling bawah, menu kartu dikelompokkan.
+//  3. Animasi halus: sheet naik/turun, ganti sheet, buka langkah, ganti tab, pilihan.
+//  4. Semua isian harga pakai titik pemisah ribuan (710.000).
+//  5. Alat yang alurnya sudah otomatis disembunyikan (Follow up, Balasan lain,
+//     Harga daerah, Tempel pesan). Fungsinya tetap ada untuk gestur tab.
+// ════════════════════════════════════════════════════════════════
+const PW6_IC = {
+  trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>',
+  calc: PW_IC.calc || '', app: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+};
+const pw6Reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── 1. NOMOR WA: selalu langsung ke chat orangnya ──────────────────
+PW._ph = PW._ph || {};
+const pw6Clean = (p) => String(p || '').replace(/[^\d+]/g, '');
+const pw6PhOk = (p) => String(p || '').replace(/\D/g, '').length >= 9;
+function pw6BimaGuess() {
+  const n = (PW.settings.salesName || 'Bima').toLowerCase();
+  const r = pwRecent().find(x => (x.title || '').toLowerCase().includes(n) && pw6PhOk(x.phone));
+  return r ? r.phone : '';
+}
+function pw6BimaPhone() { const b = pwBima(); return b && pw6PhOk(b.phone) ? b.phone : ''; }
+/** Kolom nomor WA kecil, muncul hanya kalau nomornya belum tersimpan. */
+function pw6PhField(kind, label) {
+  const v = PW._ph[kind] != null ? PW._ph[kind] : (kind === 'bima' ? pw6BimaGuess() : '');
+  return `<label class="pw6-ph"><span>${pwE(label)}</span><input data-ph="${pwE(kind)}" type="tel" inputmode="tel" autocomplete="off" placeholder="08xx xxxx xxxx" value="${pwE(v)}"><small>Tersimpan, jadi berikutnya tidak perlu diisi lagi.</small></label>`;
+}
+// ketik di kolom nomor tidak memicu hitung ulang kartu (supaya kolom tidak kehilangan fokus)
+['input', 'change'].forEach(t => document.addEventListener(t, e => {
+  const k = e.target && e.target.dataset && e.target.dataset.ph; if (!k) return;
+  PW._ph[k] = e.target.value; e.stopPropagation();
+}, true));
+/** Pastikan nomor ada. kind: 'bima' atau 'c:<id kontak>'. Simpan nomor dari kolom kalau perlu. */
+function pw6Ensure(kind) {
+  if (kind === 'bima') {
+    if (pw6BimaPhone()) return pw6BimaPhone();
+    const v = pw6Clean(PW._ph.bima);
+    if (!pw6PhOk(v)) { pw6Ask(kind, 'Isi nomor WA Pak Bima dulu'); return ''; }
+    const b = pwBima();
+    PWS.save('wa_contacts', b ? { id: b.id, phone: v, phone_tail: pwTail(v) } : { owner: currentUser.id, role: 'sales', name: PW.settings.salesName || 'Bima', sapaan: 'Pak', phone: v, phone_tail: pwTail(v), source: 'manual' });
+    delete PW._ph.bima; return v;
+  }
+  const id = kind.slice(2), c = PWS.get('wa_contacts', id); if (!c) return '';
+  if (pw6PhOk(c.phone)) return c.phone;
+  const v = pw6Clean(PW._ph[kind]);
+  if (!pw6PhOk(v)) { pw6Ask(kind, 'Isi nomor WA prospek dulu'); return ''; }
+  PWS.save('wa_contacts', { id, phone: v, phone_tail: pwTail(v) }); delete PW._ph[kind]; return v;
+}
+function pw6Ask(kind, msg) {
+  toast(msg, 'error');
+  const i = document.querySelector(`input[data-ph="${CSS.escape(kind)}"]`);
+  if (i) { i.closest('.pw6-ph').classList.remove('shake'); void i.offsetWidth; i.closest('.pw6-ph').classList.add('shake'); i.focus(); }
+}
+// tanpa nomor, WA tidak dibuka sama sekali (dulu membuka daftar "Kirim ke…")
+pwOpenWa = function (phone, text) {
+  const p = pwPhone62(phone);
+  if (!p) { toast('Nomor WA belum ada', 'error'); return; }
+  const url = `https://wa.me/${p}` + (text ? `?text=${encodeURIComponent(text)}` : '');
+  window.open(url, '_blank', 'noopener');
+};
+// kartu prospek: tombol Pak Bima & Kirim ke prospek
+const _pw6ToBima = pwCardToBima;
+pwCardToBima = function (id) { if (!pw6Ensure('bima')) return; return _pw6ToBima.apply(this, arguments); };
+const _pw6ToBuyer = pwCardToBuyer;
+pwCardToBuyer = function (id) { if (!pw6Ensure('c:' + id)) return; return _pw6ToBuyer.apply(this, arguments); };
+const _pw6KabarSend = pwKabarSend;
+pwKabarSend = function (id) { if (!pw6Ensure('c:' + id)) return; return _pw6KabarSend.apply(this, arguments); };
+// semua kotak "pesan + tombol WA" lainnya (follow up, PO, link form, dll.)
+pwOutActs = function (text, phone, extra) {
+  const id = 'o' + Math.random().toString(36).slice(2, 8);
+  const bp = pw6BimaPhone();
+  const toBima = PW._to === 'bima' || (phone && bp && pwTail(phone) === pwTail(bp)) || (!phone && /^(Pak,|\*PURCHASE ORDER)/.test(text || ''));
+  const cid = !toBima && PW.ctx ? PW.ctx : null;
+  const kind = toBima ? 'bima' : (cid ? 'c:' + cid : 'o:' + id);
+  PW._out = PW._out || {}; PW._out[id] = { text, phone, kind };
+  const c = cid && PWS.get('wa_contacts', cid);
+  const who = toBima ? 'Pak Bima' : (c ? pwSapa(c) : '');
+  const has = pw6PhOk(phone) || (toBima && bp);
+  return `<div class="pw-out">${pwE(text)}</div>${has ? '' : pw6PhField(kind, toBima ? 'Nomor WA Pak Bima' : 'Nomor WA ' + (who || 'tujuan'))}<div class="pw-acts pw6-one">
+    <button class="pw-btn wa" onclick="pwSendOut('${id}')">${PW_IC.wa}${who ? 'Kirim ke ' + pwE(who) : 'Kirim di WA'}</button>${extra || ''}</div>`;
+};
+pwSendOut = function (id) {
+  const o = PW._out[id]; if (!o) return;
+  let p = pw6PhOk(o.phone) ? o.phone : '';
+  if (!p) {
+    if (o.kind.startsWith('o:')) { p = PW._ph[o.kind]; if (!pw6PhOk(p)) { pw6Ask(o.kind, 'Isi nomor WA tujuan dulu'); return; } }
+    else { p = pw6Ensure(o.kind); if (!p) return; }
+  }
+  pwOpenWa(p, o.text);
+};
+const _pw6BimaDeal = pwBimaDeal;
+pwBimaDeal = function () { PW._to = 'bima'; try { return _pw6BimaDeal.apply(this, arguments); } finally { PW._to = null; } };
+
+// ── Rapikan tombol di dalam kartu (dipanggil setiap kartu digambar ulang) ──
+function pw6CardTidy(id) {
+  const c = PWS.get('wa_contacts', id) || {};
+  ['cdBima', 'cdKabar', 'cdDeal', 'kbOut'].forEach(k => {
+    const box = document.getElementById(k); if (!box) return;
+    box.querySelectorAll('.pw-acts').forEach(a => {
+      const wa = a.querySelector('.pw-btn.wa'); if (!wa) return;
+      a.querySelectorAll('.pw-btn').forEach(b => { if (/pwCopy/.test(b.getAttribute('onclick') || '')) b.remove(); });
+      a.classList.add('pw6-one');
+      const oc = wa.getAttribute('onclick') || '';
+      if (/pwCardToBima/.test(oc)) { wa.innerHTML = `${PW_IC.wa}Kirim ke Pak Bima`; if (!pw6BimaPhone() && !box.querySelector('[data-ph="bima"]')) a.insertAdjacentHTML('beforebegin', pw6PhField('bima', 'Nomor WA Pak Bima')); }
+      if (/pwCardToBuyer|pwKabarSend/.test(oc)) { wa.innerHTML = `${PW_IC.wa}Kirim ke ${pwE(pwSapa(c))}`; if (!pw6PhOk(c.phone) && !box.querySelector(`[data-ph="c:${id}"]`)) a.insertAdjacentHTML('beforebegin', pw6PhField('c:' + id, 'Nomor WA ' + pwSapa(c))); }
+    });
+    box.querySelectorAll('.pw-note').forEach(p => { if (/Nomor Pak Bima belum tersimpan|WA terbuka dengan teks terisi/.test(p.textContent)) p.remove(); });
+  });
+}
+const _pw6CardLive = pwCardLive;
+pwCardLive = function (id) { const r = _pw6CardLive.apply(this, arguments); pw6CardTidy(id); return r; };
+// form "Kirim harga" (margin): kotak hasil digambar ulang setiap ketik → rapikan lewat pengamat
+const _pw6ActKabar = pwActKabar;
+pwActKabar = function (id) {
+  const r = _pw6ActKabar.apply(this, arguments);
+  const out = document.getElementById('kbOut');
+  if (out) { pw6CardTidy(id); new MutationObserver(() => { if (!out.querySelector('.pw6-one')) pw6CardTidy(id); }).observe(out, { childList: true }); }
+  return r;
+};
+
+// ── 2. KARTU & MENU KARTU: tombol dikelompokkan, hapus di paling bawah ──
+const pw6DelBtn = (id) => `<button type="button" class="cd-del pw6-del" onclick="pwCardDel('${id}')">${PW6_IC.trash}Hapus kartu</button>`;
+const _pw6Card = pwCard;
+pwCard = function (id) {
+  const r = _pw6Card.apply(this, arguments);
+  const b = document.querySelector('.pw-sheet .body');
+  if (b) { b.querySelectorAll('.cd-del').forEach(x => x.remove()); if (PWS.get('wa_contacts', id)) b.insertAdjacentHTML('beforeend', pw6DelBtn(id)); }
+  return r;
+};
+pwCardMenu = function (id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return; const st = pwStg(c), a = pwRowAct(c);
+  const S = ['rundingan', 'diam', 'deal', 'dikirim', 'belum_lunas', 'lunas', 'batal'].filter(k => k !== st);
+  const link = ['tanya', 'rundingan', 'diam', 'deal'].includes(st);
+  const row = (fn, ic, t) => `<button type="button" onclick="${fn}"><i>${ic}</i><span>${t}</span><b class="pw6-chev">${PW6_IC.chev}</b></button>`;
+  pwOpen(pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c), `<p class="pw-note pw6-now">Sekarang ${pwStChip(st)}</p>
+    ${a[0] === 'Terkirim' ? '' : `<button class="pw-btn ink block" onclick="pwClose();${a[1]}">${PW_IC[a[2]] || ''}${pwE(a[0])}</button>`}
+    <h3 class="pw-h pw6-h">Pindah status</h3>
+    <div class="cd-acts">${S.map(k => `<button onclick="pwSetStage('${id}','${k}')">${pwStChip(k)}<small style="color:var(--ds-mute);font-size:12.5px;line-height:1.3">${PW_STG_INFO[k]}</small></button>`).join('')}</div>
+    <h3 class="pw-h pw6-h">Lainnya</h3>
+    <div class="cd-acts pw6-list">${row(`pwCard('${id}')`, PW_IC.doc, 'Buka kartu lengkap')}${link ? row(`pwClose();psnLinkFor('${id}')`, PW_IC.link, 'Kirim link form pesanan') : ''}</div>
+    ${pw6DelBtn(id)}`);
+};
+pwCardDel = function (id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return;
+  const nm = pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c);
+  pwOpen('Hapus kartu?', `<div class="pw6-delbox"><span>${PW6_IC.trash}</span><p><b>${pwE(nm)}</b>Kartu hilang dari daftar prospek, di HP ini dan di cloud. Invoice yang sudah dibuat tidak ikut terhapus.</p></div>
+    <div class="pw-acts"><button class="pw-btn" onclick="pwCard('${id}')">Batal</button><button class="pw-btn danger" onclick="pwCardDelGo('${id}')">${PW6_IC.trash}Hapus</button></div>`);
+};
+
+// ── 5. PANEL: buang yang sudah otomatis, sisakan yang dipakai ──
+const _pw6MiniRender = pwMiniRender;
+pwMiniRender = function () {
+  const m = document.getElementById('pwMini');
+  const prevTab = PW._m6tab, search = !!(PW.mq || '').trim();
+  const r = _pw6MiniRender.apply(this, arguments);
+  if (!m || !pwOn()) return r;
+  // petunjuk gestur → pindah ke tombol "?"
+  m.querySelectorAll(':scope > .pw-note').forEach(p => { if (/Geser daftar/.test(p.textContent)) p.remove(); });
+  // Kartu baru (utama) + Kalkulator; Tempel pesan & alat lain dihapus
+  const acts = [...m.querySelectorAll(':scope > .pw-acts')].find(a => /pwMiniNew/.test(a.innerHTML));
+  if (acts) acts.outerHTML = `<div class="pw6-bar"><button class="pw-btn ink" onclick="pwMiniNew()">${PW_IC.plus}Kartu baru</button><button class="pw-btn" onclick="pwMiniGo('hitung')" aria-label="Kalkulator">${PW6_IC.calc}Kalkulator</button></div>`;
+  m.querySelectorAll(':scope > h3.pw-h').forEach(h => { if (h.textContent.trim() === 'Alat') h.remove(); });
+  m.querySelectorAll(':scope > .pwm-tools').forEach(x => x.remove());
+  const full = [...m.querySelectorAll(':scope > .pw-btn.block')].find(b => /pwMiniFull/.test(b.getAttribute('onclick') || ''));
+  if (full) { full.className = 'pw6-full'; full.innerHTML = `${PW6_IC.app}<span>Buka aplikasi lengkap</span>${PW6_IC.chev}`; }
+  // animasi: hanya saat ganti tab / buka pertama, bukan saat mengetik di kolom cari
+  const t = PW.mst, pg = m.querySelector('.cd-pager');
+  if (pg && !search && t !== prevTab && !pw6Reduce()) {
+    const i0 = PW_TABS.indexOf(prevTab), i1 = PW_TABS.indexOf(t);
+    pg.classList.add(prevTab == null ? 'pw6-in' : (i1 > i0 ? 'pw6-in-r' : 'pw6-in-l'));
+    pg.querySelectorAll('.cd-row').forEach((x, i) => x.style.setProperty('--i', Math.min(i, 8)));
+    const on = m.querySelector('.cd-step.on i'); if (on && prevTab != null) on.classList.add('pw6-pop');
+  }
+  PW._m6tab = t;
+  return r;
+};
+const _pw6Help = pwStgHelp;
+pwStgHelp = function () {
+  const r = _pw6Help.apply(this, arguments);
+  const b = document.querySelector('.pw-sheet .body');
+  if (b) b.insertAdjacentHTML('beforeend', `<h3 class="pw-h pw6-h">Cara pakai daftar</h3><div class="cd-acts pw6-tips"><p><b>Geser daftar kiri/kanan</b>Pindah ke tahap lain.</p><p><b>Tahan kartu lalu seret</b>Ganti status, atau seret ke ikon tahap di atas.</p><p><b>Tombol di kanan kartu</b>Langkah berikutnya.</p></div>`);
+  return r;
+};
+
+// ── 3. ANIMASI SHEET: naik saat buka, turun saat tutup, ganti isi tanpa kedip ──
+const _pw6Rm = Element.prototype.remove;
+Element.prototype.remove = function () {
+  const cl = this.classList;
+  if (cl && (cl.contains('pw-sheet') || cl.contains('pw-pick')) && !PW._swap && !this._out && this.isConnected && !pw6Reduce()) {
+    this._out = true; cl.add('pw6-out');
+    setTimeout(() => _pw6Rm.call(this), 240); return;
+  }
+  return _pw6Rm.call(this);
+};
+const _pw6Open = pwOpen;
+pwOpen = function () {
+  const had = document.querySelector('.pw-sheet:not(.pw6-out)');
+  PW._swap = !!had;
+  if (had) document.querySelectorAll('.pw-sheet.pw6-out').forEach(e => _pw6Rm.call(e));
+  let el; try { el = _pw6Open.apply(this, arguments); } finally { PW._swap = false; }
+  if (el && had) el.classList.add('pw6-swap');
+  return el;
+};
+
+// langkah kartu (1–5): buka/tutup dengan tinggi yang mengalir
+const _pw6Steps = pwCardSteps;
+pwCardSteps = function () {
+  const r = _pw6Steps.apply(this, arguments);
+  document.querySelectorAll('.pw-sheet .cd-sb:not(.pw6-acc)').forEach(sb => {
+    const w = document.createElement('div'); w.className = 'pw6-acc'; sb.classList.add('pw6-acc-in');
+    sb.parentNode.insertBefore(w, sb); w.appendChild(sb);
+  });
+  return r;
+};
+
+// ── 4. ANGKA HARGA: titik pemisah ribuan di semua isian harga ──
+const PW6_RP_IDS = ['bmH', 'hgH', 'pnH', 'sMg', 'sPn', 'cdHm2', 'cdModal', 'cdUntung', 'kbH', 'kbM', 'kbU', 'bH', 'pHarga', 'uB', 'uJ', 'uX'];
+const pw6Fmt = (v) => { const d = String(v ?? '').replace(/\D/g, '').replace(/^0+(?=\d)/, ''); return d ? Number(d).toLocaleString('id-ID') : ''; };
+const _pw6ValDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+function pw6RpInit(inp) {
+  if (inp._rp) return; inp._rp = true;
+  const raw = _pw6ValDesc.get.call(inp);
+  try { inp.type = 'text'; } catch (e) {}
+  inp.setAttribute('inputmode', 'numeric'); inp.autocomplete = 'off';
+  Object.defineProperty(inp, 'value', { configurable: true, get() { return _pw6ValDesc.get.call(this); }, set(v) { _pw6ValDesc.set.call(this, pw6Fmt(v)); } });
+  _pw6ValDesc.set.call(inp, pw6Fmt(raw));
+  if (inp.placeholder) inp.placeholder = inp.placeholder.replace(/\d{4,}/g, (x) => pw6Fmt(x));
+}
+document.addEventListener('input', e => {
+  const i = e.target; if (!i || !i._rp) return;
+  const v = _pw6ValDesc.get.call(i), pos = i.selectionStart || v.length;
+  const digitsBefore = v.slice(0, pos).replace(/\D/g, '').length;
+  const f = pw6Fmt(v); if (f === v) return;
+  _pw6ValDesc.set.call(i, f);
+  let n = 0, p = 0; while (p < f.length && n < digitsBefore) { if (/\d/.test(f[p])) n++; p++; }
+  try { i.setSelectionRange(p, p); } catch (er) {}
+}, true);
+function pw6RpScan(root) { PW6_RP_IDS.forEach(id => { const i = (root || document).querySelector('#' + id); if (i && i.tagName === 'INPUT') pw6RpInit(i); }); }
+new MutationObserver(muts => { if (muts.some(m => [...m.addedNodes].some(n => n.nodeType === 1))) pw6RpScan(document); })
+  .observe(document.documentElement, { childList: true, subtree: true });
 
 </script>
 </body>
