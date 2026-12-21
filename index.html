@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.5.10</title>
-<!-- v1.5.10 -->
+<title>Invoice Generator · v1.6.0</title>
+<!-- v1.6.0 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2462,6 +2462,24 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
+/* v1.6.0 form pesanan dari web */
+.psn-bn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:#17171A;color:#fff;border-radius:20px;padding:12px 14px;margin:0 0 12px;cursor:pointer;font:inherit}
+.psn-bn i{position:relative;width:40px;height:40px;border-radius:12px;background:#F7C600;color:#17171A;display:flex;align-items:center;justify-content:center;flex:none}
+.psn-bn i svg{width:20px;height:20px}
+.psn-bn i em{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#D42B2B;color:#fff;font:700 11px/20px var(--ds-font,sans-serif);font-style:normal;text-align:center;padding:0 5px}
+.psn-bn span{flex:1;min-width:0;display:flex;flex-direction:column}
+.psn-bn b{font:600 14.5px var(--ds-font,sans-serif)}
+.psn-bn small{font-size:12px;color:rgba(255,255,255,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.psn-bn>svg{width:18px;height:18px;flex:none;opacity:.7}
+.psn-row{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1px solid rgba(23,23,26,.08);background:#fff;border-radius:16px;padding:12px;margin-bottom:8px;cursor:pointer;font:inherit}
+.psn-row .b{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.psn-row b{font:600 14.5px var(--ds-font,sans-serif)}
+.psn-row small{font-size:12.5px;color:var(--ds-mute,#5A5A62)}
+.psn-st{display:inline-block;font-size:11px!important;font-weight:600;border-radius:99px;padding:1px 8px;margin-left:4px;background:#DCFCE7;color:#0A7A38!important}
+.psn-st.ditolak{background:#F1EFEA;color:#5A5A62!important}
+.psn-kv{padding:9px 0;border-bottom:1px solid rgba(23,23,26,.06)}
+.psn-kv small{display:block;font-size:12px;color:var(--ds-mute,#5A5A62)}
+.psn-kv b{font-weight:600;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -2515,7 +2533,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.5.10</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.6.0</div>
     </div>
   </div>
 
@@ -3663,7 +3681,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.5.10';
+const APP_VERSION = '1.6.0';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -14447,6 +14465,219 @@ pwMiniNew = function () {
   const r = pwRecent()[0];
   if (r && Date.now() - r.at < 15 * 60e3 && !pwChatContact(r)) { pwMiniChatCard(r.k); return; }
   const c = PWS.save('wa_contacts', { owner: currentUser.id, role: 'pembeli', brand: PW.settings.brand || 'bricon', product: 'bata', tebal: '10', stage: 'tanya', cara: 'kirim', source: 'WA', sapaan: '' }); pwMiniCard(c.id);
+};
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.6.0 · FORM PESANAN DARI WEB (bricon-partner.com/pesan & citicon-partner.com/pesan)
+//  Prospek yang sudah deal mengisi form di web → masuk tabel web_pesanan (status "baru").
+//  TIDAK otomatis jadi invoice: Reyhan cek dulu di sini lalu Konfirmasi (kartu prospek
+//  jadi Deal + form invoice terisi) atau Tolak.
+// ════════════════════════════════════════════════════════════════
+const PSN = { list: [], done: [], at: 0, busy: false, timer: 0 };
+const PSN_BR = { bricon: 'Bricon', citicon: 'Citicon' };
+const PSN_WEB = { bricon: 'https://bricon-partner.com/pesan', citicon: 'https://citicon-partner.com/pesan' };
+async function psnLoad(force) {
+  if (!pwOn() || !navigator.onLine || PSN.busy) return;
+  if (!force && Date.now() - PSN.at < 45e3) return;
+  PSN.busy = true;
+  try {
+    const since = new Date(Date.now() - 14 * 864e5).toISOString();
+    const { data, error } = await _sb.from('web_pesanan').select('*').gte('created_at', since).order('created_at', { ascending: false }).limit(60);
+    if (error) throw error;
+    PSN.list = (data || []).filter(r => r.status === 'baru');
+    PSN.done = (data || []).filter(r => r.status !== 'baru');
+    PSN.at = Date.now();
+    psnPaint();
+  } catch (e) { console.warn('psn load', e); }
+  PSN.busy = false;
+}
+function psnItemsTxt(r, sep) {
+  const it = Array.isArray(r.items) ? r.items : [];
+  const a = it.filter(x => x.produk === 'bata').map(x => `Bata ${x.tebal || ''}: ${x.truk ? x.truk + ' truk (' + pwNum(x.m3) + ' m³)' : pwNum(x.m3) + ' m³'}`);
+  const p = it.filter(x => x.produk === 'panel');
+  if (p.length) a.push('Panel ' + p.map(x => `${x.panjang} cm × ${x.lembar}`).join(', '));
+  return a.join(sep || ' · ');
+}
+function psnLok(r) { return r.cara === 'loco' ? 'Ambil sendiri (loco)' : [r.kecamatan && 'Kec. ' + r.kecamatan, String(r.kabupaten || '').replace(/^(Kab\.|Kota)\s*/, '')].filter(Boolean).join(', '); }
+function psnBanner() {
+  if (!PSN.list.length) return '';
+  const n = PSN.list.length, r = PSN.list[0];
+  return `<button type="button" class="psn-bn" onclick="psnListOpen()"><i>${PW_IC.copy}<em>${n}</em></i><span><b>${n} form pesanan menunggu konfirmasi</b><small>${pwE((r.sapaan ? r.sapaan + ' ' : '') + r.nama)} · ${pwE(psnItemsTxt(r))}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></button>`;
+}
+function psnPaint() {
+  document.querySelectorAll('.psn-bn').forEach(e => e.remove());
+  const h = psnBanner(); if (!h) return;
+  const mini = document.querySelector('#pwMini .pwm-top');
+  if (mini) mini.insertAdjacentHTML('afterend', h);
+  const body = document.getElementById('pwBody');
+  if (body && document.getElementById('wa-view') && document.getElementById('wa-view').style.display !== 'none') body.insertAdjacentHTML('afterbegin', h);
+}
+const _psnMini = pwMiniRender;
+pwMiniRender = function () { const r = _psnMini.apply(this, arguments); psnPaint(); psnLoad(); return r; };
+const _psnRender = pwRender;
+pwRender = function () { const r = _psnRender.apply(this, arguments); psnPaint(); psnLoad(); return r; };
+setInterval(() => { if (document.visibilityState === 'visible') psnLoad(); }, 60e3);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') psnLoad(true); });
+
+function psnRow(r) {
+  const st = r.status === 'baru' ? '' : `<small class="psn-st ${r.status}">${r.status === 'dikonfirmasi' ? 'Dikonfirmasi' : 'Ditolak'}</small>`;
+  return `<button type="button" class="psn-row" onclick="psnOpen('${r.id}')"><span class="cd-av">${pwE((r.nama || '?')[0]).toUpperCase()}</span><span class="b"><b>${pwE((r.sapaan ? r.sapaan + ' ' : '') + r.nama)} ${st}</b><small>${pwE(psnItemsTxt(r))}</small><small>${pwE(psnLok(r))} · ${pwE(PSN_BR[r.brand] || r.brand)} · ${pwAgo(r.created_at)}</small></span></button>`;
+}
+function psnListOpen() {
+  const b = PSN.list.map(psnRow).join('') || '<div class="pw-empty"><b>Tidak ada yang menunggu</b>Form baru dari web akan muncul di sini.</div>';
+  const d = PSN.done.slice(0, 10).map(psnRow).join('');
+  pwOpen('Form pesanan dari web', `<p class="pw-note" style="margin:0 0 10px">Diisi prospek lewat link /pesan. Belum masuk invoice sampai kamu konfirmasi.</p>${b}
+    ${d ? `<h3 class="pw-h" style="font-size:15px">Sudah diproses (14 hari)</h3>${d}` : ''}
+    <h3 class="pw-h" style="font-size:15px">Kirim link form ke prospek</h3>
+    <div class="pw-acts">${Object.keys(PSN_WEB).map(k => `<button class="pw-btn" onclick="psnLinkSend(null,'${k}')">${PW_IC.link}Link ${PSN_BR[k]}</button>`).join('')}</div>`);
+}
+function psnOpen(id) {
+  const r = PSN.list.concat(PSN.done).find(x => x.id === id); if (!r) return;
+  const row = (k, v) => v ? `<div class="psn-kv"><small>${k}</small><b>${pwE(v)}</b></div>` : '';
+  const alamat = r.cara === 'loco' ? 'Ambil sendiri di pabrik (loco)' + (r.pengambil ? ' · diambil ' + r.pengambil : '') : [r.alamat, r.desa && 'Desa ' + r.desa, r.kecamatan && 'Kec. ' + r.kecamatan, r.kabupaten].filter(Boolean).join(', ');
+  const ex = pwC().find(c => c.phone_tail && c.phone_tail === pwTail(r.hp1));
+  const acts = r.status === 'baru'
+    ? `<button class="pw-btn ink block" onclick="psnOk('${r.id}')">${PW_IC.check || ''}Konfirmasi & isi invoice</button>
+       <div class="pw-acts" style="margin-top:8px"><button class="pw-btn wa" onclick="pwOpenWa('${pwE(r.hp1)}','')">${PW_IC.wa}Chat</button><button class="pw-btn" onclick="psnNo('${r.id}')">Tolak</button></div>`
+    : `<div class="pw-acts"><button class="pw-btn ink" onclick="psnFill('${r.id}')">Isi form invoice lagi</button><button class="pw-btn wa" onclick="pwOpenWa('${pwE(r.hp1)}','')">${PW_IC.wa}Chat</button></div>`;
+  pwOpen(`${r.kode} · ${PSN_BR[r.brand] || r.brand}`, `
+    ${row('Nama', (r.sapaan ? r.sapaan + ' ' : '') + r.nama)}${row('HP', pwFmtPhone(r.hp1) + (r.hp2 ? ' / cadangan ' + pwFmtPhone(r.hp2) : ''))}
+    ${row('Pesanan', psnItemsTxt(r, '\n'))}${row(r.cara === 'loco' ? 'Pengambilan' : 'Kirim ke', alamat)}${row('Patokan', r.patokan)}${row('Catatan', r.catatan)}
+    ${row('Masuk', new Date(r.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (r.sumber ? ' · ' + r.sumber : ''))}
+    ${ex ? `<p class="pw-note">Nomor ini sudah ada di kartu prospek <b>${pwE(pwSapa(ex))}</b>. Konfirmasi akan memperbarui kartu itu.</p>` : '<p class="pw-note">Konfirmasi membuat kartu prospek baru berstatus Deal.</p>'}
+    ${r.status === 'ditolak' && r.alasan ? `<p class="pw-note">Ditolak: ${pwE(r.alasan)}</p>` : ''}
+    ${acts}`, { back: true });
+  pwStack.push(psnListOpen);
+}
+function psnContact(r) {
+  const it = Array.isArray(r.items) ? r.items : [];
+  const bata = it.find(x => x.produk === 'bata'), pan = it.filter(x => x.produk === 'panel');
+  const ex = pwC().find(c => c.phone_tail && c.phone_tail === pwTail(r.hp1));
+  const m2 = pan.reduce((s, x) => s + (Number(x.panjang) || 0) * 60 * (Number(x.lembar) || 0) / 10000, 0);
+  const row = {
+    id: ex ? ex.id : undefined, owner: currentUser.id, role: 'pembeli', sapaan: r.sapaan || (ex && ex.sapaan) || '', name: r.nama,
+    phone: pwPhone62(r.hp1), phone_tail: pwTail(r.hp1), phone2: r.hp2 ? pwPhone62(r.hp2) : (ex && ex.phone2) || null,
+    brand: r.brand, product: bata ? 'bata' : 'panel', tebal: bata ? String(bata.tebal || '10').replace(/\s*cm$/, '').replace(',', '.') : (ex && ex.tebal) || null,
+    truk: bata && bata.truk ? bata.truk : (bata ? Math.max(1, Math.round(bata.m3 / PW_TRUK)) : null), m3: bata ? bata.m3 : null, luas_panel: m2 ? Math.round(m2 * 100) / 100 : null,
+    cara: r.cara === 'loco' ? 'loco' : 'kirim', kabupaten: r.kabupaten || (ex && ex.kabupaten) || null, kecamatan: r.kecamatan || (ex && ex.kecamatan) || null,
+    alamat: [r.alamat, r.desa && 'Desa ' + r.desa].filter(Boolean).join(', ') || (ex && ex.alamat) || null, patokan: r.patokan || (ex && ex.patokan) || null,
+    stage: 'deal', source: ex ? ex.source : 'web-pesan',
+    note: [ex && ex.note, `Form web ${r.kode}: ${psnItemsTxt(r)}${r.catatan ? ' · ' + r.catatan : ''}`].filter(Boolean).join('\n'),
+  };
+  if (row.tebal === '7.5') row.tebal = '7,5'; if (row.tebal === '12.5') row.tebal = '12,5';
+  return PWS.save('wa_contacts', row);
+}
+async function psnOk(id) {
+  const r = PSN.list.find(x => x.id === id); if (!r) return;
+  const c = psnContact(r);
+  PWS.save('wa_events', { contact_id: c.id, kind: 'catatan', data: { text: `Form pesanan web ${r.kode} dikonfirmasi` } });
+  try { const { error } = await _sb.from('web_pesanan').update({ status: 'dikonfirmasi', diproses_at: pwNow(), diproses_oleh: currentUser.id, contact_id: c.id }).eq('id', r.id); if (error) throw error; }
+  catch (e) { console.warn(e); toast('Status form belum tersimpan (cek internet). Kartu prospek tetap dibuat.', 'error'); }
+  r.status = 'dikonfirmasi'; r.contact_id = c.id; PSN.list = PSN.list.filter(x => x.id !== id); PSN.done.unshift(r); psnPaint();
+  try { localStorage.setItem('psn_fill', JSON.stringify({ id: r.id, row: r, t: Date.now() })); } catch (e) {}
+  pwClose();
+  if (PW_MINI) { pwMiniFull('invoice:' + c.id); return; }
+  psnFill(r.id);
+}
+function psnNo(id) {
+  const r = PSN.list.find(x => x.id === id); if (!r) return;
+  pwOpen('Tolak form ' + r.kode, `<p class="pw-note" style="margin:0 0 10px">Form tidak dihapus, hanya ditandai ditolak dan hilang dari daftar tunggu.</p>
+    <div class="cd-acts">${['Dobel (sudah ada form lain)', 'Iseng / data palsu', 'Prospek batal', 'Salah isi, minta isi ulang'].map(a => `<button onclick="psnNoGo('${id}',this.textContent)">${pwE(a)}</button>`).join('')}</div>`, { back: true });
+  pwStack.push(() => psnOpen(id));
+}
+async function psnNoGo(id, alasan) {
+  const r = PSN.list.find(x => x.id === id); if (!r) return;
+  try { const { error } = await _sb.from('web_pesanan').update({ status: 'ditolak', alasan, diproses_at: pwNow(), diproses_oleh: currentUser.id }).eq('id', id); if (error) throw error; }
+  catch (e) { toast('Gagal menyimpan, cek internet', 'error'); return; }
+  r.status = 'ditolak'; r.alasan = alasan; PSN.list = PSN.list.filter(x => x.id !== id); PSN.done.unshift(r); psnPaint(); pwClose(); toast('Form ditandai ditolak');
+  if (/isi ulang/.test(alasan)) psnLinkSend(r);
+}
+// isi form invoice dari isian web (bata dulu; kalau ada panel juga, invoice panel lewat tombol "Isi form invoice lagi")
+function psnFill(id, prod) {
+  const r = PSN.list.concat(PSN.done).find(x => x.id === id) || (() => { try { const o = JSON.parse(localStorage.getItem('psn_fill') || 'null'); return o && o.id === id ? o.row : null; } catch (e) { return null; } })();
+  if (!r) return;
+  const it = Array.isArray(r.items) ? r.items : [];
+  const hasB = it.some(x => x.produk === 'bata'), hasP = it.some(x => x.produk === 'panel');
+  if (!prod && hasB && hasP) {
+    pwOpen('Isi invoice yang mana?', `<p class="pw-note" style="margin:0 0 10px">Pesanan ${pwE(r.kode)} berisi bata dan panel. Invoice dibuat satu per produk.</p>
+      <div class="pw-acts"><button class="pw-btn ink" onclick="pwClose();psnFill('${id}','bata')">Invoice bata</button><button class="pw-btn ink" onclick="pwClose();psnFill('${id}','panel')">Invoice panel</button></div>`);
+    return;
+  }
+  const mode = prod || (hasB ? 'bata' : 'panel');
+  pwClose(); switchTab('invoice');
+  try { resetToFreshInvoice(); } catch (e) {}
+  try { if (BRAND_META[r.brand]) setBrand(r.brand); } catch (e) {}
+  try { setMode(mode); } catch (e) {}
+  const set = (k, v) => { const el = document.getElementById(k); if (el) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } };
+  set('custSalute', { Pak: 'Bpk.', Bu: 'Ibu' }[r.sapaan] || 'Bpk.');
+  set('custName', r.nama || '');
+  set('custPhone', pwFmtPhone(r.hp1)); set('custPhone2', r.hp2 ? pwFmtPhone(r.hp2) : '');
+  try { setDeliveryMethod(r.cara === 'loco' ? 'ambil' : 'kirim'); } catch (e) {}
+  if (r.cara !== 'loco') set('custAddr', [[r.alamat, r.desa && 'Desa ' + r.desa].filter(Boolean).join(', '), [r.kecamatan && 'Kec. ' + r.kecamatan, r.kabupaten].filter(Boolean).join(', '), r.patokan && 'Patokan: ' + r.patokan].filter(Boolean).join('\n'));
+  let warn = '';
+  try {
+    if (mode === 'bata') {
+      bataRows = it.filter(x => x.produk === 'bata').map(x => { let sz = String(x.tebal || '10 cm').replace(/\s/g, ''); if (!BRC_SIZES.includes(sz)) { warn = ' · tebal ' + x.tebal + ' belum ada di pilihan, cek ukurannya'; sz = '10cm'; } return { qty: pwNum(x.m3).replace(/\./g, ''), unit: 'M3', size: sz, price: '' }; });
+      renderBataRows();
+    } else {
+      panelRows = it.filter(x => x.produk === 'panel').map(x => ({ panjang: String(x.panjang), qty: String(x.lembar) }));
+      renderPanelRows();
+    }
+  } catch (e) { console.warn('psn rows', e); }
+  try { updatePhonePreview(); } catch (e) {}
+  try { updatePreview(); } catch (e) {}
+  if (r.contact_id) PW.invCtx = { cid: r.contact_id, at: Date.now() };
+  toast(`Form invoice terisi dari ${r.kode}. Isi harganya, lalu simpan${warn}`);
+}
+// apk: setelah konfirmasi di panel mini, aplikasi lengkap dibuka dengan ?tab=invoice&cid=… → pakai data form, bukan hanya kartu
+const _psnInvGo = pwInvoiceGo;
+pwInvoiceGo = function (cid) {
+  try { const o = JSON.parse(localStorage.getItem('psn_fill') || 'null'); if (o && o.row && o.row.contact_id === cid && Date.now() - o.t < 30 * 60e3) { localStorage.removeItem('psn_fill'); PSN.done.unshift(o.row); return psnFill(o.id); } } catch (e) {}
+  return _psnInvGo.apply(this, arguments);
+};
+// kirim link form ke prospek (terisi nama, nomor, produk, daerah dari kartu)
+function psnLinkUrl(c, brand) {
+  const b = brand || (c && c.brand) || 'bricon', u = new URL(PSN_WEB[b] || PSN_WEB.bricon);
+  if (c) {
+    if (c.sapaan === 'Pak' || c.sapaan === 'Bu') u.searchParams.set('s', c.sapaan);
+    if (c.name) u.searchParams.set('n', c.name);
+    if (c.phone) u.searchParams.set('hp', pwFmtPhone(c.phone).replace(/-/g, ''));
+    if (c.product === 'panel' || c.product === 'bata') u.searchParams.set('p', c.product);
+    if (c.cara === 'loco' || c.cara === 'kirim') u.searchParams.set('cara', c.cara);
+    if (c.kabupaten) u.searchParams.set('kab', c.kabupaten);
+    if (c.kecamatan) u.searchParams.set('kec', c.kecamatan);
+  }
+  return u.toString();
+}
+function psnLinkText(c, brand) {
+  const s = c ? pwSapa(c) : 'Kak';
+  return `${typeof pwWaktu === 'function' ? pwWaktu() + ', ' : ''}${s}. Supaya invoice dan pengirimannya pas, mohon isi data pesanannya di link ini ya, cukup 2 menit:\n${psnLinkUrl(c, brand)}\n\nSetelah dikirim, nanti otomatis lanjut ke chat ini lagi.`;
+}
+function psnLinkSend(c, brand) {
+  if (c && c.hp1) c = { sapaan: c.sapaan, name: c.nama, phone: c.hp1, brand: c.brand, product: (c.items || [])[0] && c.items[0].produk, cara: c.cara, kabupaten: c.kabupaten, kecamatan: c.kecamatan };
+  pwOpen('Link form pesanan', pwOutActs(psnLinkText(c, brand), c && c.phone), { back: !!pwStack.length });
+}
+function psnLinkFor(cid) { const c = PWS.get('wa_contacts', cid); if (c) psnLinkSend(c); }
+// kartu prospek berstatus Deal: tombol menu dapat "Kirim link form pesanan"
+const _psnCardMenu = pwCardMenu;
+pwCardMenu = function (id) {
+  const r = _psnCardMenu.apply(this, arguments);
+  const c = PWS.get('wa_contacts', id), box = document.querySelector('.pw-sheet .box');
+  if (c && box && ['tanya', 'rundingan', 'diam', 'deal'].includes(pwStg(c))) {
+    const b = document.createElement('button'); b.className = 'pw-btn block'; b.style.marginTop = '10px';
+    b.innerHTML = `${PW_IC.link}Kirim link form pesanan`; b.onclick = () => { pwClose(); psnLinkFor(id); };
+    box.appendChild(b);
+  }
+  return r;
+};
+
+// balasan /invoice sekarang mengirim link form pesanan (2026-12-21), bukan daftar data yang diketik di chat
+const _psnTpl = pwTemplates;
+pwTemplates = function (c) {
+  const T = _psnTpl.apply(this, arguments), nm = pwSapa(c);
+  T['/invoice'] = () => `Siap, kami proses ya, ${nm} 🙏 Supaya invoice dan pengirimannya pas, mohon isi data pesanannya di link ini, cukup 2 menit:\n${psnLinkUrl(c)}\n\nSetelah dikirim, otomatis lanjut ke chat ini lagi. Untuk hari pengirimannya akan segera kami konfirmasi. Pembayaran transfer BCA, bisa setelah barang datang dengan syarat tertentu (kami jelaskan bersama invoice).`;
+  return T;
 };
 
 </script>
