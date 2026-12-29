@@ -172,7 +172,19 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
 
     /** Chat WA terbaru dari notifikasi (disimpan hanya di HP ini). */
     @JavascriptInterface fun recentChats(): String = WaNotif.json(ctx)
-    @JavascriptInterface fun clearRecent() { WaNotif.clear(ctx) }
+    @JavascriptInterface fun clearRecent() { WaNotif.clear(ctx); Kontak.lupa(ctx) }
+
+    /** Chat yang sedang dibuka + nomornya: {title, phone, phones, src: layar | tadi | notif, at}. Kosong kalau tidak diketahui. */
+    @JavascriptInterface fun chatInfo(): String = try { Kontak.chat(ctx) } catch (_: Exception) { "" }
+    @JavascriptInterface fun contactPhones(nama: String): String = org.json.JSONArray(Kontak.nomor(ctx, nama)).toString()
+    @JavascriptInterface fun findContacts(q: String): String = Kontak.cari(ctx, q)
+    @JavascriptInterface fun contactsOn(): Boolean = Kontak.on(ctx)
+    @JavascriptInterface fun askContacts() {
+        main.post {
+            panel?.hidePanel(true)
+            try { ctx.startActivity(Intent(ctx, IzinActivity::class.java).putExtra("panel", panel != null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+        }
+    }
 
     @JavascriptInterface fun notifOn(): Boolean = try {
         (android.provider.Settings.Secure.getString(ctx.contentResolver, "enabled_notification_listeners") ?: "").contains(ctx.packageName)

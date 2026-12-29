@@ -1,6 +1,7 @@
 package com.bricon.pendamping
 
 import android.app.Notification
+import android.app.Person
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
@@ -40,16 +41,26 @@ class WaNotif : NotificationListenerService() {
             return if (System.currentTimeMillis() - o.optLong("at") <= maxMin * 60_000L) o else null
         }
 
+        /** Nomor yang pernah tercatat untuk judul chat ini. */
+        @Synchronized fun phoneOf(ctx: Context, title: String): String {
+            val a = all(ctx)
+            for (i in 0 until a.length()) { val o = a.optJSONObject(i) ?: continue; if (o.optString("title") == title && o.optString("phone").isNotEmpty()) return o.optString("phone") }
+            return ""
+        }
+
         @Synchronized fun put(ctx: Context, key: String, title: String, phone: String, msgs: List<Pair<String, Long>>) {
             val a = all(ctx)
             var cur: JSONObject? = null
             val rest = JSONArray()
             for (i in 0 until a.length()) {
                 val o = a.optJSONObject(i) ?: continue
-                if (cur == null && (o.optString("k") == key || (phone.isNotEmpty() && o.optString("phone") == phone))) cur = o else rest.put(o)
+                val p0 = o.optString("phone")
+                // chat yang dulu tercatat dengan nama saja digabung begitu nomornya diketahui
+                val sama = o.optString("k") == key || (phone.isNotEmpty() && p0 == phone) || (o.optString("title") == title && (p0.isEmpty() || phone.isEmpty()))
+                if (cur == null && sama) cur = o else rest.put(o)
             }
             val c = cur ?: JSONObject()
-            c.put("k", key); c.put("title", title)
+            c.put("k", if (phone.isEmpty() && c.optString("phone").isNotEmpty()) c.optString("phone") else key); c.put("title", title)
             if (phone.isNotEmpty()) c.put("phone", phone)
             val old = c.optJSONArray("msgs") ?: JSONArray()
             val seen = HashSet<String>()
@@ -78,6 +89,17 @@ class WaNotif : NotificationListenerService() {
         try { read(sbn) } catch (_: Exception) {}
     }
 
+    /** Alamat pengirim yang ikut di notifikasi (tel: atau id WhatsApp), kalau ada. */
+    @Suppress("DEPRECATION")
+    private fun orang(ex: Bundle): String {
+        if (Build.VERSION.SDK_INT < 28) return ""
+        val out = StringBuilder()
+        fun tambah(p: Person?) { if (p != null) out.append(' ').append(p.uri ?: "").append(' ').append(p.key ?: "") }
+        try { ex.getParcelableArrayList<Person>(Notification.EXTRA_PEOPLE_LIST)?.forEach { tambah(it) } } catch (_: Exception) {}
+        try { ex.getParcelableArray(Notification.EXTRA_MESSAGES)?.forEach { tambah((it as? Bundle)?.getParcelable("sender_person")) } } catch (_: Exception) {}
+        return out.toString()
+    }
+
     private fun read(sbn: StatusBarNotification) {
         if (sbn.packageName !in WaWatch.WA) return
         val n = sbn.notification ?: return
@@ -91,8 +113,13 @@ class WaNotif : NotificationListenerService() {
         title = title.replace(Regex("\\s*\\(\\d+\\s+(pesan|messages?)\\)\\s*$", RegexOption.IGNORE_CASE), "").trim()
         if (title.isEmpty() || title.equals("WhatsApp", true) || title.equals("WhatsApp Business", true)) return
         if (title.contains(" @ ")) return
-        val phone = Regex("(\\d{9,15})@s\\.whatsapp\\.net").find(ids)?.groupValues?.get(1)
-            ?: title.replace(Regex("[^\\d]"), "").takeIf { it.length in 9..15 && title.trim().startsWith("+") } ?: ""
+        val jid = Regex("(\\d{9,15})@s\\.whatsapp\\.net")
+        val semua = ids + " " + orang(ex)
+        var phone = jid.find(semua)?.groupValues?.get(1)
+            ?: title.replace(Regex("[^\\d]"), "").takeIf { it.length in 9..15 && title.trim().startsWith("+") }
+            ?: Regex("tel:\\+?(\\d{9,15})").find(semua)?.groupValues?.get(1) ?: ""
+        if (phone.isEmpty()) phone = Kontak.nomor(this, title).singleOrNull() ?: ""
+        else Kontak.catat(this, title, phone)
         val msgs = ArrayList<Pair<String, Long>>()
         val arr = ex.getParcelableArray(Notification.EXTRA_MESSAGES)
         if (arr != null) {

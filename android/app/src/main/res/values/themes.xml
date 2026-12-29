@@ -4,4 +4,5 @@
         <item name="android:windowBackground">@color/paper</item>
         <item name="android:colorAccent">#17171A</item>
     </style>
+    <style name="Tembus" parent="@android:style/Theme.Translucent.NoTitleBar" />
 </resources>

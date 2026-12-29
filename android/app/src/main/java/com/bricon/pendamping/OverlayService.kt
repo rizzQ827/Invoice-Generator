@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.Canvas
+import android.graphics.Insets
 import android.graphics.CornerPathEffect
 import android.graphics.Paint
 import android.graphics.Path
@@ -169,11 +170,14 @@ class OverlayService : Service() {
             PixelFormat.TRANSLUCENT)
         lp.gravity = Gravity.TOP or (if (side == "kiri") Gravity.START else Gravity.END)
         lp.x = 0
-        lp.y = Web.prefs(this).getInt("tab_y", resources.displayMetrics.heightPixels / 3)
+        lp.y = batasY(Web.prefs(this).getInt("tab_y", resources.displayMetrics.heightPixels / 3))
         val v = TabView(this, side == "kiri")
         tab = v; tabLp = lp
         try { wm.addView(v, lp) } catch (_: Exception) { tab = null }
     }
+
+    /** Tab tidak bisa hilang ke bawah layar. */
+    private fun batasY(y: Int): Int = y.coerceIn(0, maxOf(0, resources.displayMetrics.heightPixels - Web.dp(this, 150f)))
 
     private fun shouldShow(): Boolean = when {
         panelShown -> true
@@ -389,7 +393,7 @@ class OverlayService : Service() {
                         else if (inward > slop * 1.5f && abs(dx) > abs(dy)) { mode = 2; handler.removeCallbacks(longPress) }
                     }
                     when (mode) {
-                        1 -> { lp.y = (startY + dy).toInt().coerceAtLeast(0); try { wm.updateViewLayout(this, lp) } catch (_: Exception) {} }
+                        1 -> { lp.y = batasY((startY + dy).toInt()); try { wm.updateViewLayout(this, lp) } catch (_: Exception) {} }
                         3 -> bubbleView?.markHot(bubbleView?.hitRaw(e.rawX, e.rawY) ?: -1)
                     }
                 }
@@ -463,7 +467,10 @@ class OverlayService : Service() {
         panelRoot = root; panelCard = card; panelWeb = web
         // keyboard: panel dipendekkan dan berdiri di atas keyboard, supaya isian selalu terlihat
         if (Build.VERSION.SDK_INT >= 30) root.setOnApplyWindowInsetsListener { _, ins ->
-            imeIns = ins.getInsets(WindowInsets.Type.ime()).bottom; fitCard(); ins
+            imeIns = ins.getInsets(WindowInsets.Type.ime()).bottom; fitCard()
+            // tinggi keyboard sudah dipakai untuk memendekkan panel. Kalau diteruskan ke mesin web, mesin web versi baru
+            // memotongnya sekali lagi dan isian jadi hampir tidak kelihatan.
+            WindowInsets.Builder(ins).setInsets(WindowInsets.Type.ime(), Insets.NONE).build()
         }
         root.viewTreeObserver.addOnGlobalLayoutListener { fitCard() }
         web.loadUrl(url)
@@ -505,9 +512,12 @@ class OverlayService : Service() {
             c.animate().translationY(0f).setDuration(320).setInterpolator(android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f)).start()
         }
         // panel yang hilang karena tombol Home dibuka lagi dengan isian terakhir
-        if (!fresh && !(keep && a == "menu")) runAction(a)
+        if (!fresh) { if (keep && a == "menu") panelWeb?.evaluateJavascript("try{p10Izin()}catch(e){}", null) else runAction(a) }
         keep = false
     }
+
+    /** Izin Kontak selesai ditanyakan: panel dibuka lagi dengan isian yang tadi. */
+    fun lanjut() { handler.postDelayed({ if (!panelShown) { keep = true; showPanel("menu") } }, 350) }
 
     private fun runAction(a: String) {
         val js = "(function(){try{PWS.load();pwClose();pwMiniChat(" + JSONObject.quote(WaWatch.chat) + ");" + (if (a != "menu") "pwMiniGo('" + a.replace("'", "") + "');" else "") + "}catch(e){}})()"
