@@ -10,6 +10,7 @@ import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import java.io.File
 
 object Web {
     const val BASE = "https://rizzq827.github.io/Invoice-Generator/"
@@ -22,9 +23,24 @@ object Web {
 
     fun dp(ctx: Context, v: Float): Int = (v * ctx.resources.displayMetrics.density + 0.5f).toInt()
 
+    /**
+     * Sekali setelah apk dipasang atau diperbarui: salinan halaman lama di HP dibuang, supaya isi terbaru
+     * pasti diambil dari server. Login dan data (localStorage) ada di folder lain dan tidak ikut terhapus.
+     */
+    private fun afterUpdate(ctx: Context): Boolean {
+        val v = Updater.versionCode(ctx)
+        if (prefs(ctx).getInt("webver", 0) == v) return false
+        val d = File(ctx.applicationInfo.dataDir, "app_webview")
+        for (p in listOf("Default/Service Worker", "Service Worker")) try { File(d, p).deleteRecursively() } catch (_: Exception) {}
+        prefs(ctx).edit().putInt("webver", v).apply()
+        return true
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     fun make(ctx: Context, bridge: Bridge, loader: () -> Loader? = { null }, onGone: () -> Unit = {}): WebView {
+        val segar = afterUpdate(ctx)
         val w = WebView(ctx)
+        if (segar) w.clearCache(true)
         val s = w.settings
         s.javaScriptEnabled = true
         s.domStorageEnabled = true
