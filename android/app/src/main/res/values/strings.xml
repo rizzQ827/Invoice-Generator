@@ -2,5 +2,5 @@
     <string name="app_name">Invoice Maker</string>
     <string name="a11y_name">Pendamping WA (deteksi chat, opsional)</string>
     <string name="notif_name">Pendamping WA (baca notifikasi WA)</string>
-    <string name="a11y_desc">OPSIONAL. Matikan kalau apk bank menolak dibuka. Dipakai hanya untuk dua hal: memunculkan tab pendamping saat WhatsApp atau WhatsApp Bisnis dibuka, dan membaca NAMA lawan chat di bagian atas layar chat supaya menu menyesuaikan pembeli itu. Isi pesan tidak dibaca, tidak disimpan, dan tidak ada yang dikirim otomatis.</string>
+    <string name="a11y_desc">OPSIONAL. Matikan kalau apk bank menolak dibuka. Dipakai hanya untuk tiga hal: memunculkan tab pendamping saat WhatsApp atau WhatsApp Bisnis dibuka, membaca NAMA lawan chat di bagian atas layar chat supaya menu menyesuaikan pembeli itu, dan mengisi kolom ketik saat kamu menekan Taruh di kolom chat. Isi pesan tidak dibaca, tidak disimpan, dan tidak ada yang dikirim otomatis.</string>
 </resources>

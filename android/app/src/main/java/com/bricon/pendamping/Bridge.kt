@@ -121,6 +121,24 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
         main.post { ctx.stopService(Intent(ctx, OverlayService::class.java)) }
     }
 
+    /** Taruh teks di kolom chat WA yang sedang terbuka. Tidak pernah menekan tombol kirim. */
+    @JavascriptInterface fun fillChat(t: String) {
+        main.post {
+            val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            cm.setPrimaryClip(ClipData.newPlainText("teks", t))
+            panel?.hidePanel(true)
+            fillTry(t, 0)
+        }
+    }
+
+    private fun fillTry(t: String, n: Int) {
+        main.postDelayed({
+            if (WaWatch.fill(t)) return@postDelayed
+            if (WaWatch.on && n < 3) fillTry(t, n + 1)
+            else Toast.makeText(ctx, "Teks disalin. Tekan kolom chat, lalu Tempel", Toast.LENGTH_LONG).show()
+        }, 300)
+    }
+
     @JavascriptInterface fun closePanel() { main.post { panel?.hidePanel() } }
 
     /** Buka aplikasi lengkap. tab bisa "wa", "wa-kirim", atau "invoice:<idPembeli>". */

@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.7.0</title>
-<!-- v1.7.0 -->
+<title>Invoice Generator · v1.7.1</title>
+<!-- v1.7.1 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2634,6 +2634,40 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
 .pw-row:has(.p7q)>span{display:block}
 .p7q-f{margin-top:10px}
 
+/* ══ v1.7.1 ══ */
+/* Tailwind punya kelas .block sendiri yang mengubah tombol jadi display:block → ikon loncat ke atas */
+.pw-btn.block{display:flex!important;width:100%}
+.pw-btn svg{display:block}
+/* satu pil, ditekan untuk ganti */
+.cyc{display:block!important;position:relative;padding:0!important;background:none!important;margin-left:0;margin-right:0}
+.cyc>button{display:none!important}
+.cyc>button.on,.cyc>button.p8-one{display:block!important;width:100%;min-height:50px;height:auto;padding:8px 44px 14px 16px!important;border-radius:999px!important;border:1px solid rgba(23,23,26,.14)!important;background:#fff!important;color:var(--ds-ink)!important;font:600 14.5px/1.25 var(--ds-font)!important;text-align:left!important;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;cursor:pointer;animation:none!important;touch-action:manipulation}
+.cyc>button.on:active,.cyc>button.p8-one:active{transform:scale(.97)}
+.cyc .cy-d{position:absolute;left:17px;bottom:9px;display:flex;gap:3px;pointer-events:none}
+.cyc .cy-d i{width:12px;height:3px;border-radius:3px;background:rgba(23,23,26,.16);transition:background .2s}
+.cyc .cy-d i.on{background:var(--brand-color)}
+.cyc .cy-s{position:absolute;right:15px;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--ds-mute);pointer-events:none}
+.cyc .cy-s svg{width:18px;height:18px;display:block}
+.cyc.pop .cy-s{animation:p8Spin .32s var(--ds-spring)}
+@keyframes p8Spin{from{transform:rotate(-180deg)}}
+.pw-row .cyc>button.on,.pw-row .cyc>button.p8-one{padding-right:38px!important}
+.sak-sw.cyc{margin:2px 0 10px}
+.p8-c2:has(>[style*="none"]){grid-template-columns:1fr}
+.p8-c2 .pw-field,.p8-c2>label.pw-field{margin-top:10px}
+.p8-sap{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.p8-sap input{min-height:50px}
+.p7-sec h4{display:flex;align-items:center;justify-content:space-between}
+.p8-del{border:0;background:none;font:600 13px var(--ds-font);color:#b42318;padding:6px 4px;cursor:pointer}
+.p8-add{display:flex;gap:8px;flex-wrap:wrap}.p8-add .pw-btn{flex:1 1 auto;min-height:44px;padding:0 14px}
+#k7Add{margin-top:16px;padding-top:6px;border-top:1px solid var(--ds-line)}
+.p8-note{text-align:center}
+/* keyboard: pencarian daerah tinggi tetap, dan naik ke atas kalau tertutup */
+.pw-pick .box:has(input[type=search]){height:72vh}
+body.p8-kb .pw-pick{align-items:flex-start}
+body.p8-kb .pw-pick .box{height:50vh;max-height:50vh;border-radius:0 0 24px 24px;animation:none}
+body.p8-kb .pw-sheet>.box{padding-bottom:56vh}
+body.pw-mini .pw-sheet>.box{scrollbar-width:none}body.pw-mini .pw-sheet>.box::-webkit-scrollbar{display:none}
+
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
 </style>
@@ -2689,7 +2723,7 @@ body.pw-mini .pw-sheet{background:rgba(20,20,22,.3)}
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.0</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.1</div>
     </div>
   </div>
 
@@ -3839,7 +3873,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.0';
+const APP_VERSION = '1.7.1';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13283,10 +13317,10 @@ function pwUseChat(k) {
 // ── form bersama: sapaan (Kak / Pak / Bu) + lokasi ──────────
 function pwSapaField(c) {
   const s = c && c.name ? (c.sapaan || 'Pak') : 'Kak';
-  return `<div class="pw-field"><span>Panggil pembeli</span><div class="pw-pills" id="sapP">${[['Kak', 'Tanpa nama (Kak)'], ['Pak', 'Pak'], ['Bu', 'Bu']].map(([v, l]) => `<button type="button" data-v="${v}" class="${s === v ? 'on' : ''}" onclick="pwSapaSet('${v}')">${l}</button>`).join('')}</div></div>
-    <label class="pw-field" id="sapNmW" style="${s === 'Kak' ? 'display:none' : ''}"><span>Nama</span><input id="sapNm" value="${pwE(c && c.name || '')}" placeholder="contoh: Budi" autocomplete="off"></label>`;
+  return `<div class="pw-row p8-c2 p8-sap"><div class="pw-field"><span>Panggil pembeli</span><div class="pw-pills" id="sapP">${[['Kak', 'Tanpa nama (Kak)'], ['Pak', 'Pak'], ['Bu', 'Bu']].map(([v, l]) => `<button type="button" data-v="${v}" class="${s === v ? 'on' : ''}" onclick="pwSapaSet('${v}')">${l}</button>`).join('')}</div></div>
+    <label class="pw-field" id="sapNmW" style="${s === 'Kak' ? 'display:none' : ''}"><span>Nama</span><input id="sapNm" value="${pwE(c && c.name || '')}" placeholder="contoh: Budi" autocomplete="off"></label></div>`;
 }
-function pwSapaSet(v) { document.querySelectorAll('#sapP button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); const w = document.getElementById('sapNmW'); if (w) w.style.display = v === 'Kak' ? 'none' : ''; const i = document.getElementById('sapNm'); if (i) { i.dispatchEvent(new Event('input', { bubbles: true })); if (v !== 'Kak' && !i.value) i.focus(); } }
+function pwSapaSet(v) { document.querySelectorAll('#sapP button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); const w = document.getElementById('sapNmW'); if (w) w.style.display = v === 'Kak' ? 'none' : ''; const i = document.getElementById('sapNm'); if (i) { i.dispatchEvent(new Event('input', { bubbles: true })); } }
 function pwSapaVal() { const b = document.querySelector('#sapP button.on'); const s = b ? b.dataset.v : 'Kak'; const n = pwV('sapNm').trim(); return s === 'Kak' || !n ? { s: '', n: '', t: 'Kak' } : { s, n, t: s + ' ' + n }; }
 function pwLokField(c, pre) {
   const kab = pwKabFull(c && c.kabupaten), kecs = pwKecList(kab), kc = c && c.kecamatan || '';
@@ -13586,7 +13620,7 @@ PWT.atur = function () {
     apk = `<div class="pw-res" style="margin-bottom:12px"><small>Tab melayang di atas WhatsApp</small><b>${on ? 'Aktif' : 'Belum aktif'}</b><button class="pw-btn ${on ? '' : 'acc'} block" style="margin-top:10px" onclick="pwOverlayToggle(${on ? 0 : 1})">${on ? 'Matikan tab melayang' : 'Nyalakan tab melayang'}</button></div>
       ${row('Baca notifikasi WA', 'Nama, nomor, dan isi pesan pembeli terisi sendiri. Disimpan hanya di HP ini.', nt, `<button class="pw-btn sm acc" onclick="PW_BR.openNotif()">Izinkan</button>`)}
       ${row('Akses penggunaan', 'Supaya tab hanya muncul di WhatsApp dan hilang di apk lain (termasuk apk bank).', us, `<button class="pw-btn sm acc" onclick="PW_BR.openUsage()">Izinkan</button>`)}
-      ${row('Aksesibilitas (opsional)', 'Lebih akurat tahu chat yang sedang dibuka, tapi banyak apk bank menolak dibuka kalau ini aktif. Boleh dibiarkan mati.', false, `<button class="pw-btn sm" onclick="PW_BR.openA11y()">${ax ? 'Matikan' : 'Buka'}</button>`)}`;
+      ${row('Aksesibilitas (opsional)', 'Hasil hitungan langsung terisi di kolom chat yang sedang dibuka, tapi banyak apk bank menolak dibuka kalau ini aktif. Boleh dibiarkan mati.', false, `<button class="pw-btn sm" onclick="PW_BR.openA11y()">${ax ? 'Matikan' : 'Buka'}</button>`)}`;
   }
   return ['Pengaturan ' + (currentUser.id === 'proconlite' ? 'Reyhan' : 'Ayah'), `${apk}
     ${pwF('Merek default untuk pembeli baru', pwSel('sB', PW_BRANDS, s.brand || 'bricon'))}
@@ -13768,8 +13802,7 @@ function pwCard(id) {
     <h3 class="pw-h cd-h"><em>1</em>Data prospek</h3>
     ${pwSapaField(c)}
     <div class="pw-field"><span>Produk</span>${pill('pr', [['bata', 'Bata ringan'], ['panel', 'Panel lantai']], pr)}</div>
-    <div class="pw-field"><span>Cara</span>${pill('cara', [['kirim', 'Franco (dikirim)'], ['loco', 'Loco (ambil di pabrik)']], cara)}</div>
-    <div id="cdBataW">${pwF('Tebal', pwSel('cdTb', [['7,5', '7,5 cm'], ['10', '10 cm'], ['12,5', '12,5 cm']], c.tebal || '10'))}</div>
+    <div class="pw-row p8-c2"><div class="pw-field"><span>Cara</span>${pill('cara', [['kirim', 'Dikirim'], ['loco', 'Ambil (loco)']], cara)}</div><div id="cdBataW">${pwF('Tebal', pwSel('cdTb', [['7,5', '7,5 cm'], ['10', '10 cm'], ['12,5', '12,5 cm']], c.tebal || '10'))}</div></div>
     <div id="cdLokW">${pwLokField(c, 'cd')}</div>
     <div class="pw-row"><span id="cdTrukW">${pwQtyF('cdN', c.truk || 1)}</span><span id="cdM3W">${pwF('Jumlah (m³)', `<input id="cdM3" type="number" inputmode="decimal" step="0.01" value="${c.m3 || pwNum((c.truk || 1) * PW_TRUK).replace(',', '.')}">`)}</span><span id="cdLuasW">${pwF('Luas lantai (m²)', `<input id="cdLuas" type="number" inputmode="decimal" step="0.1" value="${c.luas_panel || ''}" placeholder="pakai Kalkulator › Panel">`)}</span></div>
     <h3 class="pw-h cd-h"><em>2</em>Tanya ke Pak Bima</h3><div id="cdBima"></div>
@@ -15174,41 +15207,47 @@ function p7PlSend() {
 // ── 3. HITUNG & JAWAB (semi invoice) ─────────────────────────────
 /** Lawan bicara: chat WA yang sedang dibuka (15 menit terakhir), lalu kartu yang terakhir dibuka. */
 function p7Who() {
+  const now = PW_BR && PW_BR.chatNow ? String(PW_BR.chatNow() || '') : '';
+  if (now) { const nc = pwByTitle8(now), ph = /^\+?[\d\s\-()]{9,}$/.test(now) ? pw6Clean(now) : ''; return { c: nc, phone: nc ? nc.phone : ph, title: now }; }
   const r = pwRecent()[0];
   if (r && Date.now() - r.at < 15 * 60e3) { const c = pwChatContact(r); return { c: c || null, phone: c ? c.phone : (r.phone || ''), title: r.title || '' }; }
   const c = PW_MINI ? pwMiniCtx() : null; return { c: c || null, phone: '', title: '' };
 }
+function pwByTitle8(t) { if (/^\+?[\d\s\-()]{9,}$/.test(t)) return pwByPhone(pw6Clean(t)) || null; const k = t.trim().toLowerCase(); return pwC().find(c => (c.wa_title || '').trim().toLowerCase() === k) || null; }
 const p7Pills = (k, opts, v) => `<div class="pw-pills" data-p7="${k}">${opts.map(([a, l]) => `<button type="button" data-v="${a}" class="${v === a ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+const P7_KIND = [['bata', 'Bata ringan'], ['panel', 'Panel lantai'], ['kat', 'Semen & lainnya']];
+const p8Del = (k) => `<button type="button" class="p8-del" data-del="${k}" onclick="PW.p7['${k}']=false;p7Live()">Hapus</button>`;
+function p8Kind(k, main) { const S = PW.p7; S[k] = true; if (main) S.main = k; if (k === 'kat' && !S.rows.length) p7RowAdd(true); document.querySelectorAll('#p7Pr button').forEach(b => b.classList.toggle('on', b.dataset.v === S.main)); p7Live(); if (!main) { const e = document.querySelector(`.p7-sec[data-sec="${k}"]`); if (e) e.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }
 PWT.hpanel = function (c) { PW._p7on = { panel: 1 }; return PWT.hitung(c); };
 PWT.hitung = function (c) {
   if (!c && !PW._p7no) c = p7Who().c; PW._p7no = 0;
   const w = c ? null : p7Who(), pr = PW._p7on || (c && c.product === 'panel' ? { panel: 1 } : { bata: 1 }); PW._p7on = null;
-  const S = PW.p7 = { cid: c ? c.id : null, bata: !!pr.bata, panel: !!pr.panel, kat: !!pr.kat, qm: 'jml', lm: 'luas', mo: 'semua', rows: [], man: 0 };
-  if (w && w.phone && PW._ph['o:p7'] == null) PW._ph['o:p7'] = w.phone;
+  const S = PW.p7 = { cid: c ? c.id : null, bata: !!pr.bata, panel: !!pr.panel, kat: !!pr.kat, qm: 'jml', lm: 'luas', mo: 'semua', rows: [], man: 0, main: pr.panel ? 'panel' : pr.kat ? 'kat' : 'bata' };
+  if (w) { PW._ph['o:p7'] = w.phone || ''; }
   const cara = (c && c.cara) || 'kirim';
   return ['Hitung & jawab', `${c ? `<div class="pwm-for"><span><small>Untuk</small><b>${pwE(pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c))}</b></span><button class="pw-btn sm" onclick="PW._p7no=1;pwTool('hitung',null)">Orang lain</button></div>` : ''}
     ${pwSapaField(c)}
-    <div class="pw-field"><span>Yang ditanyakan (bisa lebih dari satu)</span><div class="pw-pills" id="p7Pr">${[['bata', 'Bata ringan'], ['panel', 'Panel lantai'], ['kat', 'Semen & lainnya']].map(([k, l]) => `<button type="button" data-v="${k}" class="${S[k] ? 'on' : ''}">${l}</button>`).join('')}</div></div>
-    <section class="p7-sec" data-sec="bata"><h4>Bata ringan</h4>
-      <div class="pw-field"><span>Cara</span>${p7Pills('cara', [['kirim', 'Dikirim'], ['loco', 'Ambil sendiri (loco)']], cara === 'loco' ? 'loco' : 'kirim')}</div>
+    <div class="pw-field"><span>Yang ditanyakan</span><div class="pw-pills" id="p7Pr">${P7_KIND.map(([k, l]) => `<button type="button" data-v="${k}" class="${S.main === k ? 'on' : ''}">${l}</button>`).join('')}</div></div>
+    <section class="p7-sec" data-sec="bata"><h4>Bata ringan${p8Del('bata')}</h4>
+      <div class="pw-row"><div class="pw-field"><span>Cara</span>${p7Pills('cara', [['kirim', 'Dikirim'], ['loco', 'Ambil (loco)']], cara === 'loco' ? 'loco' : 'kirim')}</div><div class="pw-field"><span>Tebal</span>${p7Pills('tb', [['7,5', '7,5 cm'], ['10', '10 cm'], ['12,5', '12,5 cm']], (c && c.tebal) || '10')}</div></div>
       <div id="k7LokW">${pwLokField(c, 'k7')}</div>
-      <div class="pw-field"><span>Tebal</span>${p7Pills('tb', [['7,5', '7,5 cm'], ['10', '10 cm'], ['12,5', '12,5 cm']], (c && c.tebal) || '10')}</div>
       <div class="pw-field"><span>Jumlahnya</span>${p7Pills('qm', [['jml', 'Sudah tahu'], ['luas', 'Hitung dari luas dinding']], 'jml')}</div>
       <div id="k7LuasW" style="display:none">${pwF('Luas dinding (m²)', '<input id="k7Luas" inputmode="decimal" placeholder="contoh 180">')}<div id="k7Saran"></div></div>
       ${pwQtyF('k7N', (c && c.truk) || 1)}
       ${pwF('Harga jual per m³', `<input id="k7H" inputmode="numeric" value="${(c && c.harga && c.product !== 'panel' && Number(c.harga)) || ''}" placeholder="otomatis dari harga daerah">`)}<div id="k7Info"></div>
       <div class="pw-field"><span>Mortar</span>${p7Pills('mo', [['semua', 'Gratis + tambahan'], ['gratis', 'Gratis saja'], ['tidak', 'Tanpa']], cara === 'loco' ? 'tidak' : 'semua')}</div>
       <div id="k7MoW">${pwF('Harga mortar tambahan per sak', `<input id="k7Mo" inputmode="numeric" value="${p7Price('mm') || ''}">`)}</div></section>
-    <section class="p7-sec" data-sec="panel"><h4>Panel lantai</h4>
+    <section class="p7-sec" data-sec="panel"><h4>Panel lantai${p8Del('panel')}</h4>
       <div class="pw-field"><span>Luasnya</span>${p7Pills('lm', [['luas', 'Sudah tahu'], ['ukur', 'Hitung dari ukuran ruang']], 'luas')}</div>
       <div id="k7PL">${pwF('Luas lantai (m²)', `<input id="k7L" inputmode="decimal" value="${(c && c.luas_panel) || ''}" placeholder="contoh 45">`)}</div>
       <div id="k7PU" style="display:none"><div class="pw-row">${pwF('Bentang (m)', '<input id="k7B" inputmode="decimal" placeholder="3">')}${pwF('Panjang (m)', '<input id="k7P" inputmode="decimal" placeholder="8">')}</div>${pwF('Jumlah ruang yang sama', '<input id="k7R" inputmode="numeric" value="1">')}</div>
       ${pwF('Harga terpasang per m²', `<input id="k7PH" inputmode="numeric" value="${Number(PW.settings.panelM2) || ''}" placeholder="isi harga">`)}<div id="k7PInfo"></div></section>
-    <section class="p7-sec" data-sec="kat"><h4>Semen & lainnya</h4><div id="k7Rows"></div><button type="button" class="pw-btn block" onclick="p7RowAdd()">${PW_IC.plus}Tambah produk</button></section>
+    <section class="p7-sec" data-sec="kat"><h4>Semen & lainnya${p8Del('kat')}</h4><div id="k7Rows"></div><button type="button" class="pw-btn block" onclick="p7RowAdd()">${PW_IC.plus}Tambah produk</button></section>
+    <div id="k7Add"></div>
     <div id="k7Out"></div>`, (el) => {
     ['k7H', 'k7Mo', 'k7PH'].forEach(i => pw6RpInit(el.querySelector('#' + i)));
     if (el.querySelector('#k7H').value) S.man = 1;
-    el.querySelector('#p7Pr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.v; if (S[k] && ['bata', 'panel', 'kat'].filter(x => S[x]).length === 1) return; S[k] = !S[k]; b.classList.toggle('on', S[k]); if (k === 'kat' && S.kat && !S.rows.length) p7RowAdd(true); p7Live(); });
+    el.querySelector('#p7Pr').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[S.main] = false; p8Kind(b.dataset.v, true); });
     el.querySelectorAll('[data-p7]').forEach(p => p.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; p.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); if (p.dataset.p7 === 'cara') { S.man = 0; p7Set('mo', b.dataset.v === 'loco' ? 'tidak' : 'semua'); } p7Live(); }));
     el.addEventListener('input', e => { if (e.target.id === 'k7H') S.man = 1; if (e.target.id === 'k7Mo' && !p7Price('mm')) S.moNew = 1; p7Live(); });
     el.addEventListener('change', e => { if (e.target.id === 'k7PH') { PW.settings.panelM2 = pwParse(e.target.value); pwSaveSettings(); } p7Live(); });
@@ -15282,6 +15321,8 @@ function p7Text(R) {
 function p7Live() {
   const S = PW.p7, out = document.getElementById('k7Out'); if (!S || !out) return;
   document.querySelectorAll('.p7-sec').forEach(s => { s.style.display = S[s.dataset.sec] ? '' : 'none'; });
+  document.querySelectorAll('.p8-del').forEach(b => { b.style.display = b.dataset.del === S.main ? 'none' : ''; });
+  const sisa = P7_KIND.filter(([k]) => !S[k]), ad = document.getElementById('k7Add'); if (ad) ad.innerHTML = sisa.length ? `<div class="pw-field"><span>Tanya produk lain juga?</span><div class="p8-add">${sisa.map(([k, l]) => `<button type="button" class="pw-btn sm" onclick="p8Kind('${k}')">${PW_IC.plus}${l}</button>`).join('')}</div></div>` : '';
   const show = (id, on) => { const e = document.getElementById(id); if (e) e.style.display = on ? '' : 'none'; };
   const loco = p7Get('cara') === 'loco', byL = p7Get('qm') === 'luas';
   show('k7LokW', !loco); show('k7LuasW', byL); show('k7PL', p7Get('lm') !== 'ukur'); show('k7PU', p7Get('lm') === 'ukur');
@@ -15309,8 +15350,8 @@ function p7Live() {
   out.innerHTML = `<div class="p7-inv"><header><span>Perkiraan harga</span><b>${pwE(PW_BRAND_LBL[R.br] || 'Bricon')}</b></header>${R.L.map(x => `<div class="${x.free ? 'free' : ''}"><span><b>${pwE(x.n)}</b><small>${pwNum(x.qty)} ${x.u}${x.price ? ' × ' + pwRp(x.price) : ''}${x.d && !x.free ? ' · ' + pwE(x.d) : ''}</small></span><em>${x.free ? 'Gratis' : x.price ? pwRp(x.sum) : 'belum ada harga'}</em></div>`).join('')}<footer><span>Total</span><b>${R.ok ? pwRp(R.total) : '—'}</b></footer></div>
     ${R.ok ? '' : '<div class="pw-warn">Ada yang belum ada harganya. Kalau dikirim sekarang, pesannya bilang harganya sedang dipastikan.</div>'}
     <details class="p7-prev"><summary>Lihat pesan yang akan dikirim</summary><div class="pw-out">${pwE(S.txt)}</div></details>
-    ${pw6PhOk(ph) ? '' : pw6PhField(kind, 'Nomor WA ' + (who || 'penanya'))}
-    <div class="pw-acts pw6-one"><button type="button" class="pw-btn wa" onclick="p7Send()">${PW_IC.wa}Kirim jawaban${who ? ' ke ' + pwE(who) : ''}</button></div>
+    ${pw6PhOk(ph) || PW_MINI ? '' : pw6PhField(kind, 'Nomor WA ' + (who || 'penanya'))}
+    <div class="pw-acts pw6-one"><button type="button" class="pw-btn wa" onclick="p7Send()">${PW_IC.wa}${c && pw6PhOk(ph) ? 'Taruh di chat ' + pwE(who) : PW_MINI ? 'Taruh di kolom chat' : 'Buka chat, teks terisi'}</button></div>${p8Note}
     ${c ? '' : `<button type="button" class="pw-btn block" style="margin-top:8px" onclick="p7ToCard()">${PW_IC.plus}Simpan jadi kartu prospek</button>`}`;
 }
 function p7QSet(id, p) { const i = document.getElementById(id); if (!i) return; i.value = p / 6; const q = document.querySelector(`.p7q[data-for="${id}"]`); if (q) p7Paint(q, p); }
@@ -15324,11 +15365,12 @@ function p7Fields() {
 }
 function p7Send() {
   const S = PW.p7; if (!S || !S.R) return;
+  if (!S.cid && PW_MINI) { p8Put(S.txt); return; }
   if (!S.cid) { const v = pw6Clean(PW._ph['o:p7']); if (!pw6PhOk(v)) { pw6Ask('o:p7', 'Isi nomor WA penanya dulu'); return; } delete PW._ph['o:p7']; pwOpenWa(v, S.txt); return; }
-  const p = pw6Ensure('c:' + S.cid); if (!p) return;
+  const p = PW_MINI ? (PWS.get('wa_contacts', S.cid) || {}).phone : pw6Ensure('c:' + S.cid); if (!p && !PW_MINI) return;
   const c = PWS.get('wa_contacts', S.cid), up = Object.assign({ id: S.cid }, p7Fields());
   if (S.R.ok) { up.kabar_at = pwNow(); if ((c.stage || 'tanya') === 'tanya') up.stage = 'rundingan'; }
-  PWS.save('wa_contacts', up); pwOpenWa(p, S.txt); setTimeout(pwRefreshList, 300);
+  PWS.save('wa_contacts', up); p8Put(S.txt, p); setTimeout(pwRefreshList, 300);
 }
 function p7ToCard() {
   const S = PW.p7, v = pw6Clean(PW._ph['o:p7']), ex = pw6PhOk(v) ? pwByPhone(v) : null, w = p7Who();
@@ -15408,6 +15450,79 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 if (PW_BR && !PW_MINI) {
   const _p7Prof = syncProfilePage; syncProfilePage = function () { const r = _p7Prof.apply(this, arguments); if (!P7U.st) p7UpdCheck(); return r; };
   setTimeout(() => p7UpdCheck(), 4000);
+}
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.1 (Reyhan 2026-12-29, uji HP pertama)
+//  1. Pilihan 2–3 opsi = SATU pil, ditekan untuk ganti ke pilihan berikutnya
+//  2. Isian tidak tertutup keyboard di panel melayang
+//  3. Hasil hitungan ditaruh di kolom chat yang sedang dibuka, tidak dikirim
+// ════════════════════════════════════════════════════════════════
+// ── 1. SATU PIL ──
+const P8_SW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h15l-4-4M20 15H5l4 4"/></svg>';
+const p8Dots = (n) => `<span class="cy-d" aria-hidden="true">${'<i></i>'.repeat(n)}</span><span class="cy-s">${P8_SW}</span>`;
+function p8Mark(p, k) { const n = String(k); if (p.dataset.cy === n) return; const was = p.dataset.cy; p.dataset.cy = n; p.querySelectorAll('.cy-d i').forEach((d, i) => d.classList.toggle('on', i === k)); if (was != null) { p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); } }
+function p8Cyc() {
+  document.querySelectorAll('.pw-pills:not(.p7-scr):not(.p8-sel), .sak-sw').forEach(p => {
+    const bs = [...p.children].filter(x => x.tagName === 'BUTTON'), k = bs.findIndex(b => b.classList.contains('on'));
+    if (bs.length < 2 || bs.length > 3 || k < 0) { if (p.classList.contains('cyc')) { p.classList.remove('cyc'); p.querySelectorAll('.cy-d,.cy-s').forEach(x => x.remove()); delete p.dataset.cy; } return; }
+    if (!p.classList.contains('cyc')) { p.classList.add('cyc'); p.insertAdjacentHTML('beforeend', p8Dots(bs.length)); }
+    p8Mark(p, k);
+  });
+  // dropdown yang isinya cuma 2–3 pilihan ikut jadi satu pil
+  document.querySelectorAll('.pw-sheet select:not([data-fx]), #pwMini select:not([data-fx])').forEach(sel => {
+    const n = sel.options.length; if (n < 2 || n > 3 || /Ka[bc]$|Kec$/.test(sel.id) || [...sel.options].some(o => !o.text.trim())) return;
+    sel.dataset.fx = '1'; sel.style.display = 'none';
+    const w = document.createElement('div'); w.className = 'pw-pills cyc p8-sel'; w.innerHTML = '<button type="button" class="p8-one"></button>' + p8Dots(n);
+    const b = w.firstChild;
+    sel._upd = () => { b.textContent = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : ''; p8Mark(w, sel.selectedIndex); };
+    b.addEventListener('click', e => { e.preventDefault(); sel.selectedIndex = (sel.selectedIndex + 1) % sel.options.length; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); sel._upd(); });
+    sel.addEventListener('change', sel._upd); sel.after(w); sel._upd();
+  });
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.cyc:not(.p8-sel)>button.on'); if (!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const bs = [...b.parentNode.children].filter(x => x.tagName === 'BUTTON'); bs[(bs.indexOf(b) + 1) % bs.length].click(); p8Cyc();
+}, true);
+const _p8SelFix = pwSelFix;
+pwSelFix = function () { if (pwOn()) p8Cyc(); return _p8SelFix.apply(this, arguments); };
+{ let q = 0; const st = () => new MutationObserver(() => { if (q || !currentUser || !pwOn()) return; q = 1; Promise.resolve().then(() => { q = 0; p8Cyc(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); document.body ? st() : document.addEventListener('DOMContentLoaded', st); }
+
+// ── 2. KEYBOARD ──
+// Apk baru mengecilkan panel saat keyboard muncul. Kalau panel tidak mengecil (apk lama atau HP tertentu),
+// halaman sendiri yang menaikkan isian ke bagian layar yang masih terlihat.
+if (PW_MINI) {
+  let full = 0, t = 0; const typing = (e) => e && e.matches && e.matches('input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),textarea');
+  const lift = () => {
+    const f = document.activeElement; if (!typing(f)) return;
+    document.body.classList.toggle('p8-kb', window.innerHeight > full - 120);
+    const box = f.closest('.pw-sheet>.box'); if (!box) return;
+    const r = f.getBoundingClientRect(), top = 90, lim = document.body.classList.contains('p8-kb') ? window.innerHeight * .46 : window.innerHeight - 90;
+    if (r.bottom > lim || r.top < top) box.scrollBy({ top: r.top - Math.max(top, lim * .45), behavior: 'smooth' });
+  };
+  const size = () => { if (!typing(document.activeElement)) full = window.innerHeight; else { full = Math.max(full, window.innerHeight); clearTimeout(t); t = setTimeout(lift, 60); } };
+  full = window.innerHeight; window.addEventListener('resize', size);
+  document.addEventListener('focusin', e => { if (!typing(e.target)) return; clearTimeout(t); t = setTimeout(lift, 380); });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing(document.activeElement)) document.body.classList.remove('p8-kb'); }, 160));
+}
+
+// ── 3. TARUH DI KOLOM CHAT ──
+/** Nomor diketahui: chat orang itu dibuka dengan teks sudah terisi. Tidak diketahui: teks ditaruh di chat yang sedang terbuka. */
+function p8Put(text, phone) {
+  if (pw6PhOk(phone)) { pwOpenWa(phone, text); return; }
+  if (PW_BR && PW_BR.fillChat) { PW_BR.fillChat(text); return; }
+  if (PW_BR) { PW_BR.copy(text); toast('Teks disalin. Tekan kolom chat, lalu Tempel'); setTimeout(() => PW_BR.closePanel(), 900); }
+}
+const p8Note = '<p class="pw-note p8-note">Belum terkirim. Kamu cek dulu, lalu tekan kirim sendiri di WA.</p>';
+if (PW_MINI) {
+  const _p8Out = pwOutActs;
+  pwOutActs = function (text, phone, extra) {
+    const h = _p8Out.apply(this, arguments), m = h.match(/pwSendOut\('(\w+)'\)/), o = m && PW._out[m[1]];
+    if (!o || !o.kind.startsWith('o:') || pw6PhOk(phone)) return h;
+    return `<div class="pw-out">${pwE(text)}</div><div class="pw-acts pw6-one"><button class="pw-btn wa" onclick="p8Put(PW._out['${m[1]}'].text)">${PW_IC.wa}Taruh di kolom chat</button>${extra || ''}</div>${p8Note}`;
+  };
 }
 
 </script>

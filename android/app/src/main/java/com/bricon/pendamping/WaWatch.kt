@@ -2,12 +2,15 @@ package com.bricon.pendamping
 
 import android.accessibilityservice.AccessibilityService
 import android.content.Context
+import android.os.Bundle
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.inputmethod.InputMethodManager
 
 /**
  * Deteksi WhatsApp terbuka + nama lawan chat di judul layar chat.
  * Hanya membaca satu teks: judul chat. Isi pesan tidak dibaca.
+ * Bisa mengisi kolom ketik saat kamu menekan "Taruh di kolom chat", tapi tidak pernah menekan kirim.
  */
 class WaWatch : AccessibilityService() {
     companion object {
@@ -15,12 +18,25 @@ class WaWatch : AccessibilityService() {
         @Volatile var inWa = false
         @Volatile var chat = ""
         val WA = setOf("com.whatsapp", "com.whatsapp.w4b")
+        @Volatile private var me: WaWatch? = null
+
+        /** Isi kolom ketik chat yang sedang terbuka. false kalau aksesibilitas mati atau kolomnya tidak ketemu. */
+        fun fill(t: String): Boolean {
+            val root = try { me?.rootInActiveWindow } catch (e: Exception) { null } ?: return false
+            val pkg = root.packageName?.toString() ?: return false
+            if (pkg !in WA) return false
+            val n = try { root.findAccessibilityNodeInfosByViewId("$pkg:id/entry")?.firstOrNull { it.isEditable } } catch (e: Exception) { null } ?: return false
+            n.performAction(AccessibilityNodeInfo.ACTION_FOCUS)
+            val b = Bundle().apply { putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, t) }
+            return n.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, b)
+        }
     }
     private var imes: Set<String> = emptySet()
     private var lastRead = 0L
 
     override fun onServiceConnected() {
         on = true
+        me = this
         imes = try {
             (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).enabledInputMethodList.map { it.packageName }.toSet()
         } catch (e: Exception) { emptySet() }
@@ -34,7 +50,7 @@ class WaWatch : AccessibilityService() {
             if (pkg in WA) {
                 if (!inWa) { inWa = true; OverlayService.instance?.refreshVisibility() }
             } else if (pkg != "com.android.systemui" && pkg !in imes && !pkg.contains("inputmethod")) {
-                if (inWa) { inWa = false; setChat(""); OverlayService.instance?.refreshVisibility() }
+                if (inWa) { inWa = false; setChat(""); OverlayService.instance?.leftWa() }
             }
         }
         if (pkg in WA) readTitle(pkg, e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED)
@@ -64,7 +80,7 @@ class WaWatch : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        on = false; inWa = false; chat = ""
+        on = false; inWa = false; chat = ""; me = null
         OverlayService.instance?.refreshVisibility()
         super.onDestroy()
     }

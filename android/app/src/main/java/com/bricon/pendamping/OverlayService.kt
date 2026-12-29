@@ -5,13 +5,16 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.Canvas
 import android.graphics.CornerPathEffect
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Rect
 import android.graphics.PixelFormat
 import android.graphics.RectF
 import android.graphics.drawable.GradientDrawable
@@ -25,6 +28,7 @@ import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.webkit.WebView
 import android.widget.FrameLayout
@@ -70,7 +74,22 @@ class OverlayService : Service() {
         readPrefs()
         refreshVisibility()
         handler.post(poller)
+        // tombol Home / layar aplikasi terakhir ditekan → panel langsung hilang
+        val f = IntentFilter(@Suppress("DEPRECATION") Intent.ACTION_CLOSE_SYSTEM_DIALOGS)
+        try {
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(homeRx, f, Context.RECEIVER_EXPORTED) else registerReceiver(homeRx, f)
+        } catch (_: Exception) {}
     }
+
+    private val homeRx = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            val why = i.getStringExtra("reason") ?: return
+            if (why == "homekey" || why == "recentapps" || why == "fs_gesture") { hideBubbles(); hidePanel(true) }
+        }
+    }
+
+    /** WhatsApp ditinggalkan: panel dan tab dilepas saat itu juga. */
+    fun leftWa() { handler.post { hidePanel(true); refreshVisibility() } }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -87,6 +106,7 @@ class OverlayService : Service() {
         running = false
         instance = null
         handler.removeCallbacksAndMessages(null)
+        try { unregisterReceiver(homeRx) } catch (_: Exception) {}
         hideBubbles()
         removeTab()
         panelRoot?.let { if (panelShown) try { wm.removeView(it) } catch (_: Exception) {} }
@@ -135,9 +155,9 @@ class OverlayService : Service() {
         override fun run() {
             if (!running) return
             if (!WaWatch.on && FgApp.granted(this@OverlayService)) {
-                if (FgApp.poll(this@OverlayService)) refreshVisibility()
+                if (FgApp.poll(this@OverlayService)) { if (FgApp.inWa) refreshVisibility() else leftWa() }
             }
-            handler.postDelayed(this, if (tab != null) 900L else 1300L)
+            handler.postDelayed(this, if (panelShown) 350L else if (tab != null) 900L else 1300L)
         }
     }
 
@@ -430,7 +450,31 @@ class OverlayService : Service() {
         val h = (resources.displayMetrics.heightPixels * 0.86f).toInt()
         root.addView(card, FrameLayout.LayoutParams(-1, h, Gravity.BOTTOM))
         panelRoot = root; panelCard = card; panelWeb = web
+        // keyboard: panel dipendekkan dan berdiri di atas keyboard, supaya isian selalu terlihat
+        if (Build.VERSION.SDK_INT >= 30) root.setOnApplyWindowInsetsListener { _, ins ->
+            imeIns = ins.getInsets(WindowInsets.Type.ime()).bottom; fitCard(); ins
+        }
+        root.viewTreeObserver.addOnGlobalLayoutListener { fitCard() }
         web.loadUrl(Web.BASE + "?mini=1&go=" + android.net.Uri.encode(firstAction) + "&chat=" + android.net.Uri.encode(WaWatch.chat) + "&t=" + System.currentTimeMillis() / 600000)
+    }
+
+    private var imeIns = 0
+    private var keep = false
+
+    private fun fitCard() {
+        val root = panelRoot ?: return
+        val card = panelCard ?: return
+        if (!panelShown || root.height == 0) return
+        val r = Rect(); root.getWindowVisibleDisplayFrame(r)
+        val loc = IntArray(2); root.getLocationOnScreen(loc)
+        val byFrame = loc[1] + root.height - r.bottom
+        val kb = maxOf(imeIns, if (byFrame > Web.dp(this, 120f)) byFrame else 0)
+        val full = (resources.displayMetrics.heightPixels * 0.86f).toInt()
+        val h = if (kb > 0) minOf(full, root.height - kb - Web.dp(this, 36f)).coerceAtLeast(Web.dp(this, 220f)) else full
+        val lp = card.layoutParams as FrameLayout.LayoutParams
+        if (lp.height == h && lp.bottomMargin == kb) return
+        lp.height = h; lp.bottomMargin = kb
+        card.post { card.layoutParams = lp }
     }
 
     fun showPanel(a: String) {
@@ -449,7 +493,9 @@ class OverlayService : Service() {
             c.translationY = resources.displayMetrics.heightPixels.toFloat()
             c.animate().translationY(0f).setDuration(320).setInterpolator(android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f)).start()
         }
-        if (!fresh) runAction(a)
+        // panel yang hilang karena tombol Home dibuka lagi dengan isian terakhir
+        if (!fresh && !(keep && a == "menu")) runAction(a)
+        keep = false
     }
 
     private fun runAction(a: String) {
@@ -457,12 +503,15 @@ class OverlayService : Service() {
         panelWeb?.evaluateJavascript(js, null)
     }
 
-    fun hidePanel() {
+    fun hidePanel(now: Boolean = false) {
         val root = panelRoot ?: return
         if (!panelShown) return
         panelShown = false
+        keep = now
+        imeIns = 0
         refreshVisibility()
         val card = panelCard
+        if (now) { card?.animate()?.cancel(); try { wm.removeView(root) } catch (_: Exception) {}; return }
         if (card == null) { try { wm.removeView(root) } catch (_: Exception) {}; return }
         card.animate().translationY(card.height.toFloat()).setDuration(220).withEndAction {
             try { wm.removeView(root) } catch (_: Exception) {}
