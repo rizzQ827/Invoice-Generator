@@ -445,8 +445,19 @@ class OverlayService : Service() {
         val grab = View(this).apply { background = GradientDrawable().apply { setColor(0x2E17171A); cornerRadius = 99f } }
         val glp = LinearLayout.LayoutParams(Web.dp(this, 44f), Web.dp(this, 5f)).apply { gravity = Gravity.CENTER_HORIZONTAL; bottomMargin = Web.dp(this@OverlayService, 4f) }
         card.addView(grab, glp)
-        val web = Web.make(this, Bridge(this, this))
-        card.addView(web, LinearLayout.LayoutParams(-1, -1))
+        val url = Web.BASE + "?mini=1&go=" + android.net.Uri.encode(firstAction) + "&chat=" + android.net.Uri.encode(WaWatch.chat) + "&t=" + System.currentTimeMillis() / 600000
+        var ld: Loader? = null
+        val web = Web.make(this, Bridge(this, this), { ld }, {
+            // mesin web ditutup Android: panel dibuang, dibuat baru saat dibuka lagi
+            hidePanel(true); keep = false
+            try { panelWeb?.let { (it.parent as? android.view.ViewGroup)?.removeView(it); it.destroy() } } catch (_: Exception) {}
+            panelRoot = null; panelCard = null; panelWeb = null
+        })
+        ld = Loader(this) { web.loadUrl(url) }
+        ld?.busy()
+        card.addView(FrameLayout(this).apply {
+            addView(web, FrameLayout.LayoutParams(-1, -1)); addView(ld, FrameLayout.LayoutParams(-1, -1))
+        }, LinearLayout.LayoutParams(-1, -1))
         val h = (resources.displayMetrics.heightPixels * 0.86f).toInt()
         root.addView(card, FrameLayout.LayoutParams(-1, h, Gravity.BOTTOM))
         panelRoot = root; panelCard = card; panelWeb = web
@@ -455,7 +466,7 @@ class OverlayService : Service() {
             imeIns = ins.getInsets(WindowInsets.Type.ime()).bottom; fitCard(); ins
         }
         root.viewTreeObserver.addOnGlobalLayoutListener { fitCard() }
-        web.loadUrl(Web.BASE + "?mini=1&go=" + android.net.Uri.encode(firstAction) + "&chat=" + android.net.Uri.encode(WaWatch.chat) + "&t=" + System.currentTimeMillis() / 600000)
+        web.loadUrl(url)
     }
 
     private var imeIns = 0

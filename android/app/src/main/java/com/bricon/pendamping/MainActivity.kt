@@ -11,9 +11,11 @@ import android.view.View
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
+import android.widget.FrameLayout
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private var loader: Loader? = null
     private var fileCb: ValueCallback<Array<Uri>>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -23,7 +25,13 @@ class MainActivity : Activity() {
         @Suppress("DEPRECATION")
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
             (if (Build.VERSION.SDK_INT >= 26) View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR else 0)
-        web = Web.make(this, Bridge(this, null))
+        web = Web.make(this, Bridge(this, null), { loader }, {
+            try { (web.parent as? android.view.ViewGroup)?.removeView(web); web.destroy() } catch (_: Exception) {}
+            gone = true
+            if (front) recreate()
+        })
+        val ld = Loader(this) { web.loadUrl(urlFor(intent)) }
+        loader = ld; ld.busy()
         web.webChromeClient = object : WebChromeClient() {
             override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
                 fileCb?.onReceiveValue(null)
@@ -31,19 +39,27 @@ class MainActivity : Activity() {
                 return try { startActivityForResult(p.createIntent(), 7); true } catch (e: Exception) { fileCb = null; false }
             }
         }
-        setContentView(web)
+        setContentView(FrameLayout(this).apply {
+            addView(web, FrameLayout.LayoutParams(-1, -1)); addView(ld, FrameLayout.LayoutParams(-1, -1))
+        })
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        if (savedInstanceState != null) web.restoreState(savedInstanceState) else web.loadUrl(urlFor(intent))
+        // selalu muat ulang: memulihkan halaman lama kadang berakhir layar putih. Tab terakhir diingat oleh web.
+        web.loadUrl(if (savedInstanceState == null) urlFor(intent) else Web.BASE)
         if (Web.prefs(this).getBoolean("overlay", false)) OverlayService.start(this)
     }
+
+    private var gone = false
+    private var front = false
+    override fun onResume() { super.onResume(); front = true; if (gone) { gone = false; recreate() } }
+    override fun onPause() { front = false; super.onPause() }
 
     override fun onNewIntent(i: Intent) {
         super.onNewIntent(i)
         setIntent(i)
         val u = urlFor(i)
-        if (u != Web.BASE) web.loadUrl(u)
+        if (u != Web.BASE && !gone) web.loadUrl(u)
     }
 
     private fun urlFor(i: Intent?): String {
@@ -66,10 +82,8 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onSaveInstanceState(out: Bundle) { super.onSaveInstanceState(out); web.saveState(out) }
-
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
+        if (!gone && web.canGoBack()) web.goBack() else @Suppress("DEPRECATION") super.onBackPressed()
     }
 }

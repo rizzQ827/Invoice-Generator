@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <!-- Keamanan: daftar putih alamat yang boleh memuat skrip & data. Data invoice hanya boleh dikirim ke Supabase milik sendiri. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://stfvhqexiftkwszihaxf.supabase.co wss://stfvhqexiftkwszihaxf.supabase.co https://cdn.jsdelivr.net https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://stfvhqexiftkwszihaxf.supabase.co wss://stfvhqexiftkwszihaxf.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.7.1</title>
-<!-- v1.7.1 -->
+<title>Invoice Generator · v1.7.2</title>
+<!-- v1.7.2 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,26 +20,10 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="shortcut icon" href="favicon.ico">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<link rel="preload" as="script" href="lib/supabase-2.119.2.js">
+<script src="lib/html2canvas-1.4.1.min.js" defer></script>
 <!-- Versi library dikunci + sidik jari (integrity): kalau file di CDN diubah orang, browser menolak menjalankannya. -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-<script>
-  tailwind.config = {
-    theme: {
-      extend: {
-        colors: {
-          citicon: { DEFAULT: '#0e9e4a', dark: '#0a7a38', light: '#22c55e' },
-          bricon:  { DEFAULT: '#c0392b', dark: '#922b21', light: '#e74c3c' },
-          grandel: { DEFAULT: '#b7860b', dark: '#8d6508', light: '#d4a017' },
-          slate: { 25: '#fcfcfd', 150: '#ebeef3' }
-        },
-        fontFamily: { sans:['Inter','sans-serif'], mono:['JetBrains Mono','monospace'] }
-      }
-    }
-  }
-</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
   * { -webkit-font-smoothing: antialiased; }
   html, body { height: 100%; min-height: 100dvh; }
@@ -2668,11 +2652,131 @@ body.p8-kb .pw-pick .box{height:50vh;max-height:50vh;border-radius:0 0 24px 24px
 body.p8-kb .pw-sheet>.box{padding-bottom:56vh}
 body.pw-mini .pw-sheet>.box{scrollbar-width:none}body.pw-mini .pw-sheet>.box::-webkit-scrollbar{display:none}
 
+/* ═══ v1.7.2 · skeleton, geser antar tab, pil penanda tab ═══ */
+.sk{display:block;flex:0 1 auto;background:#e4e0d7;animation:skP 1.3s ease-in-out infinite alternate}
+@keyframes skP{to{opacity:.45}}
+.sk-row{display:flex;gap:10px;align-items:center;width:100%}.sk-col{display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.sk-card{background:#fff;border:1px solid #e6e2d9;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.sk-wrap{display:flex;flex-direction:column;gap:12px}
+#boot{position:fixed;inset:0;z-index:9500;background:#F3F1EC;overflow:hidden;transition:opacity .24s ease}
+#boot.bye{opacity:0;pointer-events:none}
+.sk-top{height:60px;padding:0 16px;display:flex;align-items:center;border-bottom:1px solid #e6e2d9}
+.sk-page{display:flex;flex-direction:column;gap:14px;padding:18px 16px;max-width:760px;margin:0 auto}
+.sk-nav{position:absolute;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));height:66px;background:#fff;border:1px solid #e6e2d9;border-radius:26px;display:flex;align-items:center}
+.sk-nav span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+@media(min-width:1024px){.sk-nav{display:none}}
+.ui1 #boot{background:#f8fafc}.ui1 #boot .sk{background:#e2e8f0}.ui1 .sk-top,.ui1 .sk-card,.ui1 .sk-nav{border-color:#e2e8f0;background:#fff}.ui1 .sk-nav{left:0;right:0;bottom:0;border-radius:0}
+html.has-ses:not(.keluar) #boot~#splash-overlay{visibility:hidden}
+.tab-swipe-layer{height:calc(100dvh - var(--tab-swipe-offset,0px))!important;max-height:calc(100dvh - var(--tab-swipe-offset,0px))!important}
+body.ds-v2 .tab-swipe-layer{background:var(--ds-paper)}
+.p9-ghost{position:absolute!important;margin:0!important;pointer-events:none;overflow:hidden}
+.p9-clip{overflow-x:clip!important;position:relative}
+body.ds-v2 .p9-bar{position:relative}
+.p9-ink{position:absolute;left:0;top:0;z-index:0;background:var(--ds-ink);border-radius:999px;pointer-events:none;transition:transform .34s cubic-bezier(.22,.8,.26,1),width .34s cubic-bezier(.22,.8,.26,1)}
+.bottomnav-inner>.p9-ink{border-radius:20px}
+body.ds-v2 .p9-bar>button{position:relative;z-index:1}
+body.ds-v2 .p9-bar>button.active,body.ds-v2 .p9-bar>button.on{background:transparent!important;border-color:transparent!important}
+body.ds-v2 .bottomnav-inner{position:relative}
+body.ds-v2 .history-card-seal{display:none}
+body.ds-v2 .history-card-seal-row{justify-content:flex-end}
+@media(prefers-reduced-motion:reduce){.sk{animation:none}.p9-ink{transition:none}}
+.p9-ask{margin-top:12px;padding:14px;border:1px solid var(--ds-line);border-radius:20px;background:#fff;display:flex;flex-direction:column;gap:10px;animation:pw6Fade .22s ease}
+.p9-ask b{font:600 15px var(--ds-font)}.p9-ask .pw-note,.p9-ask .pw-field{margin:0}
+.p9-link{border:0;background:none;padding:6px 0;font:600 13px var(--ds-font);color:var(--ds-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+/* menu alat: bento */
+.bn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.bn-t{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:14px;min-height:124px;padding:16px;border:1px solid var(--ds-line);border-radius:24px;background:#fff;color:var(--ds-ink);text-align:left;cursor:pointer;overflow:hidden;font-family:var(--ds-font);transition:transform .25s var(--ds-out)}
+.bn-t:active{transform:scale(.975)}
+.bn-t:focus-visible{outline:3px solid rgba(var(--brand-rgb),.45);outline-offset:2px}
+.bn-t b{display:block;font:600 16px/1.25 var(--ds-font);letter-spacing:-.01em}
+.bn-t small{display:block;margin-top:4px;font:400 12.5px/1.4 var(--ds-font);color:var(--ds-mute)}
+.bn-t small strong{color:var(--ds-ink);font-weight:600}
+.bn-ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--ds-sand);flex:none}.bn-ic svg{width:22px;height:22px}
+.bn-go{position:absolute;right:16px;top:50%;margin-top:-10px;width:20px;height:20px;opacity:.6}.bn-go svg{width:20px;height:20px}
+.bn-n{position:absolute;top:16px;right:16px;font:600 13px/1 var(--ds-font);font-style:normal;padding:6px 10px;border-radius:99px;background:var(--ds-sand)}
+.bn-a{grid-column:1/-1;background:var(--ds-ink);color:#fff;border-color:var(--ds-ink);min-height:148px}
+.bn-a b{font-size:22px}.bn-a small{color:rgba(255,255,255,.72);font-size:13.5px;max-width:30ch}.bn-a .bn-ic{background:var(--brand-color);color:#fff;width:48px;height:48px;border-radius:16px}.bn-a .bn-go{top:30px;margin:0}
+.bn-b{grid-row:span 2}
+.bn-pic{display:flex;align-items:flex-end;height:104px;margin:-2px 0 0}.bn-pic img{width:64px;height:84px;object-fit:contain;margin-right:-22px;filter:drop-shadow(0 5px 8px rgba(23,23,26,.16))}.bn-pic img:nth-child(2){height:100px;width:74px;z-index:1}
+.bn-bar{display:block;height:6px;border-radius:9px;background:var(--ds-sand);text-decoration:none;overflow:hidden}.bn-bar u{display:block;height:100%;border-radius:9px;background:var(--brand-color)}
+.bn-e{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;justify-content:flex-start}
+@media(min-width:900px){.bn{grid-template-columns:2fr 1.2fr 1fr 1fr}.bn-a{grid-column:auto;grid-row:span 2}.bn-c,.bn-d{min-height:130px}.bn-e{grid-column:3/-1}}
+/* tahap: kotak tahap + kartu */
+.cd-tl.p9t{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:7px;margin:12px 0}
+.cd-tl.p9t::before{display:none}
+.p9t .cd-step{grid-column:span 3;position:relative;display:block;height:78px;padding:11px;border-radius:18px;background:#fff;border:1px solid var(--ds-line);text-align:left;cursor:pointer;color:var(--ds-ink);transition:background-color .28s var(--ds-out),color .2s,transform .2s var(--ds-out)}
+.p9t .cd-step:nth-child(n+5){grid-column:span 4}
+.p9t .cd-step i,.p9t .cd-step.on i,.p9t .cd-step.tgt i{position:absolute;top:10px;right:9px;width:22px;height:22px;border:0;background:none;color:var(--c);box-shadow:none;transform:none}
+.p9t .cd-step i svg{width:19px;height:19px;stroke-width:2}
+.p9t .cd-step strong{display:block;font:600 23px/1 var(--ds-font);color:var(--c);letter-spacing:-.02em}
+.p9t .cd-step span{position:absolute;left:11px;right:6px;bottom:10px;font:500 12px/1.15 var(--ds-font);white-space:nowrap}
+.p9t .cd-step.nil strong{color:#a9a59b}.p9t .cd-step.nil i{color:#b9b5ab}.p9t .cd-step.nil span{color:var(--ds-mute)}
+.p9t .cd-step.on{background:var(--c);border-color:var(--c);color:#fff}.p9t .cd-step.on strong,.p9t .cd-step.on i,.p9t .cd-step.on span{color:#fff}
+.p9t .cd-step.tgt{background:var(--b);border-color:var(--c);box-shadow:0 0 0 2px var(--c);transform:scale(1.05);z-index:2}.p9t .cd-step.tgt strong,.p9t .cd-step.tgt i,.p9t .cd-step.tgt span{color:var(--c)}
+.p9t .cd-step:active{transform:scale(.96)}
+.cd-pager.p9p{background:none;border:0;border-radius:0;overflow:visible}
+.cd-pager.p9p .cd-rule{border:0;padding:2px 2px 10px;font-size:13px;line-height:1.4}.cd-pager.p9p .cd-rule b{font-weight:600;margin-right:4px}
+.cd-pager.p9p .cd-list,.cd-list.p9l{background:none;border-radius:0;overflow:visible;display:grid;gap:10px;border:0}
+.cd-pager.p9p .pw-empty{border:1px dashed rgba(23,23,26,.18);background:none}
+.cd-row.p9c{display:block;border:0;overflow:visible;border-radius:20px}
+.p9c .cd-fg{display:block;padding:14px;border-radius:20px;border:1px solid var(--ds-line);background:#fff}
+.p9c-h{display:flex;align-items:center;gap:11px}.p9c-h .cd-av{background:var(--b)!important;color:var(--c)!important;width:42px;height:42px;flex:none}
+.p9c-h .cd-b{flex:1;min-width:0}.p9c-h .cd-b b{display:block;font:600 15.5px/1.3 var(--ds-font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p9c-h .cd-b small{display:block;font:400 12.5px/1.4 var(--ds-font);color:var(--ds-mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p9c-h time{align-self:flex-start;font:400 11.5px/1.6 var(--ds-font);color:var(--ds-mute);white-space:nowrap}
+.p9c-s{margin:11px 0;font:500 13px/1.4 var(--ds-font);color:var(--c)}
+.p9c-a{display:grid;grid-template-columns:1.15fr 1fr;gap:8px}
+.p9c-a button{min-height:44px;border-radius:99px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 10px;font:600 13.5px/1 var(--ds-font);white-space:nowrap;cursor:pointer;border:1px solid var(--ds-line);background:#fff;color:var(--ds-ink);transition:transform .2s var(--ds-out)}
+.p9c-a button:active{transform:scale(.96)}.p9c-a svg{width:17px;height:17px;flex:none}
+.p9c-a .p9c-go{background:var(--c);border-color:var(--c);color:#fff}.p9c-a .p9c-go.done{background:var(--b);border-color:var(--b);color:var(--c)}
+.p9m{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.p9m button{display:block;text-align:left;padding:13px;border-radius:18px;border:1px solid var(--ds-line);background:#fff;font-family:var(--ds-font);cursor:pointer;transition:transform .2s var(--ds-out)}.p9m button:active{transform:scale(.97)}
+.p9m i{display:grid;place-items:center;width:34px;height:34px;border-radius:12px;background:var(--b);color:var(--c);margin-bottom:10px}.p9m i svg{width:19px;height:19px}
+.p9m b{display:block;font:600 14.5px/1.25 var(--ds-font);color:var(--ds-ink)}.p9m small{display:block;margin-top:2px;font:400 12px/1.35 var(--ds-font);color:var(--ds-mute)}
+.p9m .now{background:var(--b);border-color:var(--c);cursor:default}
+@media(min-width:900px){#pwBody .p9p .cd-list{grid-template-columns:repeat(2,minmax(0,1fr))}#pwBody .p9t .cd-step,#pwBody .p9t .cd-step:nth-child(n+5){grid-column:auto}#pwBody .p9t{grid-template-columns:repeat(7,minmax(0,1fr))}}
+/* filter merek History: tiga pil satu baris */
+@media(max-width:768px){body.ds-v2 #history-view>main{padding:16px!important}
+body.ds-v2 .hist-filter-row{flex-wrap:nowrap!important;gap:4px!important}
+body.ds-v2 .hist-chip{padding:7px 8px 7px 6px!important;font-size:11.5px!important;gap:4px!important;white-space:nowrap;flex:0 0 auto}
+body.ds-v2 .hist-filter-label{font-size:11.5px!important;margin-right:0!important;flex:none}}
+.toast{width:max-content;max-width:calc(100vw - 32px);text-align:center}
+body.ds-v2 .toast{border-radius:22px!important}
+
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
 </style>
+<style id="tw-css">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Inter,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.\!container{width:100%!important}.container{width:100%}@media (min-width:640px){.\!container{max-width:640px!important}.container{max-width:640px}}@media (min-width:768px){.\!container{max-width:768px!important}.container{max-width:768px}}@media (min-width:1024px){.\!container{max-width:1024px!important}.container{max-width:1024px}}@media (min-width:1280px){.\!container{max-width:1280px!important}.container{max-width:1280px}}@media (min-width:1536px){.\!container{max-width:1536px!important}.container{max-width:1536px}}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.collapse{visibility:collapse}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.left-3{left:.75rem}.top-1\/2{top:50%}.float-right{float:right}.mx-auto{margin-left:auto;margin-right:auto}.mb-0{margin-bottom:0}.mb-2{margin-bottom:.5rem}.mb-3{margin-bottom:.75rem}.mt-2{margin-top:.5rem}.mt-3{margin-top:.75rem}.block{display:block}.inline{display:inline}.flex{display:flex}.table{display:table}.\!grid{display:grid!important}.grid{display:grid}.hidden{display:none}.h-2{height:.5rem}.h-6{height:1.5rem}.w-\[794px\]{width:794px}.min-w-0{min-width:0}.max-w-5xl{max-width:64rem}.max-w-full{max-width:100%}.flex-1{flex:1 1 0%}.flex-shrink{flex-shrink:1}.flex-shrink-0{flex-shrink:0}.border-collapse{border-collapse:collapse}.-translate-y-1\/2{--tw-translate-y:-50%}.-translate-y-1\/2,.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.resize{resize:both}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-1{gap:.25rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-4{gap:1rem}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-3>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.75rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.75rem*var(--tw-space-y-reverse))}.overflow-auto{overflow:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded-lg{border-radius:.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-r{border-right-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240/var(--tw-border-opacity,1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249/var(--tw-bg-opacity,1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252/var(--tw-bg-opacity,1))}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.\!p-2{padding:.5rem!important}.p-1{padding:.25rem}.p-4{padding:1rem}.p-6{padding:1.5rem}.px-1{padding-left:.25rem;padding-right:.25rem}.pt-1{padding-top:.25rem}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono,monospace}.text-\[10\.5px\]{font-size:10.5px}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[14px\]{font-size:14px}.text-\[15px\]{font-size:15px}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xs{font-size:.75rem;line-height:1rem}.font-bold{font-weight:700}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-tight{line-height:1.25}.tracking-widest{letter-spacing:.1em}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184/var(--tw-text-opacity,1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139/var(--tw-text-opacity,1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42/var(--tw-text-opacity,1))}.underline{text-decoration-line:underline}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.outline{outline-style:solid}.blur{--tw-blur:blur(8px)}.blur,.drop-shadow{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.drop-shadow{--tw-drop-shadow:drop-shadow(0 1px 2px rgba(0,0,0,.1)) drop-shadow(0 1px 1px rgba(0,0,0,.06))}.grayscale{--tw-grayscale:grayscale(100%)}.filter,.grayscale{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-filter{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.ease-in{transition-timing-function:cubic-bezier(.4,0,1,1)}.ease-in-out{transition-timing-function:cubic-bezier(.4,0,.2,1)}.hover\:underline:hover{text-decoration-line:underline}@media (min-width:768px){.md\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1024px){.lg\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}}</style>
 </head>
 <body>
+<!--boot-->
+<script>
+/* v1.7.2: kerangka halaman (skeleton) tampil seketika, sebelum aplikasi selesai dimuat */
+function skel(kind) {
+  const b = (w, h, r, x) => `<i class="sk" style="width:${w};height:${h}px;border-radius:${r}px;${x || ''}"></i>`;
+  const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+  const row = (x) => `<div class="sk-row">${x}</div>`, card = (x) => `<div class="sk-card">${x}</div>`;
+  if (kind === 'cards') return rep(4, () => card(row(b('42%', 12, 6) + b('58px', 28, 14, 'margin-left:auto')) + b('60%', 15, 7) + b('38%', 11, 6) + row(b('30%', 11, 6) + b('34%', 16, 8, 'margin-left:auto'))));
+  if (kind === 'rows') return `<div class="sk-card" style="gap:0;padding:4px 14px">${rep(5, () => `<div class="sk-row" style="padding:12px 0">${b('42px', 42, 21)}<span class="sk-col">${b('48%', 14, 7)}${b('70%', 11, 6)}</span>${b('74px', 28, 14)}</div>`)}</div>`;
+  if (kind === 'list') return card(rep(4, () => `<span class="sk-col">${b('55%', 14, 7)}${b('80%', 11, 6)}</span>`));
+  if (kind === 'stat') return card(b('34%', 12, 6) + b('64%', 32, 10) + b('46%', 11, 6)) + card(b('40%', 14, 7) + `<div class="sk-row" style="align-items:flex-end;height:130px">${[50, 80, 35, 95, 60, 110, 75, 120].map(h => b('100%', h, 5)).join('')}</div>`) + card(rep(3, () => row(b('38%', 13, 6) + b('28%', 13, 6, 'margin-left:auto'))));
+  if (kind === 'form') return card(row(rep(3, () => b('100%', 40, 20)))) + card(row(rep(2, () => b('100%', 46, 16)))) + card(b('36%', 13, 6) + b('100%', 46, 14) + b('28%', 13, 6) + b('100%', 46, 14)) + card(b('40%', 13, 6) + b('100%', 46, 14) + b('100%', 84, 14) + b('100%', 46, 14));
+  if (kind === 'mini') return row(b('100%', 74, 18) + b('100%', 74, 18) + b('100%', 74, 18)) + b('44%', 16, 8) + row(rep(7, () => b('30px', 30, 15, 'margin:0 auto'))) + b('100%', 46, 23) + skel('rows');
+  const page = { invoice: () => skel('form'), history: () => row(rep(3, () => b('100%', 44, 22))) + row(b('90px', 32, 16) + b('84px', 32, 16) + b('110px', 32, 16)) + skel('cards'), cost: () => row(rep(2, () => b('100%', 60, 18))) + row(rep(3, () => b('120px', 40, 20))) + card(b('100%', 48, 24) + b('40%', 14, 7)) + skel('list'), wa: () => row(b('100%', 46, 23) + b('54px', 46, 23, 'flex:none')) + b('100%', 48, 24) + skel('rows'), profile: () => card(row(b('44px', 44, 22, 'flex:none') + `<span class="sk-col">${b('60%', 14, 7)}${b('34%', 11, 6)}</span>`)) + skel('stat') };
+  return (page[kind] || page.invoice)();
+}
+(function () {
+  const D = document.documentElement; let ses = false, tab = 'invoice';
+  try { ses = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); tab = localStorage.getItem('citicon_last_main_tab') || tab; if (localStorage.getItem('im_ui') === 'v1') D.classList.add('ui1'); } catch (e) {}
+  const mini = /[?&]mini=1/.test(location.search);
+  window.bootDone = function () { const b = document.getElementById('boot'); if (!b) return; b.classList.add('bye'); setTimeout(() => b.remove(), 260); };
+  if (!ses) return;
+  D.classList.add('has-ses');
+  const nav = mini ? '' : `<div class="sk-nav">${'<span><i class="sk" style="width:22px;height:22px;border-radius:8px"></i><i class="sk" style="width:34px;height:8px;border-radius:4px"></i></span>'.repeat(D.classList.contains('ui1') ? 3 : 5)}</div>`;
+  document.write(`<div id="boot" aria-busy="true" aria-label="Memuat"><div class="sk-top"><i class="sk" style="width:${mini ? 150 : 130}px;height:16px;border-radius:8px"></i><i class="sk" style="width:40px;height:40px;border-radius:20px;margin-left:auto"></i></div><div class="sk-page">${skel(mini ? 'mini' : tab)}</div>${nav}</div>`);
+  setTimeout(() => { if (window.bootDone) bootDone(); }, 15000);
+})();
+</script>
+<!--/boot-->
 
 <!-- ═══════════ SPLASH / AUTH ═══════════ -->
 <div id="splash-overlay">
@@ -2723,7 +2827,7 @@ body.pw-mini .pw-sheet>.box{scrollbar-width:none}body.pw-mini .pw-sheet>.box::-w
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.1</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.2</div>
     </div>
   </div>
 
@@ -3434,7 +3538,7 @@ body.pw-mini .pw-sheet>.box{scrollbar-width:none}body.pw-mini .pw-sheet>.box::-w
   <header class="bg-white border-b border-slate-200 flex items-center flex-shrink-0" style="height:60px;padding:0 16px;gap:12px;">
     <div class="min-w-0 flex-1">
       <div class="text-[15px] font-bold text-slate-900 truncate leading-tight">Pendamping WA</div>
-      <div class="text-[11px] text-slate-400 truncate leading-tight">Pelanggan, tahap, kirim &amp; tagihan</div>
+      <div class="text-[11px] text-slate-400 truncate leading-tight">Pelanggan dan tahap prospek</div>
     </div>
     <div class="topnav-slot"></div>
   </header>
@@ -3476,6 +3580,7 @@ body.pw-mini .pw-sheet>.box{scrollbar-width:none}body.pw-mini .pw-sheet>.box::-w
 <!-- TOAST -->
 <div class="toast" id="toast"></div>
 
+<script src="lib/supabase-2.119.2.js"></script>
 <script>
 // ════════════════════════════════════════════════════════════════
 //  EMBEDDED ASSETS (Base64)
@@ -3873,7 +3978,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.1';
+const APP_VERSION = '1.7.2';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -4416,21 +4521,40 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 async function restoreSession() {
-  let session = null;
+  // v1.7.2: dulu layar menunggu jawaban server dulu. Kalau sinyal lambat, aplikasi
+  // tertahan lama. Sekarang sesi yang tersimpan di HP langsung dipakai setelah 0,7 detik,
+  // dan pemeriksaan ke server tetap jalan di belakang. Data di server tetap dijaga server.
+  let stored = null;
   try {
-    const { data } = await _sb.auth.getSession();
-    session = data?.session || null;
-  } catch (e) { console.error('restoreSession:', e); }
-
-  if (session && adoptSession(session)) {
+    const k = Object.keys(localStorage).find(x => /^sb-.+-auth-token$/.test(x));
+    const v = k && JSON.parse(localStorage.getItem(k));
+    if (v && v.user && v.refresh_token) stored = v;
+  } catch (e) {}
+  let masuk = false;
+  const enter = (ses) => {
+    if (masuk) return true;
+    if (!ses || !adoptSession(ses)) return false;
+    masuk = true;
     document.getElementById('splash-overlay').style.display = 'none';
     applyUserProfile();
     initAppUI();
     restoreLastMainTab(); // v1.0.56: refresh balik ke tab terakhir, bukan selalu Invoice
-    return;
-  }
+    if (window.bootDone) bootDone();
+    return true;
+  };
+  const jaringan = (e) => !navigator.onLine || /fetch|network|retry|timeout/i.test(((e && e.name) || '') + ' ' + ((e && e.message) || ''));
+  const cek = _sb.auth.getSession().then(({ data, error }) => ({ ses: (data && data.session) || null, error }), error => ({ ses: null, error }));
+  const cepat = stored ? await Promise.race([cek, new Promise(ok => setTimeout(() => ok(null), 700))]) : await cek;
+  if (!cepat) enter(stored);
+  const res = cepat || await cek;
+  if (enter(res.ses) && res.ses) return;
+  if (stored && jaringan(res.error) && enter(stored)) return;   // tidak ada sinyal ≠ keluar
   // Belum login (atau sesinya sudah kedaluwarsa) — tampilkan layar masuk.
   localStorage.removeItem('citicon_user_id');   // sisa sistem login lama
+  currentUser = null;
+  if (masuk) showSplash();
+  document.documentElement.classList.remove('has-ses');
+  if (window.bootDone) bootDone();
   setTimeout(() => document.getElementById('splashUserInput')?.focus(), 200);
 }
 
@@ -11512,7 +11636,7 @@ function _swipeShouldIgnore(target) {
   // v1.0.65: kartu Tanya Harga punya gesture geser sendiri (kiri = Hapus,
   // kanan = Order). Kalau dua-duanya jalan bareng, kartunya ikut kegeser
   // sekaligus tabnya ikut pindah — persis bug yang dilaporkan.
-  if (target.closest('.plog-item-face, .plog-item, .plog-actions')) return true;
+  if (target.closest('.plog-item-face, .plog-item, .plog-actions, .cd-pager')) return true;
   if (document.querySelector('.cost-modal.show')) return true;
   // Halaman/overlay yang menutupi layar penuh — swipe tab nggak boleh jalan di
   // baliknya, karena user sebenarnya sedang berada di layar lain.
@@ -11634,7 +11758,7 @@ document.addEventListener('touchmove', (ev) => {
     // Dua-duanya jadi lapisan setinggi layar → bobot animasinya sama, jadi
     // geraknya sinkron & nggak ada kesan salah satu "meregang" ketinggalan.
     _swipeToLayer(curEl, _sw.scrollY);
-    _swipeToLayer(nextEl, 0);
+    _swipeToLayer(nextEl, _sw.nextTab === 'history' && window.p9HistY ? window.p9HistY() : 0);
     nextEl.style.display = 'flex';
     curEl.style.transition = 'none';
     nextEl.style.transition = 'none';
@@ -11708,7 +11832,8 @@ document.addEventListener('touchend', () => {
     nextEl.removeEventListener('transitionend', onEnd);
     _swipeCleanup();
     if (commit) {
-      switchTab(nextTab);           // switchTab sendiri sudah scroll ke atas
+      window.__diam = 1;            // v1.7.2: sudah digeser jari, jangan dianimasikan lagi
+      try { switchTab(nextTab); } finally { window.__diam = 0; }
     } else {
       nextEl.style.display = 'none';
       window.scrollTo(0, scrollY);  // balikkan posisi scroll seperti sebelum digeser
@@ -11791,8 +11916,9 @@ function hideHistoryView() {
 // form ke invoice baru, supaya rantai edit>back>history>back tidak mendarat
 // di form yang masih berisi data invoice lama / masih dalam mode edit.
 window.addEventListener('popstate', (ev) => {
-  const histVisible = document.getElementById('history-view')?.style.display === 'flex';
-  const mainVisible = document.getElementById('main-view')?.style.display === 'flex';
+  // halaman yang sedang digeser keluar masih tampil sebentar, jangan dianggap terbuka
+  const histVisible = window.__geser !== 'history-view' && document.getElementById('history-view')?.style.display === 'flex';
+  const mainVisible = window.__geser !== 'main-view' && document.getElementById('main-view')?.style.display === 'flex';
   const ilFullVisible = document.getElementById('il-fulllist-view')?.style.display === 'flex';
   const costModalVisible = document.getElementById('costModal')?.classList.contains('show');
 
@@ -12155,7 +12281,7 @@ const PW_IC = {
   chart: PWI('<path d="M4 20V10m6 10V4m6 16v-8m4 8H2"/>'),
   team: PWI('<circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.5a5 5 0 0 1 5 5"/>'),
   map: PWI('<path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2Z"/><path d="M9 4v14m6-12v14"/>'),
-  gear: PWI('<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>'),
+  gear: PWI('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0-1.17-2.82H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'),
   copy: PWI('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/>'),
   link: PWI('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'),
 };
@@ -12320,7 +12446,7 @@ async function pwSyncNow(b) { if (b) { b.disabled = true; b.textContent = 'Menyi
 // ════════════════════════════════════════════════════════════════
 //  STATE + DATA BANTU
 // ════════════════════════════════════════════════════════════════
-const PW = { view: 'pelanggan', q: '', roleF: 'pembeli', settings: {}, prices: [], factory: [], ctx: null, ready: false };
+const PW = { view: 'lainnya', q: '', roleF: 'pembeli', settings: {}, prices: [], factory: [], ctx: null, ready: false };
 const pwC = () => PWS.list('wa_contacts');
 const pwO = () => PWS.list('wa_orders');
 const pwOrdersOf = (cid) => pwO().filter(o => o.contact_id === cid).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''));
@@ -12382,10 +12508,9 @@ function pwRender(soft) {
   const body = document.getElementById('pwBody'); if (!body) return;
   if (soft && document.getElementById('wa-view').style.display === 'none') return;
   const due = PWS.list('wa_reminders').filter(r => !r.done && r.for_user === currentUser.id && new Date(r.due_at) <= new Date()).length;
-  const unpaid = pwO().filter(o => !o.paid_at && o.ship_status === 'sampai').length;
-  const segs = [['pelanggan', 'Pelanggan'], ['tahap', 'Tahap'], ['kirim', 'Kirim'], ['tagihan', 'Tagihan', unpaid], ['lainnya', 'Lainnya', due]];
+  const segs = [['lainnya', 'Alat', due], ['pelanggan', 'Pelanggan'], ['tahap', 'Tahap']];
   document.getElementById('pwSeg').innerHTML = segs.map(s => `<button class="${PW.view === s[0] ? 'on' : ''}" onclick="pwGo('${s[0]}')">${s[1]}${s[2] ? `<em>${s[2]}</em>` : ''}</button>`).join('');
-  const f = { pelanggan: pwVList, tahap: pwVBoard, kirim: pwVShip, tagihan: pwVBill, lainnya: pwVMore }[PW.view] || pwVList;
+  const f = { pelanggan: pwVList, tahap: pwVBoard, lainnya: pwVMore }[PW.view] || pwVList;
   body.innerHTML = f();
 }
 function pwGo(v) { PW.view = v; pwRender(); window.scrollTo(0, 0); }
@@ -12405,11 +12530,10 @@ function pwDot(r) { return r._s === 'lokal' ? `<span class="sync-dot wait" title
 function pwVList() {
   const q = PW.q.trim().toLowerCase();
   let list = pwC();
-  if (!q) list = list.filter(c => PW.roleF === 'semua' || (PW.roleF === 'tim' ? c.role !== 'pembeli' : c.role === 'pembeli'));
+  if (!q) list = list.filter(c => c.role === 'pembeli');
   if (q) list = list.filter(c => [c.name, c.phone, c.kecamatan, c.kabupaten, c.alamat, c.note].join(' ').toLowerCase().includes(q) || (pwTail(q) && c.phone_tail && c.phone_tail.includes(pwTail(q))));
   list.sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
-  const chips = [['pembeli', 'Pembeli'], ['tim', 'Tim'], ['semua', 'Semua']].map(x => `<button class="pw-chip${PW.roleF === x[0] ? ' on' : ''}" onclick="PW.roleF='${x[0]}';pwRender()">${x[1]}</button>`).join('');
-  return `<div class="pw-chips">${chips}</div>` + (list.length ? `<div class="pw-grid">${list.map(pwItem).join('')}</div>` :
+  return (list.length ? `<div class="pw-grid">${list.map(pwItem).join('')}</div>` :
     `<div class="pw-empty"><b>${q ? 'Tidak ditemukan' : 'Belum ada data'}</b>${q ? 'Coba kata lain, atau tambah baru.' : 'Tekan tombol + di kanan atas untuk menambah pembeli.'}</div>`);
 }
 function pwVBoard() {
@@ -12437,18 +12561,6 @@ function pwOrdSet(id, k, v) {
   if (k === 'ship_status' && v === 'sampai') { const c = PWS.get('wa_contacts', o.contact_id); if (c && !o.paid_at) PWS.save('wa_contacts', { id: c.id, stage: 'belum_lunas' }); }
   if (k === 'ship_status' && (v === 'jalan' || v === 'muat')) { const c = PWS.get('wa_contacts', o.contact_id); if (c && ['tanya', 'rundingan', 'deal'].includes(c.stage)) PWS.save('wa_contacts', { id: c.id, stage: 'dikirim' }); }
   pwRender();
-}
-function pwVShip() {
-  const os = pwO().filter(o => o.ship_status !== 'sampai').sort((a, b) => (a.ship_date || '9999').localeCompare(b.ship_date || '9999'));
-  const done = pwO().filter(o => o.ship_status === 'sampai').sort((a, b) => (b.ship_date || '').localeCompare(a.ship_date || '')).slice(0, 6);
-  return `<h3 class="pw-h">Jadwal kirim</h3><p class="pw-sub">Order dibuat otomatis saat invoice disimpan dari tab WA. Isi tanggal begitu logistik memberi jadwal.</p>` +
-    (os.length ? `<div class="pw-grid">${os.map(o => pwOrdCard(o)).join('')}</div>` : `<div class="pw-empty"><b>Belum ada kiriman berjalan</b>Buat invoice dari halaman pembeli, dan ordernya muncul di sini.</div>`) +
-    (done.length ? `<h3 class="pw-h">Baru sampai</h3><div class="pw-grid">${done.map(o => pwOrdCard(o)).join('')}</div>` : '');
-}
-function pwVBill() {
-  const os = pwO().filter(o => !o.paid_at && o.ship_status === 'sampai').sort((a, b) => (a.ship_date || '').localeCompare(b.ship_date || ''));
-  const tot = os.reduce((a, o) => a + (Number(o.total) || 0) - (Number(o.potong) || 0), 0);
-  return `<h3 class="pw-h">Belum lunas</h3><p class="pw-sub">Barang sudah sampai, transfer belum masuk.</p>` + (os.length ? `<div class="pw-res" style="margin-bottom:10px"><small>Total belum dibayar</small><b>${pwRp(tot)}</b><small>${os.length} order</small></div><div class="pw-grid">${os.map(o => pwOrdCard(o, 'bill')).join('')}</div>` : `<div class="pw-empty"><b>Semua lunas</b>Order yang statusnya "Sampai" dan belum dibayar muncul di sini.</div>`);
 }
 function pwPaid(id) {
   const o = PWS.save('wa_orders', { id, paid_at: pwNow() });
@@ -12593,7 +12705,7 @@ const PWT = {
     const miss = []; if (!c.alamat) miss.push('alamat'); if (!c.phone) miss.push('nomor HP');
     return ['Buat invoice', `<div class="pw-kv"><span>Pembeli</span><b>${pwE(pwSapa(c))}</b></div><div class="pw-kv"><span>Merek</span><b>${PW_BRAND_LBL[c.brand] || 'Bricon'}</b></div><div class="pw-kv"><span>Isi</span><b>${c.product === 'panel' ? 'Panel lantai' : `Bata ${c.tebal || '10'} cm · ${pwQtyLbl(c.truk || 1)} (${pwNum((c.truk || 1) * PW_TRUK)} m³)`}</b></div>
       ${miss.length ? `<div class="pw-warn">Data ${miss.join(' dan ')} belum ada. Invoice tetap bisa dibuat, atau minta dulu lewat balasan /invoice.</div>` : ''}
-      <p class="pw-note">Form invoice akan terisi otomatis. Setelah kamu tekan <b>Simpan/Unduh</b> di tab Invoice, order otomatis tercatat di Jadwal kirim dan Tagihan, dan tahap pembeli berubah jadi Deal.</p>
+      <p class="pw-note">Form invoice akan terisi otomatis. Setelah kamu tekan <b>Simpan/Unduh</b> di tab Invoice, tahap pembeli berubah jadi Deal.</p>
       <div class="pw-acts"><button class="pw-btn ink" onclick="pwInvoiceGo('${c.id}')">${PW_IC.doc}Isi form invoice</button>${miss.length ? `<button class="pw-btn" onclick="pwTool('balas','${c.id}');setTimeout(()=>PWT._bal('/invoice'),0)">Minta data dulu</button>` : ''}</div>`];
   },
   lokasi(c) {
@@ -12729,7 +12841,7 @@ const PWT = {
   },
   atur() {
     const s = PW.settings; const G = [['tap', 'Tap'], ['tap2', 'Tap 2 kali'], ['tahan', 'Tahan'], ['kiri', 'Geser ke kiri'], ['atas', 'Geser ke atas']];
-    const A = [['menu', 'Buka menu'], ['harga', 'Kartu harga'], ['hitung', 'Hitung bata'], ['catatan', 'Catatan'], ['ingat', 'Pengingat'], ['kirim', 'Jadwal kirim hari ini'], ['none', 'Tidak dipakai']];
+    const A = [['menu', 'Buka menu'], ['harga', 'Kartu harga'], ['hitung', 'Hitung bata'], ['catatan', 'Catatan'], ['ingat', 'Pengingat'], ['none', 'Tidak dipakai']];
     const D = { tap: 'menu', tap2: 'harga', tahan: 'catatan', kiri: 'hitung', atas: 'ingat' };
     return ['Pengaturan ' + (currentUser.id === 'proconlite' ? 'Reyhan' : 'Ayah'), `${pwF('Merek default untuk pembeli baru', pwSel('sB', PW_BRANDS, s.brand || 'bricon'))}
       <h3 class="pw-h" style="font-size:16px">Gestur tab melayang (apk Android)</h3><p class="pw-note" style="margin-top:-6px">Disimpan per akun. Dipakai begitu apk Android terpasang.</p>
@@ -12809,7 +12921,7 @@ saveToHistory = async function () {
         const vol = e.mode === 'panel' ? (e.panelRows || []).reduce((s, r) => s + pwParse(r.panjang) * 60 * pwParse(r.qty) / 10000, 0) : qty;
         PWS.save('wa_orders', { id: ex ? ex.id : undefined, contact_id: c.id, invoice_id: e.id, invoice_no: e.docNo, brand: e.brand || 'bricon', product: e.mode, tebal: c.tebal || '10', truk: e.mode === 'bata' ? pwTrukOf(qty) : null, volume: vol, price: e.mode === 'bata' ? pwParse((e.bataRows || [])[0] && e.bataRows[0].price) : null, total: e.total || 0, ship_status: ex ? ex.ship_status : 'menunggu' });
         if (['tanya', 'rundingan'].includes(c.stage)) PWS.save('wa_contacts', { id: c.id, stage: 'deal' });
-        if (!ex) toast(`Order ${e.docNo} tercatat di Jadwal kirim`);
+        if (!ex) toast(`Order ${e.docNo} tercatat di kartu pembeli`);
       }
     }
   } catch (err) { console.warn('pw order', err); }
@@ -13023,7 +13135,6 @@ function pwMiniInit() {
 function pwMiniGo(a) {
   const c = pwMiniCtx();
   if (a === 'menu' || a === 'none' || !a) return;
-  if (a === 'kirim') { pwMiniFull('wa-kirim'); return; }
   if (['harga', 'catatan'].includes(a) && !c) { PW._after = a; toast('Pilih dulu sedang chat dengan siapa'); return; }
   pwTool(a, c ? c.id : null);
 }
@@ -13064,7 +13175,7 @@ const _pwOpenWa0 = pwOpenWa;
 pwOpenWa = function (phone, text) { const c = pwByPhone(phone); if (c) pwMiniSetCtx(c.id); return _pwOpenWa0.apply(this, arguments); };
 // jalankan
 const _pwApplyUser1 = pwApplyUser;
-pwApplyUser = function () { const r = _pwApplyUser1.apply(this, arguments); if (PW_MINI) pwMiniInit(); else if (pwOn()) { const t = PW_Q.get('tab'), cid = PW_Q.get('cid'); if (t) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (t === 'invoice' && cid) { pwInvoiceGo(cid); return; } switchTab('wa'); if (t === 'wa-kirim') pwGo('kirim'); if (cid) pwDetail(cid); }, 250); } } pwBrSync(); return r; };
+pwApplyUser = function () { const r = _pwApplyUser1.apply(this, arguments); if (PW_MINI) pwMiniInit(); else if (pwOn()) { const t = PW_Q.get('tab'), cid = PW_Q.get('cid'); if (t) { history.replaceState(null, '', location.pathname); setTimeout(() => { if (t === 'invoice' && cid) { pwInvoiceGo(cid); return; } switchTab('wa'); if (cid) pwDetail(cid); }, 250); } } pwBrSync(); return r; };
 
 // data ditulis panel mini → tampilan utama ikut segar
 window.addEventListener('storage', e => { if (pwOn() && e.key && e.key.startsWith('pw_cache_v1_')) { PWS.load(); PW_MINI ? pwMiniRender() : pwRender(true); pwSyncUI(); } });
@@ -14389,7 +14500,7 @@ function pwTabBind(m) {
       e.preventDefault();
       row.querySelector('.cd-fg').style.transform = `translate(${dx}px,${dy}px) scale(1.03)`;
       const r = tlEl.getBoundingClientRect();
-      if (t.clientY < r.bottom + 12) { const b = steps().find(s => { const q = s.getBoundingClientRect(); return t.clientX >= q.left && t.clientX <= q.right; }); mark(b ? b.dataset.k : ''); }
+      if (t.clientY < r.bottom + 12) { const b = steps().find(s => { const q = s.getBoundingClientRect(); return t.clientX >= q.left && t.clientX <= q.right && t.clientY >= q.top - 4 && t.clientY <= q.bottom + 4; }); mark(b ? b.dataset.k : ''); }
       else { const i = PW_TABS.indexOf(cur()); mark(PW_TABS[Math.max(0, Math.min(PW_TABS.length - 1, i + Math.round(dx / 64)))]); }
       return;
     }
@@ -15524,6 +15635,332 @@ if (PW_MINI) {
     return `<div class="pw-out">${pwE(text)}</div><div class="pw-acts pw6-one"><button class="pw-btn wa" onclick="p8Put(PW._out['${m[1]}'].text)">${PW_IC.wa}Taruh di kolom chat</button>${extra || ''}</div>${p8Note}`;
   };
 }
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.2 · buka cepat, skeleton, geser antar tab, History ingat posisi terakhir
+// ════════════════════════════════════════════════════════════════
+const P9 = { y: 0, det: null, draft: null, run: null, ink: {}, hist: false };
+const p9Reduce = () => { try { return matchMedia('(prefers-reduced-motion:reduce)').matches; } catch (e) { return false; } };
+const P9_EASE = 'cubic-bezier(.22,.8,.26,1)';
+const p9Show = (id) => { const e = document.getElementById(id); return !!e && e.style.display !== 'none'; };
+const p9Cur = () => { const id = Object.values(SWIPE_VIEW_ID).find(p9Show); return id ? document.getElementById(id) : null; };
+window.p9HistY = () => P9.y;
+
+// ── pil hitam bergeser mengikuti tab yang aktif ─────────────────
+function p9Ink(bar, key, sel) {
+  if (!bar || !pwOn()) return;
+  const a = bar.querySelector(sel); if (!a || !a.offsetWidth) return;
+  let k = bar.querySelector(':scope>.p9-ink'); bar.classList.add('p9-bar');
+  const to = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
+  const put = (o) => { k.style.width = o.w + 'px'; k.style.height = o.h + 'px'; k.style.transform = `translate3d(${o.x}px,${o.y}px,0)`; };
+  if (!k) {
+    k = document.createElement('i'); k.className = 'p9-ink'; k.setAttribute('aria-hidden', 'true'); bar.prepend(k);
+    k.style.transition = 'none'; put(P9.ink[key] || to); void k.offsetWidth; k.style.transition = '';
+  }
+  P9.ink[key] = to; put(to);
+}
+function p9Inks() {
+  if (!pwOn() || PW_MINI) return;
+  p9Ink(document.querySelector('#bottomNav .bottomnav-inner'), 'bawah', '.bottomnav-btn.active');
+  document.querySelectorAll('.topnav').forEach(n => p9Ink(n, 'atas', '.topnav-btn.active'));
+  p9Ink(document.getElementById('pwSeg'), 'wa', 'button.on');
+  p9Ink(document.getElementById('csecStrip'), 'data', '.csec-chip.active');
+}
+window.addEventListener('resize', () => requestAnimationFrame(p9Inks));
+try { document.fonts.addEventListener('loadingdone', () => p9Inks()); } catch (e) {}
+
+// ── geser isi di dalam satu halaman (sub tab) ───────────────────
+/** get() = elemen isi yang sedang tampil. fn() menggantinya. dir 1 = maju, -1 = mundur. */
+function p9Swap(get, dir, fn) {
+  const old = get(), ok = old && dir && !p9Reduce() && old.offsetWidth && old.animate;
+  let gh = null, w = 0;
+  if (ok) {
+    w = old.offsetWidth; gh = old.cloneNode(true);
+    gh.removeAttribute('id'); gh.querySelectorAll('[id]').forEach(e => e.removeAttribute('id'));
+    gh.classList.add('p9-ghost'); gh.setAttribute('aria-hidden', 'true');
+    gh.style.left = old.offsetLeft + 'px'; gh.style.top = old.offsetTop + 'px'; gh.style.width = w + 'px'; gh.style.height = Math.min(old.offsetHeight, innerHeight * 1.5) + 'px';
+  }
+  const r = fn(), nw = get();
+  if (!ok || !nw || !nw.parentElement) return r;
+  const par = nw.parentElement; par.querySelectorAll(':scope>.p9-ghost').forEach(e => e.remove());
+  par.classList.add('p9-clip'); nw.after(gh);
+  const o = { duration: 320, easing: P9_EASE }, d = (w + 24) * dir;
+  gh.animate([{ transform: 'none' }, { transform: `translate3d(${-d}px,0,0)` }], Object.assign({ fill: 'forwards' }, o));
+  nw.animate([{ transform: `translate3d(${d}px,0,0)` }, { transform: 'none' }], o);
+  setTimeout(() => { gh.remove(); if (!par.querySelector(':scope>.p9-ghost')) par.classList.remove('p9-clip'); }, 330);
+  return r;
+}
+
+// ── geser antar tab utama saat tombol tab ditekan ───────────────
+function p9Go(from, to, y, fn) {
+  if (P9.run) P9.run();
+  const cur = p9Cur(), y0 = window.scrollY || 0;
+  fn();
+  const next = p9Cur(), ord = swipeTabOrder(), dir = Math.sign(ord.indexOf(to) - ord.indexOf(from));
+  p9Inks();
+  const plain = !pwOn() || PW_MINI || window.__diam || p9Reduce() || document.hidden || !next || !next.animate || !dir;
+  if (plain) { if (y) window.scrollTo(0, y); return; }
+  const o = { duration: 340, easing: P9_EASE, fill: 'both' };
+  if (innerWidth > 768 || cur === next || !cur) {
+    window.scrollTo(0, y || 0);
+    const m = next.querySelector(':scope>main') || next.lastElementChild;
+    if (m) m.animate([{ transform: `translate3d(${dir * 60}px,0,0)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: P9_EASE });
+    return;
+  }
+  cur.style.display = 'flex';
+  document.body.classList.add('tab-swiping');
+  _swipeToLayer(cur, y0); _swipeToLayer(next, y || 0);
+  const a = cur.animate([{ transform: 'translate3d(0,0,0)' }, { transform: `translate3d(${-dir * 100}%,0,0)` }], o);
+  const b = next.animate([{ transform: `translate3d(${dir * 100}%,0,0)` }, { transform: 'translate3d(0,0,0)' }], o);
+  let done = false;
+  const end = () => {
+    if (done) return; done = true; P9.run = null; window.__geser = ''; clearTimeout(t);
+    a.cancel(); b.cancel();
+    [cur, next].forEach(e => { e.classList.remove('tab-swipe-layer'); e.style.removeProperty('--tab-swipe-offset'); });
+    cur.style.display = 'none'; document.body.classList.remove('tab-swiping');
+    window.scrollTo(0, y || 0);
+  };
+  P9.run = end; window.__geser = cur.id; const t = setTimeout(end, 420); b.onfinish = end;
+}
+
+// ── simpan & pulihkan isi form invoice ──────────────────────────
+function p9Snap() {
+  const f = {}; document.querySelectorAll('.sidebar input[id],.sidebar select[id],.sidebar textarea[id]').forEach(e => { f[e.id] = e.value; });
+  return JSON.parse(JSON.stringify({ f, mode, brand: currentBrand, bataRows, panelRows, groutingRows, ongkir, biayaLangsir, priceNonPasang, priceMode, deliveryMethod, pickupAddr, pickupAddrTouched, id: _currentEntryId }));
+}
+function p9Put(s) {
+  setBrand(s.brand); setMode(s.mode); setPriceMode(s.priceMode);
+  pickupAddr = s.pickupAddr; pickupAddrTouched = s.pickupAddrTouched; setDeliveryMethod(s.deliveryMethod);
+  bataRows = s.bataRows; panelRows = s.panelRows; groutingRows = s.groutingRows;
+  ongkir = s.ongkir; biayaLangsir = s.biayaLangsir; priceNonPasang = s.priceNonPasang;
+  renderBataRows(); renderPanelRows(); renderGroutingRows();
+  Object.entries(s.f).forEach(([k, v]) => { const e = document.getElementById(k); if (e) e.value = v; });
+  updatePhonePreview(); updatePreview();
+}
+function p9Draft() { const d = P9.draft; P9.draft = null; if (d && !_viewingHistoryDetail) try { p9Put(d); } catch (e) { console.warn('draft', e); } }
+const _p9Load = loadFromHistory;
+loadFromHistory = function (id) {
+  if (p9Show('history-view')) P9.y = window.scrollY || 0;
+  if (!_viewingHistoryDetail && (document.getElementById('custName').value.trim() || document.getElementById('custAddr').value.trim())) P9.draft = p9Snap();
+  const r = _p9Load.apply(this, arguments);
+  window.scrollTo(0, 0);
+  if (pwOn() && !P9.quiet && !p9Reduce()) { const m = document.getElementById('main-view').lastElementChild; if (m && m.animate) m.animate([{ transform: 'translate3d(60px,0,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: P9_EASE }); }
+  return r;
+};
+// tombol kembali HP: daftar History kembali ke posisi terakhir
+window.addEventListener('popstate', () => {
+  if (p9Show('history-view') && window.__geser !== 'history-view') { P9.det = null; const y = P9.y; window.scrollTo(0, y); requestAnimationFrame(() => window.scrollTo(0, y)); }
+  else if (currentTab === 'invoice' && P9.draft && !_viewingHistoryDetail) p9Draft();
+  requestAnimationFrame(p9Inks);
+});
+const _p9Switch = switchTab;
+switchTab = function (tab) {
+  const from = currentTab, inDet = _viewingHistoryDetail && p9Show('main-view');
+  if (from === 'history' && p9Show('history-view') && tab !== 'history') P9.y = window.scrollY || 0;
+  if (tab === 'history') {
+    if (inDet && from === 'history') {              // sedang di dalam invoice, tekan History lagi → ke daftar
+      if (history.state && history.state.view === 'detail') { history.back(); return; }
+      P9.det = null;
+    } else if (from === 'history' && p9Show('history-view')) { window.scrollTo({ top: 0, behavior: 'smooth' }); P9.y = 0; return; }
+    const d = window.__diam ? null : P9.det; P9.det = null;
+    if (d && getHistory().some(x => x.id === d.id)) {   // kembali ke invoice yang tadi dibuka
+      const ly = P9.y;
+      p9Go(from, tab, d.y, () => {
+        _p9Switch('history'); P9.quiet = true;
+        try { loadFromHistory(d.id); if (d.snap) { enableEditMode(); p9Put(d.snap); } } finally { P9.quiet = false; P9.y = ly; }
+      });
+      return;
+    }
+    p9Go(from, tab, P9.y, () => _p9Switch(tab));
+    return;
+  }
+  if (inDet) {                                       // keluar dari invoice lama → form baru, tempatnya diingat
+    P9.det = { id: _currentEntryId, y: window.scrollY || 0, snap: isReadOnly ? null : p9Snap() };
+    const back = history.state && history.state.view === 'detail';
+    p9Go(from, tab, 0, () => { resetToFreshInvoice(); _p9Switch(tab); if (tab === 'invoice') p9Draft(); });
+    if (back) history.go(-2);
+    return;
+  }
+  p9Go(from, tab, 0, () => { _p9Switch(tab); if (tab === 'invoice' && P9.draft) p9Draft(); });
+};
+// form diisi dari kartu prospek / pesanan → draf lama jangan menimpa
+const _p9Reset = resetToFreshInvoice;
+resetToFreshInvoice = function () { return _p9Reset.apply(this, arguments); };
+
+// ── sub tab: WA, Data, Bata/Panel, tahap ────────────────────────
+const _p9PwGo = pwGo;
+pwGo = function (v) { const o = ['lainnya', 'pelanggan', 'tahap'], d = Math.sign(o.indexOf(v) - o.indexOf(PW.view)); return p9Swap(() => document.getElementById('pwBody'), d, () => _p9PwGo(v)); };
+const _p9Csec = costSetSection;
+costSetSection = function (id) {
+  const l = costVisibleSections().map(s => s.id), d = pwOn() ? Math.sign(l.indexOf(id) - l.indexOf(costSection)) : 0;
+  const r = p9Swap(() => document.querySelector(`#cost-view [data-csec="${costSection}"]:not(.p9-ghost)`), d, () => _p9Csec(id)); p9Inks(); return r;
+};
+const _p9Csync = costSyncSectionTabs;
+costSyncSectionTabs = function () { const r = _p9Csync.apply(this, arguments); p9Inks(); return r; };
+const _p9Mode = setMode;
+setMode = function (m) {
+  if (!pwOn() || m === mode || !p9Show('main-view') || P9.run || P9.quiet) return _p9Mode.apply(this, arguments);
+  return p9Swap(() => document.getElementById(mode === 'panel' ? 'sec-panel' : 'sec-bata'), m === 'panel' ? 1 : -1, () => _p9Mode(m));
+};
+
+// ── skeleton selama data pertama kali diambil ───────────────────
+const p9Sk = (k) => `<div class="sk-wrap" aria-busy="true">${skel(k)}</div>`;
+const _p9Hist = renderHistory;
+renderHistory = function () {
+  const r = _p9Hist.apply(this, arguments);
+  if (!P9.hist && _histCache === null && !getHistory().length) {
+    const g = document.getElementById('history-grid'), e = document.getElementById('history-empty');
+    if (g && e) { g.innerHTML = skel('cards'); e.classList.add('hidden'); const s = document.getElementById('history-subtitle'); if (s) s.textContent = 'Memuat…'; }
+  }
+  return r;
+};
+const _p9Cloud = loadHistoryFromCloud;
+loadHistoryFromCloud = async function () {
+  try { return await _p9Cloud.apply(this, arguments); }
+  finally { if (!P9.hist) { P9.hist = true; renderHistory(); if (p9Show('profile-view')) renderProfitStats(); } }
+};
+const _p9Stat = renderProfitStats;
+renderProfitStats = function () {
+  const r = _p9Stat.apply(this, arguments);
+  if (costEnabled() && !P9.hist && !getHistory().length) { const w = document.getElementById('statWrap'); if (w) w.innerHTML = p9Sk('stat'); }
+  return r;
+};
+const _p9Pull = PWS.pull;
+PWS.pull = async function () { try { return await _p9Pull.apply(this, arguments); } finally { if (!PW.pulled) { PW.pulled = true; pwRender(true); } } };
+const _p9Render = pwRender;
+pwRender = function () {
+  const r = _p9Render.apply(this, arguments);
+  if (!PW.pulled && !pwC().length) { const b = PW_MINI ? document.querySelector('#pwMini .cd-pager .cd-list') : document.getElementById('pwBody'); if (b && (PW_MINI || PW.view !== 'lainnya')) b.innerHTML = p9Sk('rows'); }
+  p9Inks(); return r;
+};
+const _p9Cost = costRenderAll;
+costRenderAll = function () {
+  const r = _p9Cost.apply(this, arguments);
+  const l = document.getElementById('ilList'), e = document.getElementById('ilEmpty');
+  if (l && e && !ilState.loaded && !ilStore.length && navigator.onLine) { l.innerHTML = p9Sk('list'); e.style.display = 'none'; clearTimeout(P9.ct); P9.ct = setTimeout(() => { if (l.querySelector('.sk')) { l.innerHTML = ''; ilRenderAll(); } }, 12000); }
+  return r;
+};
+
+// ── fitur yang dihapus (Reyhan, 29 Des): tim, jadwal kirim, tagihan, rekap mingguan ──
+const P9_OFF = ['tim', 'rekap', 'tagihan', 'kabar', 'sopir', 'logistik', 'patah'];
+P9_OFF.forEach(k => { delete PW_TOOLS[k]; delete PWT[k]; });
+for (let i = PW_MORE.length - 1; i >= 0; i--) if (P9_OFF.includes(PW_MORE[i][0])) PW_MORE.splice(i, 1);
+const _p9Sug = pwSuggest;
+pwSuggest = function (c) { const l = _p9Sug(c).filter(k => PW_TOOLS[k]); return l.length ? l : ['catatan', 'edit'].filter(k => PW_TOOLS[k]); };
+const _p9Act = pwRowAct;
+pwRowAct = function (c) {
+  const st = pwStg(c);
+  if (st === 'dikirim') return ['Sudah sampai', `pwSetStage('${c.id}','belum_lunas')`, 'check'];
+  if (st === 'belum_lunas') return ['Sudah lunas', `pwSetStage('${c.id}','lunas')`, 'check'];
+  return _p9Act(c);
+};
+
+// ── buka cepat ──────────────────────────────────────────────────
+const _p9User = applyUserProfile;
+applyUserProfile = function () { const r = _p9User.apply(this, arguments); try { localStorage.setItem('im_ui', pwOn() ? 'v2' : 'v1'); } catch (e) {} requestAnimationFrame(p9Inks); return r; };
+if ('serviceWorker' in navigator && location.protocol === 'https:' || /^(localhost|127\.)/.test(location.hostname)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'versi-baru') toast('Versi baru sudah siap. Tutup lalu buka lagi aplikasinya.'); });
+}
+
+// ── "Taruh di kolom chat" tanpa izin isi otomatis: jangan diam-diam cuma menyalin ──
+const _p9Put = p8Put;
+p8Put = function (text, phone) {
+  if (pw6PhOk(phone) || !PW_BR) return _p9Put(text, phone);
+  if (PW_BR.fillChat && PW_BR.a11yOn && PW_BR.a11yOn()) return _p9Put(text, phone);
+  const btn = [...document.querySelectorAll('.pw-sheet .pw-btn.wa')].filter(b => b.offsetWidth).pop(), host = btn && btn.closest('.pw-acts');
+  if (!host) return _p9Put(text, phone);
+  const old = document.getElementById('p9Ask'); if (old) old.remove();
+  P9.txt = text;
+  const baru = !!PW_BR.a11yThenFill;
+  host.insertAdjacentHTML('afterend', `<div id="p9Ask" class="p9-ask"><b>Supaya langsung terisi, pilih satu cara</b>
+    <label class="pw-field"><span>Nomor WA pembeli ini</span><input id="p9Ph" type="tel" inputmode="tel" placeholder="0812…" autocomplete="off"></label>
+    <button type="button" class="pw-btn wa block" onclick="p9Nomor()">${PW_IC.wa}Buka chatnya, teks terisi</button>
+    ${baru ? `<button type="button" class="pw-btn ink block" onclick="PW_BR.a11yThenFill(P9.txt)">Nyalakan isi otomatis</button>
+    <p class="pw-note">Cukup sekali. Pilih "Pendamping WA", nyalakan, lalu kembali ke chat dan teksnya terisi sendiri. Selama aktif, sebagian apk bank menolak dibuka. <button type="button" class="p9-link" onclick="PW_BR.openAppInfo()">Tombolnya abu-abu?</button> Buka info aplikasi, tekan titik tiga, lalu "Izinkan setelan terbatas".</p>` : `<p class="pw-note">Isi otomatis butuh apk terbaru. Perbarui lewat tab Profile.</p>`}
+    <button type="button" class="p9-link" onclick="p9Salin()">Salin saja</button></div>`);
+  const el = document.getElementById('p9Ask'); setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'end' }), 60);
+};
+function p9Nomor() { const p = pwV('p9Ph'); if (!pw6PhOk(p)) { toast('Nomornya belum lengkap', 'error'); document.getElementById('p9Ph').focus(); return; } pwOpenWa(p, P9.txt); }
+function p9Salin() { PW_BR.copy(P9.txt); toast('Teks disalin. Tekan kolom chat, lalu Tempel'); setTimeout(() => PW_BR.closePanel(), 700); }
+
+// ════════════════════════════════════════════════════════════════
+//  MENU ALAT (dulu "Lainnya"): bento, paling kiri
+// ════════════════════════════════════════════════════════════════
+pwVMore = function () {
+  const n = P7_CAT.length, isi = P7_CAT.filter(x => p7Price(x.id)).length, hs = pwHarga().filter(h => !h.deleted), d = new Set(hs.map(h => (h.kabupaten || '') + '|' + (h.kecamatan || '')).filter(x => x !== '|')).size, last = hs.find(h => h.kabupaten && Number(h.price));
+  const pic = ['mm', ...P7_CAT.map(x => x.id)].filter((x, i, a) => P7_IMG[x] && a.indexOf(x) === i).slice(0, 3);
+  const ic = (s) => `<i class="bn-ic">${s}</i>`;
+  return `<div class="bn">
+    <button type="button" class="bn-t bn-a" onclick="pwTool('hitung',null)">${ic(PW6_IC.calc)}<span><b>Hitung & jawab</b><small>Hitung bata, panel, dan semen, lalu taruh rinciannya di chat</small></span><em class="bn-go">${PW6_IC.chev}</em></button>
+    <button type="button" class="bn-t bn-b" onclick="pwTool('pricelist',null)"><span class="bn-pic">${pic.map(x => `<img src="${P7_IMG[x]}" alt="">`).join('')}</span><span><b>Pricelist</b><small>${isi === n ? 'Semua harga sudah terisi' : `${isi} dari ${n} harga terisi`}</small></span><u class="bn-bar"><u style="width:${Math.round(isi / n * 100)}%"></u></u></button>
+    <button type="button" class="bn-t bn-c" onclick="pwTool('daerah')">${ic(PW_IC.map)}<span><b>Harga daerah</b><small>${last ? `${pwE(last.kecamatan || last.kabupaten)}<br><strong>${pwRp(last.price)}</strong>` : 'Riwayat harga Pak Bima'}</small></span>${d ? `<em class="bn-n">${d}</em>` : ''}</button>
+    <button type="button" class="bn-t bn-d" onclick="pwTool('untung')">${ic(PW_IC.money)}<span><b>Hitung untung</b><small>Bersih per order</small></span></button>
+    <button type="button" class="bn-t bn-e" onclick="pwTool('atur')">${ic(PW_IC.gear)}<span><b>Pengaturan</b><small>Tab melayang, untung, izin</small></span><em class="bn-go">${PW6_IC.chev}</em></button></div>`;
+};
+
+// ════════════════════════════════════════════════════════════════
+//  TAHAP: kotak tahap + kartu prospek. Dipakai di apk dan panel melayang
+// ════════════════════════════════════════════════════════════════
+const p9Nm = (c) => pwSapa(c) === 'Kak' && c.wa_title ? c.wa_title : pwSapa(c);
+const p9In = (c, k) => { const s = pwStg(c); return k === 'selesai' ? (s === 'lunas' || s === 'batal') && Date.now() - new Date(c.updated_at || 0) < 14 * 864e5 : s === k; };
+function p9Sub(c) {
+  const st = pwStg(c), pl = [c.kecamatan, c.kabupaten].filter(Boolean).join(', ');
+  const t = st === 'tanya' ? (!c.bima_at && !c.kabupaten && (c.cara || 'kirim') !== 'loco' ? 'Isi kota/kab & kecamatan dulu' : !c.bima_at ? 'Belum tanya Pak Bima' : (c.product !== 'panel' && !Number(c.modal)) ? 'Menunggu jawaban Pak Bima' : 'Harga siap dikirim')
+    : st === 'deal' ? (!pwHasInv(c) ? 'Invoice belum dibuat' : !c.po_at ? 'PO belum dikirim' : 'Tunggu barang dikirim') : st === 'dikirim' ? 'Barang di jalan' : st === 'belum_lunas' ? 'Tunggu pelunasan' : st === 'lunas' || st === 'batal' ? PW_STAGE_LBL[st] : PW_ST[st] ? PW_ST[st].rule : '';
+  return [pl, t];
+}
+function p9Card(c, q) {
+  const st = pwStg(c), a = pwRowAct(c), done = a[0] === 'Terkirim', [pl, t] = p9Sub(c), id = c.id;
+  return `<div class="cd-row p9c st-${st}" data-id="${id}" role="button" tabindex="0"><div class="cd-fg"><div class="p9c-h"><span class="cd-av">${pwE((c.name || c.wa_title || '?').trim()[0] || '?').toUpperCase()}</span><span class="cd-b"><b>${pwE(p9Nm(c))}</b><small>${pwE(pl || 'Daerah belum diisi')}</small></span><time>${pwE(pwAgo(c.updated_at))}</time></div>
+    <p class="p9c-s">${pwE((q ? PW_TAB_LBL(st) + ' · ' : '') + t)}</p>
+    <div class="p9c-a"><button type="button" class="p9c-go${done ? ' done' : ''}" onclick="event.stopPropagation();${a[1]}">${PW_IC[a[2]] || ''}${pwE(a[0])}</button><button type="button" class="p9c-mv" onclick="event.stopPropagation();p9Move('${id}')">${P8_SW}Pindah tahap</button></div></div></div>`;
+}
+function p9Board() {
+  const all = pwC().filter(x => x.role === 'pembeli'), cnt = (k) => all.filter(c => p9In(c, k)).length;
+  if (!PW_TABS.includes(PW.mst)) PW.mst = PW_TABS.find(cnt) || 'tanya';
+  const t = PW.mst, list = all.filter(c => p9In(c, t)).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || ''));
+  return `<div class="cd-tl p9t" role="tablist" aria-label="Tahap prospek">${PW_TABS.map(k => { const n = cnt(k); return `<button type="button" role="tab" aria-selected="${k === t}" data-k="${k}" class="cd-step st-${k}${k === t ? ' on' : ''}${n ? '' : ' nil'}" onclick="p9Tab('${k}')"><i>${pwStIc(k)}</i><strong>${n}</strong><span>${pwE(PW_TAB_LBL(k))}</span></button>`; }).join('')}</div>
+    <div class="cd-pager p9p st-${t}" data-tab="${t}"><p class="cd-rule"><b>${pwE(PW_TAB_LBL(t))}</b> ${pwE(PW_ST[t].rule)}</p><div class="cd-list">${list.map(c => p9Card(c)).join('') || `<div class="pw-empty"><b>Belum ada prospek di tahap ini</b>${t === 'tanya' ? 'Tambah lewat Kartu baru.' : 'Tekan "Pindah tahap" di kartu untuk memindahkannya ke sini.'}</div>`}</div></div>`;
+}
+function p9Tab(k) {
+  const d = Math.sign(PW_TABS.indexOf(k) - PW_TABS.indexOf(PW.mst)); if (!d) return;
+  const h = PW_MINI ? '#pwMini' : '#pwBody';
+  p9Swap(() => document.querySelector(h + ' .cd-pager:not(.p9-ghost)'), d, () => { PW.mst = k; pwRefreshList(); });
+}
+pwTabGo = function (d) { const j = PW_TABS.indexOf(PW.mst) + d; if (j < 0 || j >= PW_TABS.length) return false; p9Tab(PW_TABS[j]); return true; };
+function p9Bind(host) {
+  host.querySelectorAll('.cd-row[data-id]').forEach(r => { r.onclick = () => { if (!PW._noclick) PW_MINI ? pwMiniCard(r.dataset.id) : pwCard(r.dataset.id); }; });
+  pwTabBind(host);
+}
+function p9Move(id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return; const st = pwStg(c);
+  pwOpen('Pindahkan ' + p9Nm(c), `<div class="p9m">${['tanya', 'rundingan', 'diam', 'deal', 'dikirim', 'belum_lunas', 'lunas', 'batal'].map(k => `<button type="button" class="st-${k}${k === st ? ' now' : ''}" ${k === st ? 'disabled' : `onclick="p9MoveGo('${id}','${k}')"`}><i>${pwStIc(k)}</i><b>${pwE(PW_STAGE_LBL[k])}</b><small>${k === st ? 'Tahap sekarang' : pwE(PW_ST[k].rule)}</small></button>`).join('')}</div>`);
+}
+function p9MoveGo(id, k) { pwSetStage(id, k); }
+pwVBoard = p9Board;
+const _p9Render2 = pwRender;
+pwRender = function () {
+  const r = _p9Render2.apply(this, arguments);
+  if (!PW_MINI && PW.view === 'tahap') { const b = document.getElementById('pwBody'); if (b && b.querySelector('.p9p')) p9Bind(b); }
+  return r;
+};
+const _p9Mini = pwMiniRender;
+pwMiniRender = function () {
+  const r = _p9Mini.apply(this, arguments), m = document.getElementById('pwMini'); if (!m || !pwOn()) return r;
+  const tl = m.querySelector('.cd-tl:not(.p9t)'), pg = m.querySelector('.cd-pager:not(.p9p):not(.p9-ghost)');
+  if (tl && pg) {
+    const w = document.createElement('div'); w.innerHTML = p9Board();
+    tl.replaceWith(w.querySelector('.cd-tl')); pg.replaceWith(w.querySelector('.cd-pager'));
+    if (!PW.pulled && !pwC().length) m.querySelector('.p9p .cd-list').innerHTML = p9Sk('rows');
+    p9Bind(m);
+  } else {   // hasil pencarian
+    m.querySelectorAll('.cd-row[data-id]:not(.p9c)').forEach(x => { const c = PWS.get('wa_contacts', x.dataset.id); if (!c) return; const w = document.createElement('div'); w.innerHTML = p9Card(c, true); const n = w.firstElementChild; x.replaceWith(n); n.onclick = () => pwMiniCard(c.id); });
+    m.querySelectorAll('.cd-list').forEach(l => l.classList.add('p9l'));
+  }
+  return r;
+};
 
 </script>
 </body>

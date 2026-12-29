@@ -5,6 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -21,7 +23,7 @@ object Web {
     fun dp(ctx: Context, v: Float): Int = (v * ctx.resources.displayMetrics.density + 0.5f).toInt()
 
     @SuppressLint("SetJavaScriptEnabled")
-    fun make(ctx: Context, bridge: Bridge): WebView {
+    fun make(ctx: Context, bridge: Bridge, loader: () -> Loader? = { null }, onGone: () -> Unit = {}): WebView {
         val w = WebView(ctx)
         val s = w.settings
         s.javaScriptEnabled = true
@@ -34,6 +36,11 @@ object Web {
         w.addJavascriptInterface(bridge, "AndroidBridge")
         w.setBackgroundColor(PAPER)
         w.webViewClient = object : WebViewClient() {
+            // halaman mulai tergambar → kerangka bawaan apk dilepas
+            override fun onPageCommitVisible(view: WebView, url: String) { loader()?.done() }
+            override fun onReceivedError(view: WebView, req: WebResourceRequest, e: WebResourceError) { if (req.isForMainFrame) loader()?.fail() }
+            // Android menutup mesin web di belakang layar (memori penuh): dulu sisanya layar putih, sekarang dimuat ulang
+            override fun onRenderProcessGone(view: WebView, d: RenderProcessGoneDetail): Boolean { onGone(); return true }
             override fun shouldOverrideUrlLoading(view: WebView, req: WebResourceRequest): Boolean {
                 val u = req.url
                 val sc = u.scheme ?: ""

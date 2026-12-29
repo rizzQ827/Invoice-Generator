@@ -155,6 +155,14 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
 
     @JavascriptInterface fun a11yOn(): Boolean = WaWatch.on
 
+    /** Buka setelan izin, lalu teks ini diisikan sendiri begitu kembali ke chat. */
+    @JavascriptInterface fun a11yThenFill(t: String) { WaWatch.wait = t; WaWatch.waitAt = System.currentTimeMillis(); openA11y() }
+
+    /** Info aplikasi: tempat "Izinkan setelan terbatas" di Android 13 ke atas. */
+    @JavascriptInterface fun openAppInfo() {
+        main.post { try { ctx.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {} }
+    }
+
     @JavascriptInterface fun openA11y() {
         main.post {
             try { ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
