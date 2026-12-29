@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.7.6</title>
-<!-- v1.7.6 -->
+<title>Invoice Generator · v1.7.7</title>
+<!-- v1.7.7 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2839,7 +2839,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.6</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.7</div>
     </div>
   </div>
 
@@ -2907,7 +2907,7 @@ function skel(kind) {
         <div class="mode-tab-slider" id="modeSlider"></div>
         <!-- BATA first (LEFT) -->
         <button class="mode-tab active" id="btn-bata" onclick="setMode('bata')">
-          <svg width="20" height="20" viewBox="0 0 24 24" style="display:block;"><path style="display:var(--ik-o,inline)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 12V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5M3 12h18a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM12 12v6"/><g style="display:var(--ik-f,none)"><path fill="currentColor" d="M8 5h8a2 2 0 0 1 2 2v2.65a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 12.35h6.65a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-2.65a2 2 0 0 1 2-2ZM14.35 12.35H21a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-6.65a2 2 0 0 1-2-2v-2.65a2 2 0 0 1 2-2Z"/></g></svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" style="display:block;"><path style="display:var(--ik-o,inline)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.75 4.5h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1ZM2.75 13h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1ZM14.75 13h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/><g style="display:var(--ik-f,none)"><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.75 4.5h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1ZM2.75 13h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1ZM14.75 13h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/></g></svg>
           Bata Ringan
         </button>
         <!-- PANEL second (RIGHT) -->
@@ -3978,7 +3978,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.6';
+const APP_VERSION = '1.7.7';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -11382,7 +11382,7 @@ function renderHistory() {
   }
   empty.classList.add('hidden');
 
-  const SVG_ICON_BATA = `<svg class="seal-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 12V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5M3 12h18a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM12 12v6"/></svg>`;
+  const SVG_ICON_BATA = `<svg class="seal-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M8.75 4.5h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1ZM2.75 13h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1ZM14.75 13h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/></svg>`;
   const SVG_ICON_PANEL = `<svg class="seal-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 17V16.6Q2 15.5 2.9 14.86L14.52 6.69Q15.5 6 16.7 6H21a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1ZM5 4V13.39M11 4V9.17M2 9.17H11"/></svg>`;
 
   const BRAND_LABELS = { citicon: 'Citicon', bricon: 'Bricon', grandel: 'Grand Elephant' };
@@ -12373,7 +12373,7 @@ async function pwInvRetry() {
   for (const e of p) await sbUpsertInvoiceForUser(e);
 }
 // watermark bata & panel: garis dari ikon-bata-panel/ikon.py, tebal 1 karena tampil besar
-const PW_WM_BATA = '<svg class="hc-wm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M7 12V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5M3 12h18a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM12 12v6"/></svg>';
+const PW_WM_BATA = '<svg class="hc-wm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M8.75 4.5h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1ZM2.75 13h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1ZM14.75 13h6.5a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1h-6.5a1 1 0 0 1-1-1v-3a1 1 0 0 1 1-1Z"/></svg>';
 const PW_WM_PANEL = '<svg class="hc-wm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M2 17V16.6Q2 15.5 2.9 14.86L14.52 6.69Q15.5 6 16.7 6H21a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1ZM5 4V13.39M11 4V9.17M2 9.17H11"/></svg>';
 const _pwOrigRenderHistory = renderHistory;
 renderHistory = function () {
