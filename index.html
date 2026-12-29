@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.7.2</title>
-<!-- v1.7.2 -->
+<title>Invoice Generator · v1.7.3</title>
+<!-- v1.7.3 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -166,6 +166,7 @@
   .mode-tab:hover:not(.active) { color: #334155; }
   .mode-tab.active { color: white; }
   .mode-tab svg { flex-shrink: 0; }
+  .mode-tab.active svg { --ik-o: none; --ik-f: inline; }
 
   /* ─── BRAND TABS (Citicon / Bricon / Grand Elephant) ─── */
   .brand-tab-bar {
@@ -2827,7 +2828,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.2</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.3</div>
     </div>
   </div>
 
@@ -2895,24 +2896,12 @@ function skel(kind) {
         <div class="mode-tab-slider" id="modeSlider"></div>
         <!-- BATA first (LEFT) -->
         <button class="mode-tab active" id="btn-bata" onclick="setMode('bata')">
-          <svg width="18" height="18" viewBox="0 0 400 400" fill="currentColor" style="display:block;">
-            <path d="M194,226L194,299C194,310.038 185.038,319 174,319L20,319C8.962,319 0,310.038 0,299L0,226C0,214.962 8.962,206 20,206L174,206C185.038,206 194,214.962 194,226Z"/>
-            <path d="M400,226L400,299C400,310.038 391.038,319 380,319L226,319C214.962,319 206,310.038 206,299L206,226C206,214.962 214.962,206 226,206L380,206C391.038,206 400,214.962 400,226Z"/>
-            <path d="M297,101L297,174C297,185.038 288.038,194 277,194L123,194C111.962,194 103,185.038 103,174L103,101C103,89.962 111.962,81 123,81L277,81C288.038,81 297,89.962 297,101Z"/>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" style="display:block;"><path style="display:var(--ik-o,inline)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 12V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5M3 12h18a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM12 12v6"/><g style="display:var(--ik-f,none)"><path fill="currentColor" d="M8 5h8a2 2 0 0 1 2 2v2.65a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM3 12.35h6.65a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-2.65a2 2 0 0 1 2-2ZM14.35 12.35H21a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-6.65a2 2 0 0 1-2-2v-2.65a2 2 0 0 1 2-2Z"/></g></svg>
           Bata Ringan
         </button>
         <!-- PANEL second (RIGHT) -->
         <button class="mode-tab" id="btn-panel" onclick="setMode('panel')">
-          <svg width="18" height="18" viewBox="0 0 400 400" fill="currentColor" style="display:block;">
-            <path d="M380,81C391.046,81 400,89.954 400,101L400,299C400,310.046 391.046,319 380,319L20,319C8.954,319 0,310.046 0,299L0,242.974C0,239.494 1.809,236.265 4.776,234.447L252.842,82.473C254.414,81.51 256.222,81 258.066,81L380,81Z"/>
-            <path d="M230,101C230,89.954 238.954,81 250,81L380,81C391.046,81 400,89.954 400,101L400,133C400,144.046 391.046,153 380,153L341.685,153C341.601,152.965 341.518,152.927 341.434,152.893L230,107.056L230,101Z"/>
-            <path d="M2.657,253.55C-3.113,244.132 -0.156,231.819 9.263,226.048L232.452,89.314C241.87,83.544 254.183,86.501 259.954,95.92L276.178,122.403C281.948,131.821 278.991,144.135 269.572,149.905L46.383,286.639C36.965,292.409 24.651,289.452 18.881,280.033L2.657,253.55Z"/>
-            <path d="M69,281C60.716,281 54,274.284 54,266L54,91C54,82.716 60.716,76 69,76C77.284,76 84,82.716 84,91L84,266C84,274.284 77.284,281 69,281Z"/>
-            <rect x="220" y="183" width="40" height="40"/>
-            <path d="M146,281C137.716,281 131,274.284 131,266L131,91C131,82.716 137.716,76 146,76C154.284,76 161,82.716 161,91L161,266C161,274.284 154.284,281 146,281Z"/>
-            <path d="M14,136C14,127.716 20.716,121 29,121L286,121C294.284,121 301,127.716 301,136C301,144.284 294.284,151 286,151L29,151C20.716,151 14,144.284 14,136Z"/>
-          </svg>
+          <svg width="20" height="20" viewBox="0 0 24 24" style="display:block;"><path style="display:var(--ik-o,inline)" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 17V16.6Q2 15.5 2.9 14.86L14.52 6.69Q15.5 6 16.7 6H21a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1ZM5 4V13.39M11 4V9.17M2 9.17H11"/><g style="display:var(--ik-f,none)"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M5 4V13.39M11 4V9.17M2 9.17H11"/><path fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 17V16.6Q2 15.5 2.9 14.86L14.52 6.69Q15.5 6 16.7 6H21a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1Z"/></g></svg>
           Panel Lantai
         </button>
       </div>
@@ -3978,7 +3967,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.2';
+const APP_VERSION = '1.7.3';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -11382,20 +11371,8 @@ function renderHistory() {
   }
   empty.classList.add('hidden');
 
-  const SVG_ICON_BATA = `<svg class="seal-icon" viewBox="0 0 400 400" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-    <path d="M194,226L194,299C194,310.038 185.038,319 174,319L20,319C8.962,319 0,310.038 0,299L0,226C0,214.962 8.962,206 20,206L174,206C185.038,206 194,214.962 194,226Z"/>
-    <path d="M400,226L400,299C400,310.038 391.038,319 380,319L226,319C214.962,319 206,310.038 206,299L206,226C206,214.962 214.962,206 226,206L380,206C391.038,206 400,214.962 400,226Z"/>
-    <path d="M297,101L297,174C297,185.038 288.038,194 277,194L123,194C111.962,194 103,185.038 103,174L103,101C103,89.962 111.962,81 123,81L277,81C288.038,81 297,89.962 297,101Z"/>
-  </svg>`;
-  const SVG_ICON_PANEL = `<svg class="seal-icon" viewBox="0 0 400 400" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-    <path d="M380,81C391.046,81 400,89.954 400,101L400,299C400,310.046 391.046,319 380,319L20,319C8.954,319 0,310.046 0,299L0,242.974C0,239.494 1.809,236.265 4.776,234.447L252.842,82.473C254.414,81.51 256.222,81 258.066,81L380,81Z"/>
-    <path d="M230,101C230,89.954 238.954,81 250,81L380,81C391.046,81 400,89.954 400,101L400,133C400,144.046 391.046,153 380,153L341.685,153C341.601,152.965 341.518,152.927 341.434,152.893L230,107.056L230,101Z"/>
-    <path d="M2.657,253.55C-3.113,244.132 -0.156,231.819 9.263,226.048L232.452,89.314C241.87,83.544 254.183,86.501 259.954,95.92L276.178,122.403C281.948,131.821 278.991,144.135 269.572,149.905L46.383,286.639C36.965,292.409 24.651,289.452 18.881,280.033L2.657,253.55Z"/>
-    <path d="M69,281C60.716,281 54,274.284 54,266L54,91C54,82.716 60.716,76 69,76C77.284,76 84,82.716 84,91L84,266C84,274.284 77.284,281 69,281Z"/>
-    <rect x="220" y="183" width="40" height="40"/>
-    <path d="M146,281C137.716,281 131,274.284 131,266L131,91C131,82.716 137.716,76 146,76C154.284,76 161,82.716 161,91L161,266C161,274.284 154.284,281 146,281Z"/>
-    <path d="M14,136C14,127.716 20.716,121 29,121L286,121C294.284,121 301,127.716 301,136C301,144.284 294.284,151 286,151L29,151C20.716,151 14,144.284 14,136Z"/>
-  </svg>`;
+  const SVG_ICON_BATA = `<svg class="seal-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 12V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5M3 12h18a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM12 12v6"/></svg>`;
+  const SVG_ICON_PANEL = `<svg class="seal-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M2 17V16.6Q2 15.5 2.9 14.86L14.52 6.69Q15.5 6 16.7 6H21a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1ZM5 4V13.39M11 4V9.17M2 9.17H11"/></svg>`;
 
   const BRAND_LABELS = { citicon: 'Citicon', bricon: 'Bricon', grandel: 'Grand Elephant' };
   const BRAND_COLORS = { citicon: '#0a7a38', bricon: '#922b21', grandel: '#8d6508' };
@@ -12384,11 +12361,9 @@ async function pwInvRetry() {
   const p = pwInvPending(); if (!p.length || !navigator.onLine) return;
   for (const e of p) await sbUpsertInvoiceForUser(e);
 }
-// ikon bata & panel versi garis: bentuknya diambil dari ikon isi (filled) yang sudah dipakai di kartu riwayat
-const PW_OL_DEFS = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="pwOl0" x="-10%" y="-10%" width="120%" height="120%"><feOffset in="SourceAlpha" result="c"/><feMorphology in="c" operator="erode" radius="15" result="e"/><feComposite in="c" in2="e" operator="out" result="r"/><feFlood flood-color="currentColor"/><feComposite in2="r" operator="in"/></filter><filter id="pwOl5" x="-10%" y="-10%" width="120%" height="120%"><feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d"/><feMorphology in="d" operator="erode" radius="5" result="c"/><feMorphology in="c" operator="erode" radius="15" result="e"/><feComposite in="c" in2="e" operator="out" result="r"/><feFlood flood-color="currentColor"/><feComposite in2="r" operator="in"/></filter></defs></svg>';
-const PW_WM_BATA = '<svg class="hc-wm" viewBox="-20 -20 440 440" aria-hidden="true"><g fill="#000" filter="url(#pwOl0)"><path d="M194,226L194,299C194,310.038 185.038,319 174,319L20,319C8.962,319 0,310.038 0,299L0,226C0,214.962 8.962,206 20,206L174,206C185.038,206 194,214.962 194,226Z"/> <path d="M400,226L400,299C400,310.038 391.038,319 380,319L226,319C214.962,319 206,310.038 206,299L206,226C206,214.962 214.962,206 226,206L380,206C391.038,206 400,214.962 400,226Z"/> <path d="M297,101L297,174C297,185.038 288.038,194 277,194L123,194C111.962,194 103,185.038 103,174L103,101C103,89.962 111.962,81 123,81L277,81C288.038,81 297,89.962 297,101Z"/></g></svg>';
-const PW_WM_PANEL = '<svg class="hc-wm" viewBox="-20 -20 440 440" aria-hidden="true"><g fill="#000" filter="url(#pwOl5)"><path d="M380,81C391.046,81 400,89.954 400,101L400,299C400,310.046 391.046,319 380,319L20,319C8.954,319 0,310.046 0,299L0,242.974C0,239.494 1.809,236.265 4.776,234.447L252.842,82.473C254.414,81.51 256.222,81 258.066,81L380,81Z"/> <path d="M230,101C230,89.954 238.954,81 250,81L380,81C391.046,81 400,89.954 400,101L400,133C400,144.046 391.046,153 380,153L341.685,153C341.601,152.965 341.518,152.927 341.434,152.893L230,107.056L230,101Z"/> <path d="M2.657,253.55C-3.113,244.132 -0.156,231.819 9.263,226.048L232.452,89.314C241.87,83.544 254.183,86.501 259.954,95.92L276.178,122.403C281.948,131.821 278.991,144.135 269.572,149.905L46.383,286.639C36.965,292.409 24.651,289.452 18.881,280.033L2.657,253.55Z"/> <path d="M69,281C60.716,281 54,274.284 54,266L54,91C54,82.716 60.716,76 69,76C77.284,76 84,82.716 84,91L84,266C84,274.284 77.284,281 69,281Z"/> <path d="M146,281C137.716,281 131,274.284 131,266L131,91C131,82.716 137.716,76 146,76C154.284,76 161,82.716 161,91L161,266C161,274.284 154.284,281 146,281Z"/> <path d="M14,136C14,127.716 20.716,121 29,121L286,121C294.284,121 301,127.716 301,136C301,144.284 294.284,151 286,151L29,151C20.716,151 14,144.284 14,136Z"/></g></svg>';
-function pwOlDefs() { if (!document.getElementById('pwOlDefs')) { const d = document.createElement('div'); d.id = 'pwOlDefs'; d.innerHTML = PW_OL_DEFS; document.body.appendChild(d); } }
+// watermark bata & panel: garis dari ikon-bata-panel/ikon.py, tebal 1 karena tampil besar
+const PW_WM_BATA = '<svg class="hc-wm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M7 12V7a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v5M3 12h18a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM12 12v6"/></svg>';
+const PW_WM_PANEL = '<svg class="hc-wm" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" d="M2 17V16.6Q2 15.5 2.9 14.86L14.52 6.69Q15.5 6 16.7 6H21a1 1 0 0 1 1 1V17a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1ZM5 4V13.39M11 4V9.17M2 9.17H11"/></svg>';
 const _pwOrigRenderHistory = renderHistory;
 renderHistory = function () {
   _pwOrigRenderHistory.apply(this, arguments);
@@ -12397,7 +12372,6 @@ renderHistory = function () {
   document.querySelectorAll('#history-grid .history-card').forEach(card => {
     const m = (card.getAttribute('onclick') || '').match(/loadFromHistory\((\d+)\)/); if (!m) return;
     if (!card.querySelector('.hc-wm')) {
-      pwOlDefs();
       const en = (getHistory() || []).find(x => String(x.id) === m[1]);
       card.insertAdjacentHTML('afterbegin', (en && en.mode === 'panel' ? PW_WM_PANEL : PW_WM_BATA));
     }
