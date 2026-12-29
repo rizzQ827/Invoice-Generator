@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.7.9</title>
-<!-- v1.7.9 -->
+<title>Invoice Generator · v1.7.10</title>
+<!-- v1.7.10 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2865,7 +2865,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.9</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.10</div>
     </div>
   </div>
 
@@ -4004,7 +4004,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.9';
+const APP_VERSION = '1.7.10';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -11466,44 +11466,17 @@ function renderHistory() {
   }).join('');
 }
 
-// v1.0.58 (#7): rapikan ulang nomor invoice satu tipe (mis. semua BRB) supaya
-// urut 001, 002, 003 ... tanpa lubang. Dipakai setelah ada invoice yang dihapus.
-// Urutannya mengikuti nomor lama (yang kecil tetap di depan), jadi cuma
-// menutup lubangnya saja — bukan mengacak.
-async function renumberType(type) {
-  const rx = new RegExp(`^(\\d+)/${type}/(.+)$`);
-  const rows = getHistory()
-    .map(e => {
-      const m = e.docNo && e.docNo.match(rx);
-      return m ? { entry: e, seq: parseInt(m[1]), suffix: m[2] } : null;
-    })
-    .filter(Boolean)
-    .sort((a, b) => a.seq - b.seq);
-
-  let changed = 0;
-  for (let i = 0; i < rows.length; i++) {
-    const want = `${String(i + 1).padStart(3, '0')}/${type}/${rows[i].suffix}`;
-    if (rows[i].entry.docNo !== want) {
-      rows[i].entry.docNo = want;
-      await sbUpsertInvoice(rows[i].entry);
-      changed++;
-    }
-  }
-  if (changed) setHistoryRaw(getHistory());
-  return changed;
-}
-
+// v1.7.10: nomor invoice lain TIDAK digeser saat satu invoice dihapus (keputusan
+// Reyhan), karena gambarnya sudah dipegang pembeli. Nomor yang dihapus jadi bolong.
 async function deleteHistory(id) {
-  if (!confirm('Hapus invoice ini dari history?\n(Nomor invoice sisanya akan diurutkan ulang supaya tidak berlubang)')) return;
+  if (!confirm('Hapus invoice ini dari history?\n(Nomor invoice lain tetap, tidak berubah)')) return;
   const e = getHistory().find(x => x.id === id);
   const match = e && e.docNo ? e.docNo.match(/^(\d+)\/([A-Z]+)\//) : null;
   await sbDeleteInvoice(id);
   setHistoryRaw(getHistory().filter(x => x.id !== id));
   if (match) {
-    const moved = await renumberType(match[2]);
     await resyncSeq(match[2]);
     if (!isReadOnly && !_viewingHistoryDetail) regenInvoiceNo();
-    if (moved) toast(`Invoice dihapus · ${moved} nomor diurutkan ulang`);
   }
 }
 
