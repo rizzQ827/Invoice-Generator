@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.7.3</title>
-<!-- v1.7.3 -->
+<title>Invoice Generator · v1.7.4</title>
+<!-- v1.7.4 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1059,13 +1059,13 @@
     position: relative; overflow: hidden; border-radius: 12px; margin-bottom: 7px; background: #f1f5f9;
   }
   .plog-item-del, .plog-item-order {
-    position: absolute; top: 0; bottom: 0; width: 96px;
+    position: absolute; top: 2px; bottom: 2px; width: 96px;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
     color: #fff; font-family: 'Inter', sans-serif; font-size: 11.5px; font-weight: 700;
     border: none; cursor: pointer;
   }
-  .plog-item-del   { right: 0; background: #dc2626; }
-  .plog-item-order { left: 0;  background: #0a7a38; }
+  .plog-item-del   { right: 2px; background: #dc2626; border-radius: 0 16px 16px 0; }
+  .plog-item-order { left: 2px;  background: #0a7a38; border-radius: 16px 0 0 16px; }
   .plog-item-face {
     position: relative; z-index: 2;
     background: #fff; border: 1px solid #e2e8f0; border-radius: 12px;
@@ -1073,9 +1073,10 @@
     touch-action: pan-y; cursor: pointer;
   }
   .plog-item-face.swiped { transform: translateX(-96px); }
-  .plog-item-top { display: flex; align-items: center; gap: 8px; }
+  .plog-item-top { display: flex; align-items: baseline; gap: 10px; }
+  .plog-item-top .il-item-name { flex: 1; min-width: 0; margin-top: 0; }
   .plog-item-price { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 800; color: #0f172a; }
-  .plog-item-date { margin-left: auto; font-size: 11px; color: #94a3b8; font-weight: 600; flex-shrink: 0; }
+  .plog-item-date { margin-left: auto; font-size: 11px; color: #94a3b8; font-weight: 600; flex-shrink: 0; white-space: nowrap; }
   .plog-item-meta { display: flex; align-items: center; gap: 7px; margin-top: 5px; flex-wrap: wrap; }
   .plog-item-note { font-size: 11.5px; color: #64748b; line-height: 1.4; }
 
@@ -2828,7 +2829,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.3</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.4</div>
     </div>
   </div>
 
@@ -3967,7 +3968,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.3';
+const APP_VERSION = '1.7.4';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -7769,9 +7770,9 @@ function ilItemHtml(e) {
       </button>
       <div class="plog-item-face" data-il-id="${e.id}">
         <div class="plog-item-top">
+          <div class="il-item-name">${e.customer_name ? h(e.customer_name) : '<span class="il-item-name-empty">Belum ada nama</span>'}${waDeadBadge(e.customer_phone)}${waDupBadge(e)}</div>
           <span class="plog-item-date">${dateLabel}</span>
         </div>
-        <div class="il-item-name">${e.customer_name ? h(e.customer_name) : '<span class="il-item-name-empty">Belum ada nama</span>'}${waDeadBadge(e.customer_phone)}${waDupBadge(e)}</div>
         ${lokasi ? `<div class="il-item-addr">${IL_LOC_ICON}<span>${h(lokasi)}</span></div>` : ''}
         <div class="il-item-price-row">
           ${e.sell_price
