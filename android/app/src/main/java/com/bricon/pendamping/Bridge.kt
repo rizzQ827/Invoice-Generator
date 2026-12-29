@@ -176,4 +176,14 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     }
 
     @JavascriptInterface fun backupInfo(): String = Backup.info(ctx)
+
+    /** Update apk dari tab Profile. updateStart: "izin" kalau izin pasang belum diberikan, selain itu "mulai". */
+    @JavascriptInterface fun appVersion(): Int = Updater.versionCode(ctx)
+    @JavascriptInterface fun updateAllowed(): Boolean = Updater.allowed(ctx)
+    @JavascriptInterface fun updateState(): String = Updater.state()
+    @JavascriptInterface fun updateStart(): String {
+        if (!Updater.allowed(ctx)) { main.post { Updater.askPermission(ctx) }; return "izin" }
+        Updater.start(ctx)
+        return "mulai"
+    }
 }

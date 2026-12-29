@@ -67,7 +67,7 @@ class ReminderReceiver : BroadcastReceiver() {
 
 class BootReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
         Reminders.reschedule(ctx)
         if (Web.prefs(ctx).getBoolean("overlay", false) && android.provider.Settings.canDrawOverlays(ctx)) {
             try { OverlayService.start(ctx) } catch (_: Exception) {}
