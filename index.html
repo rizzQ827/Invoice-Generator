@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.7.4</title>
-<!-- v1.7.4 -->
+<title>Invoice Generator · v1.7.5</title>
+<!-- v1.7.5 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2743,6 +2743,16 @@ body.ds-v2 .hist-chip{padding:7px 8px 7px 6px!important;font-size:11.5px!importa
 body.ds-v2 .hist-filter-label{font-size:11.5px!important;margin-right:0!important;flex:none}}
 .toast{width:max-content;max-width:calc(100vw - 32px);text-align:center}
 body.ds-v2 .toast{border-radius:22px!important}
+/* v1.7.5 */
+.p9-pl>.box{height:92dvh}
+.p9-plw{position:relative;overflow:hidden}.p9-pl .p7-pr[hidden]{display:none}.p9-pl .p7-pr.p9-1{border-top:0}
+.p9-pl .p7-scr button{animation:none!important}.p9-pl .p7-scr .p9-ink{flex:none}
+.bn-sw{padding-right:14px}.bn-sw>span{flex:1;min-width:0}
+.bn-tg{position:relative;flex:none;width:54px;height:32px;border-radius:99px;background:#cfcabd;text-decoration:none;transition:background-color .25s var(--ds-out)}
+.bn-tg::after{content:"";position:absolute;left:3px;top:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(23,23,26,.22);transition:transform .28s var(--ds-out)}
+.bn-sw[aria-checked=true] .bn-tg{background:#1f8a4c}.bn-sw[aria-checked=true] .bn-tg::after{transform:translateX(22px)}
+@media(min-width:900px){.bn-sw{grid-column:1/-1;order:9}}
+@media(prefers-reduced-motion:reduce){.bn-tg,.bn-tg::after{transition:none}}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2829,7 +2839,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.4</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.5</div>
     </div>
   </div>
 
@@ -3968,7 +3978,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.4';
+const APP_VERSION = '1.7.5';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13088,8 +13098,8 @@ PWT.atur = function () {
 };
 function pwOverlayToggle(on) {
   if (!PW_BR) return;
-  if (on) { pwBrSync(); const ok = PW_BR.startOverlay(); if (!ok) toast('Izinkan "Tampil di atas aplikasi lain", lalu kembali ke sini dan tekan lagi'); else toast('Tab melayang aktif'); }
-  else { PW_BR.stopOverlay(); toast('Tab melayang dimatikan'); }
+  if (on) { pwBrSync(); const ok = PW_BR.startOverlay(); if (!ok) toast('Izinkan "Tampil di atas aplikasi lain", lalu kembali ke sini dan tekan lagi'); else toast('Panel melayang aktif'); }
+  else { PW_BR.stopOverlay(); toast('Panel melayang dimatikan'); }
   pwClose();
 }
 
@@ -15936,6 +15946,57 @@ pwMiniRender = function () {
   }
   return r;
 };
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.5 · pricelist: ganti kategori tanpa menggambar ulang lembarannya
+// ════════════════════════════════════════════════════════════════
+const _p9Pl = PWT.pricelist;
+PWT.pricelist = function () {
+  const kat = P7_KAT.includes(PW._plk) ? PW._plk : 'Semua'; PW._plk = 'Semua';
+  let r; try { r = _p9Pl.apply(this, arguments); } finally { PW._plk = kat; }
+  const bind = r[2];
+  r[2] = (el) => {
+    bind(el); el.classList.add('p9-pl');
+    const pl = el.querySelector('.p7-pl'), rows = [...pl.children], top = rows.length - P7_CAT.length;
+    rows.forEach((e, i) => { e.dataset.kat = i < top ? 'Semua' : P7_CAT[i - top].kat; });
+    el.querySelectorAll('.p7-scr button').forEach((b, i) => { b.removeAttribute('onclick'); b.onclick = () => p9Kat(el, P7_KAT[i]); });
+    const w = document.createElement('div'); w.className = 'p9-plw'; pl.before(w); w.append(pl);
+    p9KatPut(el, kat); delete P9.ink.harga; p9Ink(el.querySelector('.p7-scr'), 'harga', 'button.on');
+  };
+  return r;
+};
+function p9KatPut(el, kat) {
+  PW._plk = kat;
+  el.querySelectorAll('.p7-scr button').forEach((b, i) => b.classList.toggle('on', P7_KAT[i] === kat));
+  let first = true;
+  el.querySelectorAll('.p9-plw>.p7-pl:not(.p9-ghost)>.p7-pr').forEach(e => { e.hidden = kat !== 'Semua' && e.dataset.kat !== kat; e.classList.toggle('p9-1', !e.hidden && first); if (!e.hidden) first = false; });
+}
+function p9Kat(el, kat) {
+  const d = Math.sign(P7_KAT.indexOf(kat) - P7_KAT.indexOf(PW._plk)); if (!d) return;
+  if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
+  const box = el.querySelector('.box'), w = el.querySelector('.p9-plw'), bar = el.querySelector('.p7-scr'), y = box.scrollTop;
+  w.style.minHeight = w.offsetHeight + 'px';
+  p9Swap(() => el.querySelector('.p9-plw>.p7-pl:not(.p9-ghost)'), d, () => p9KatPut(el, kat));
+  // tinggi daftar mengalir ke ukuran baru, posisi gulir tidak lompat
+  const h0 = w.offsetHeight; w.style.minHeight = '';
+  const h1 = Math.max(w.offsetHeight, y + box.clientHeight - (box.scrollHeight - w.offsetHeight)); w.style.minHeight = h1 + 'px'; box.scrollTop = y;
+  if (w.animate && !p9Reduce()) w.animate([{ minHeight: h0 + 'px' }, { minHeight: h1 + 'px' }], { duration: 320, easing: P9_EASE });
+  p9Ink(bar, 'harga', 'button.on');
+  const b = bar.querySelector('button.on'); bar.scrollTo({ left: b.offsetLeft - (bar.clientWidth - b.offsetWidth) / 2, behavior: p9Reduce() ? 'auto' : 'smooth' });
+}
+
+// ── saklar panel melayang di bento Alat (hanya di apk) ──────────
+function p9OvOn() { try { return !!(PW_BR && PW_BR.overlayOn()); } catch (e) { return false; } }
+const p9OvTxt = (on) => on ? 'Muncul saat kamu buka WhatsApp' : 'Mati, tidak muncul di WhatsApp';
+const _p9More = pwVMore;
+pwVMore = function () {
+  const h = _p9More.apply(this, arguments); if (!PW_BR) return h;
+  const on = p9OvOn(), i = h.indexOf('<button type="button" class="bn-t bn-b"');
+  return h.slice(0, i) + `<button type="button" class="bn-t bn-e bn-sw" role="switch" aria-checked="${on}" onclick="p9Ov()"><i class="bn-ic">${PW_IC.phone}</i><span><b>Panel melayang</b><small>${p9OvTxt(on)}</small></span><u class="bn-tg"></u></button>` + h.slice(i);
+};
+function p9OvPut(on) { document.querySelectorAll('.bn-sw').forEach(b => { b.setAttribute('aria-checked', on); b.querySelector('small').textContent = p9OvTxt(on); }); }
+function p9Ov() { const on = !p9OvOn(); pwOverlayToggle(on); p9OvPut(on ? p9OvOn() : false); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && PW_BR) p9OvPut(p9OvOn()); });
 
 </script>
 </body>
