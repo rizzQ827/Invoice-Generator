@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Generator · v1.7.5</title>
-<!-- v1.7.5 -->
+<title>Invoice Generator · v1.7.6</title>
+<!-- v1.7.6 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2839,7 +2839,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Generator</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.5</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.6</div>
     </div>
   </div>
 
@@ -3978,7 +3978,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.5';
+const APP_VERSION = '1.7.6';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -15997,6 +15997,46 @@ pwVMore = function () {
 function p9OvPut(on) { document.querySelectorAll('.bn-sw').forEach(b => { b.setAttribute('aria-checked', on); b.querySelector('small').textContent = p9OvTxt(on); }); }
 function p9Ov() { const on = !p9OvOn(); pwOverlayToggle(on); p9OvPut(on ? p9OvOn() : false); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && PW_BR) p9OvPut(p9OvOn()); });
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.6 · update seperti Kitab LSC: isi aplikasi diperbarui dari Profile tanpa pasang apk
+//  versi.json dibuat oleh rebuild.py. Inti apk (1.0.N) hanya naik kalau bagian Android berubah.
+// ════════════════════════════════════════════════════════════════
+const P9U = { v: '', run: false, err: '' };
+const p9Newer = (a, b) => { const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number); for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); return false; };
+async function p9WebCheck() {
+  try { const r = await fetch('versi.json?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) { const v = String((await r.json()).v || ''); if (/^\d+\.\d+\.\d+$/.test(v)) P9U.v = v; } } catch (e) {}
+}
+const _p9UpdCheck = p7UpdCheck;
+p7UpdCheck = async function (force) {
+  if (!PW_BR) return;
+  const w = p9WebCheck(); await _p9UpdCheck(force); await w; p7UpdPaint();
+  if (force && !P7U.err && !p9Newer(P9U.v, APP_VERSION) && !(P7U.cur && P7U.new > P7U.cur)) toast('Sudah versi terbaru');
+};
+const _p9UpdPaint = p7UpdPaint;
+p7UpdPaint = function () {
+  _p9UpdPaint();
+  const box = document.getElementById('apkUpdate'); if (!box || !PW_BR) return;
+  const baru = p9Newer(P9U.v, APP_VERSION), { cur, new: nw, st } = P7U, err = (baru && P9U.err) || P7U.err, inti = cur ? `Inti apk 1.0.${cur}` : '';
+  if (st || (!cur && !baru)) return;
+  let t, s, b;
+  if (P9U.run) { t = 'Memperbarui aplikasi'; s = 'Sebentar, aplikasi akan terbuka ulang sendiri.'; b = ''; }
+  else if (baru) { t = `Versi ${P9U.v} tersedia`; s = `Terpasang ${APP_VERSION}. Tidak perlu pasang apk.`; b = '<button type="button" class="apk-btn on" onclick="p9WebGo()">Update sekarang</button>'; }
+  else if (nw > cur) { t = 'Inti apk baru tersedia'; s = `Terpasang 1.0.${cur}, terbaru 1.0.${nw}. Perlu dipasang sekali.`; b = '<button type="button" class="apk-btn on" onclick="p7UpdGo()">Update sekarang</button>'; }
+  else { t = `Versi ${APP_VERSION}`; s = (err ? '' : 'Sudah terbaru · ') + inti; b = '<button type="button" class="apk-btn" onclick="p7UpdCheck(true)">Cek pembaruan</button>'; }
+  if (baru) document.querySelectorAll('[data-tab="profile"]').forEach(x => x.classList.add('has-upd'));
+  box.innerHTML = `<div class="stat-section-title">Pembaruan aplikasi</div><div class="apk-card"><div><b>${t}</b><span>${s}</span>${err ? `<em>${pwE(err)}</em>` : ''}</div>${b}</div>`;
+};
+async function p9WebGo() {
+  P9U.run = true; P9U.err = ''; p7UpdPaint();
+  try {
+    const home = new URL('./', location.href.split(/[?#]/)[0]).href, r = await fetch(home, { cache: 'reload' });
+    if (!r.ok) throw new Error(r.status);
+    if (window.caches) { const c = await caches.open('im-v1'); await c.put(home, r.clone()); }
+    if (!(await r.text()).includes(`APP_VERSION = '${P9U.v}'`)) throw new Error('belum siap');
+    location.replace(home);
+  } catch (e) { P9U.run = false; P9U.err = 'Update belum bisa diambil. Coba lagi sebentar lagi.'; p7UpdPaint(); }
+}
 
 </script>
 </body>
