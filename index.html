@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <!-- Keamanan: daftar putih alamat yang boleh memuat skrip & data. Data invoice hanya boleh dikirim ke Supabase milik sendiri. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://stfvhqexiftkwszihaxf.supabase.co wss://stfvhqexiftkwszihaxf.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://api.github.com https://nominatim.openstreetmap.org https://stfvhqexiftkwszihaxf.supabase.co wss://stfvhqexiftkwszihaxf.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Invoice Maker · v1.7.11</title>
-<!-- v1.7.17 -->
+<!-- v1.7.18 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2912,6 +2912,8 @@ body:has(>.pw-sheet) .p10-snack,body.ds-v2:has(>.pw-sheet) .toast{top:calc(6px +
 @media(min-width:900px){.bn-e:not(.bn-sw){grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.p15-sk i{animation:none}}
 
+.p15-ai{margin-top:10px;padding:10px 12px;border-radius:14px;background:#F7F6F3;font:400 13.5px/1.45 var(--ds-font);color:var(--ds-ink)}.p15-ai b{display:block;margin-bottom:3px;font:600 12.5px var(--ds-font);color:var(--ds-mute)}.p15-ai span{display:block;overflow-wrap:anywhere}.p15-ai span+span{margin-top:3px}
+
 /* ══ v16 · tab Data ══ */
 #cost-view .page-wrap.d16-on>*:not(#d16){display:none!important}
 #d16{font-family:var(--ds-font);color:var(--ds-ink);padding-bottom:26px}
@@ -3057,7 +3059,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.17</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.18</div>
     </div>
   </div>
 
@@ -4202,7 +4204,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.17';
+const APP_VERSION = '1.7.18';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -17446,7 +17448,8 @@ function p14Mortar() {
 //  1. Catatanku: pengingat untuk diri sendiri, muncul di langkah kartu yang cocok, tidak pernah ikut terkirim
 //  2. Cek lokasi: tempel link/koordinat → alamat, kab/kec, dan ketinggian terisi sendiri
 //  3. Pesan ke Pak Bima menyesuaikan: link Maps ikut, dataran tinggi minta kesanggupan sopir
-//  Lebar jalan tidak ada datanya di peta, jadi selalu kamu yang menentukan. Jangan ditebak.
+//  Lebar jalan jarang ada di peta, jadi selalu kamu yang menentukan. Jangan ditebak.
+//  v1.7.18: titik dan alamat dibaca lewat Tanya Maps (layar Maps di apk, jembatan tanyaMaps/mapsHasil).
 // ════════════════════════════════════════════════════════════════
 P7_MERGE.push('catatan');
 
@@ -17526,7 +17529,10 @@ function p15Alamat(adm, a, kec) {
   const dsn = a.hamlet || a.neighbourhood || '', bersih = String(ds).replace(/^(desa|kelurahan)\s+/i, '');
   return [a.road && a.road + (a.house_number ? ' No. ' + a.house_number : ''), dsn && p15Nm(dsn) !== p15Nm(ds) && dsn, bersih && 'Desa/Kel. ' + bersih].filter(Boolean).join(', ');
 }
-const p15Tinggi = (l) => !!l && l.mdpl != null && (l.mdpl >= 500 || l.naik >= 60);
+const p15Nanjak = (l) => !!(l && l.ai && /^\W*ya\b/i.test(l.ai.menanjak || ''));
+const p15Tinggi = (l) => !!l && (l.mdpl != null && (l.mdpl >= 500 || l.naik >= 60) || p15Nanjak(l));
+const p15Sebut = (l) => l.mdpl >= 500 ? 'dataran tinggi' : l.mdpl != null && l.naik >= 60 ? 'daerah berbukit' : 'daerah yang jalannya menanjak';
+const p15Mdpl = (l) => l.mdpl == null ? '' : ` (±${l.mdpl} m)`;
 const p15Url = (l) => !l ? '' : l.lat != null && l.pas !== false ? `https://maps.google.com/?q=${l.lat},${l.lng}` : l.link || (l.lat != null ? `https://maps.google.com/?q=${l.lat},${l.lng}` : '');
 const p15Get = (id) => id === 'x' ? P15.tmp : (PWS.get('wa_contacts', id) || {}).lokasi || null;
 const p15Sempit = (id) => { const c = PWS.get('wa_contacts', id) || {}, l = c.lokasi; return (c.cara || 'kirim') !== 'loco' && !!l && l.lebar === 'sempit' && l.langsir !== 'ya'; };
@@ -17544,41 +17550,119 @@ function p15IsiWil(id, w) {
   if (!pre) pwCardSaveData(id, Object.assign(pwFormFromC(c), { kab: w.kab, kec: w.kec || '' }));
   if (!w.kec && c.kecamatan) PWS.save('wa_contacts', { id, kecamatan: null });
 }
-async function p15Cek(id, paksa) {
-  const I = p15E('p15In'), t = I ? I.value.trim() : '', b = p15Baca(t); if (P15.sibuk) return;
-  P15.galat[id] = ''; if (!t) { toast('Tempel link atau koordinatnya dulu', 'error'); if (I) I.focus(); return; }
-  if (!b) { P15.galat[id] = 'Itu bukan link Maps atau koordinat. Contoh koordinat: -7.6700, 112.5950'; return p15Paint(id); }
-  if (id !== 'x') PWS.save('wa_contacts', { id, maps_url: b.link || p15Url(b) });
-  if (b.link && I) I.value = b.link;
-  P15.sibuk = id; p15Paint(id); let r = null, e = '';
-  try {
-    if (!navigator.onLine) e = 'Tidak ada internet. Link sudah disimpan, tekan Cek lagi nanti.';
-    else {
-      const x = await Promise.race([_sb.functions.invoke('lokasi', { body: b }), new Promise((_, no) => setTimeout(() => no(new Error('lama')), 25000))]);
-      if (x.error) throw x.error; r = x.data;
-      if (r.galat) e = { 'bukan-maps': 'Itu bukan link Google Maps.', titik: 'Link ini tidak memuat titik lokasi. Buka di Maps, tahan di lokasinya, salin koordinatnya, lalu tempel di sini.', link: 'Link tidak bisa dibuka. Salin koordinatnya dari Maps, lalu tempel di sini.' }[r.galat] || 'Lokasi tidak bisa dicek.';
-    }
-  } catch (x) { console.warn('p15', x); e = 'Cek lokasi gagal. Link sudah disimpan, coba tekan Cek lagi.'; }
-  P15.sibuk = ''; P15.galat[id] = e;
-  if (e && b.lat != null && !p15Get(id)) p15Set(id, Object.assign({ at: pwNow() }, b)); // koordinat tetap berguna untuk link ke sopir
-  if (e) return p15Paint(id);
-  const w = p15Wil(r.adm, r.alamat), T = r.tinggi || {}, lm = p15Get(id) || {}, sama = lm.lat === r.lat && lm.lng === r.lng;
-  const l = { lat: r.lat, lng: r.lng, pas: r.pas, link: b.link || '', alamat: p15Alamat(r.adm, r.alamat, w.kec), kab: w.kab, kec: w.kec, yakin: w.yakin, luar: w.luar || false, ada: !!(r.alamat || r.adm), mdpl: T.mdpl ?? null, naik: T.naik ?? null, peta: (r.jalan || []).map(x => [x.nama, x.kelas, x.lebar]), lebar: sama ? lm.lebar || '' : '', langsir: sama ? lm.langsir || '' : '', at: pwNow() };
+// Tanya Maps: di apk dibuka lewat layar Maps di dalam aplikasi (WebView, akun Google sendiri), di laptop jawabannya ditempel.
+const P15_ISI = ['Desa', 'Kecamatan', 'Kabupaten', 'Jalan', 'Ketinggian', 'Menanjak', 'Lebar jalan'];
+const p15TanyaAi = (l) => `Lokasi: ${l ? l.lat + ', ' + l.lng : '{L}'}. Jawab persis dengan format ini, satu baris tiap isian, tanpa tambahan lain:\nDesa: ...\nKecamatan: ...\nKabupaten: ... (awali dengan Kab. atau Kota)\nJalan: ...\nKetinggian: ... mdpl\nMenanjak: ya atau tidak, lalu alasannya\nLebar jalan: cukup untuk truk (3 meter atau lebih), kurang dari 3 meter, atau tidak diketahui, lalu alasannya`;
+const p15TanyaUrl = (l) => `https://www.google.com/maps/@${l.lat},${l.lng},17z/data=!4m2!29m1!1b1`;
+/** Jawaban Tanya Maps → isian. null kalau bukan jawaban. */
+function p15Jawab(t) {
+  t = String(t || '').replace(/\*\*/g, ''); const i = [...t.matchAll(/Desa(?:\/Kel(?:urahan|\.)?)?\s*:\s*(?!\s*\.\.\.)/g)].pop(); if (!i) return null; t = t.slice(i.index);
+  const L = 'Desa(?:/Kel(?:urahan|\\.)?)?|Kecamatan|Kabupaten(?:/Kota)?|Jalan|Ketinggian|Menanjak|Lebar jalan', o = {};
+  P15_ISI.forEach(n => {
+    const m = t.match(new RegExp(`(?:^|[\\s•*-])${n === 'Desa' ? 'Desa(?:/Kel(?:urahan|\\.)?)?' : n === 'Kabupaten' ? 'Kabupaten(?:/Kota)?' : n}\\s*:\\s*([^\\n]*?)(?=\\s+(?:${L})\\s*:|\\n|$)`));
+    const v = m ? m[1].replace(/\s+/g, ' ').replace(/^\.\.\.$/, '').trim().slice(0, 300) : ''; o[n === 'Lebar jalan' ? 'lebar' : n.toLowerCase()] = /^(tidak (diketahui|ada|tersedia|tercantum)|-)\.?$/i.test(v) ? '' : v;
+  });
+  return o.kecamatan || o.kabupaten ? o : null;
+}
+/** Dijalankan apk berulang di halaman Google Maps (bukan di halaman login). Mandiri, tidak memakai apa pun dari aplikasi ini. */
+const P15_JS = function (Q, S) {
+  var M = {}, o = {}, W = window, D = document, u = location.href, N = '(-?\\d{1,3}\\.\\d+)'; try { M = JSON.parse(S) } catch (e) {}
+  var pul = function () { o.mem = JSON.stringify(M); return JSON.stringify(o) }, lihat = function (e) { return e.offsetWidth > 0 && !e.disabled };
+  if (M.link) { // link → titiknya dibaca dari alamat halaman
+    try { u = decodeURIComponent(u) } catch (e) {}
+    M.n = (M.n || 0) + 1; o.info = 'Membaca titik lokasi'; o.macet = 'Titiknya belum ketemu. Kalau tempatnya sudah tampil, tekan tempat itu di peta';
+    var a = u.match(new RegExp('!3d' + N + '!4d' + N + '(?!.*!3d)')) || u.match(new RegExp('(?:[?&](?:q|query|ll|destination|daddr|center)=(?:loc:)?|/(?:search|place)/)\\s*' + N + '\\s*,\\s*\\+?' + N)), pas = true;
+    if (!a && M.n > 14) { a = u.match(new RegExp('@' + N + ',' + N)); pas = false }
+    if (!a || !(+a[1] >= -11.5 && +a[1] <= 6.5 && +a[2] >= 94.5 && +a[2] <= 141.5)) return pul();
+    M.k = { lat: +(+a[1]).toFixed(6), lng: +(+a[2]).toFixed(6), pas: pas }; M.link = 0; M.salin = Q.replace('{L}', M.k.lat + ', ' + M.k.lng);
+    M.url = o.go = 'https://www.google.com/maps/@' + M.k.lat + ',' + M.k.lng + ',17z/data=!4m2!29m1!1b1'; return pul();
+  }
+  var tx = D.body ? D.body.innerText || '' : '', c = -1, r = /Desa(?:\/Kel(?:urahan|\.)?)?\s*:(?!\s*\.\.\.)/g, m; while ((m = r.exec(tx))) c = m.index;
+  if (c >= 0) { // jawaban dianggap utuh kalau baris terakhirnya ada dan tulisannya sudah tidak berubah
+    var j = tx.slice(c, c + 1800), p = j.match(/Lebar jalan\s*:\s*[^\n]{4,}/); if (p) j = j.slice(0, p.index + p[0].length); o.info = 'Membaca jawaban';
+    if (p && W.__imJ === j) { o.selesai = true; o.k = M.k; o.t = j; } W.__imJ = j; return pul();
+  }
+  if (M.kirim) { o.info = 'Menunggu jawaban Tanya Maps'; o.macet = 'Jawabannya belum muncul. Tekan Coba lagi, atau Buka di Chrome'; return pul() }
+  var T = [].filter.call(D.querySelectorAll('textarea'), function (e) { return lihat(e) && /pertanyaan|tanya|\bask|question/i.test((e.getAttribute('aria-label') || '') + ' ' + e.placeholder) })[0];
+  if (!T) { o.info = 'Membuka Tanya Maps'; o.macet = 'Tanya Maps belum muncul. Coba Masuk akun, atau Buka di Chrome'; return pul() }
+  var q = M.k ? Q.replace('{L}', M.k.lat + ', ' + M.k.lng) : Q; o.info = 'Mengirim pertanyaan';
+  if (T.value !== q) { T.focus(); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(T, q); T.dispatchEvent(new Event('input', { bubbles: true })); return pul() }
+  var b = null, e = T; for (var i = 0; i < 6 && e && !b; i++) { e = e.parentElement; b = e && [].filter.call(e.querySelectorAll('button'), function (x) { return lihat(x) && /kirim|send|submit/i.test(x.getAttribute('aria-label') || '') })[0] }
+  if (b) { M.kirim = 1; b.click() } else o.macet = 'Tekan tombol kirim di sebelah pertanyaannya';
+  return pul();
+};
+const p15Bisa = () => !!(PW_BR && typeof PW_BR.tanyaMaps === 'function');
+/** Buka layar Maps di apk. l = titik yang sudah ada, atau link kalau titiknya belum diketahui. */
+function p15Maps(id, l, link) {
+  const ada = l && l.lat != null, url = ada ? p15TanyaUrl(l) : link; if (!url) return false;
+  const I = p15E('p15In'), mem = ada ? { k: { lat: l.lat, lng: l.lng, pas: l.pas !== false }, url } : { link: 1 };
+  PW_BR.tanyaMaps(JSON.stringify({ id, url, q: ada ? p15TanyaAi(l) : p15TanyaAi(), js: String(P15_JS), mem: JSON.stringify(mem), salin: ada ? p15TanyaAi(l) : p15TanyaAi().replace(/^Lokasi: \{L\}\. /, 'Tempat yang sedang dibuka ini. ') })); if (I) I.blur(); return true;
+}
+/** Hasil layar Maps, diambil begitu halaman ini tampil lagi. */
+async function p15MapsHasil() {
+  if (!PW_BR || typeof PW_BR.mapsHasil !== 'function') return; const r = p10J(p10B('mapsHasil'), null); if (!r || !r.id) return;
+  const id = r.id, k = r.k, j = p15Jawab(r.t); if (id !== 'x' && !PWS.get('wa_contacts', id)) return;
+  if (!p15E('p15L')) { if (id === 'x') pwTool('ceklok', null); else pwCard(id); }
+  let l = p15Get(id); if (!l && !k) return;
+  if (k && (!l || l.lat !== k.lat || l.lng !== k.lng)) { P15.galat[id] = ''; await p15Titik(id, k, (l && l.link) || (PWS.get('wa_contacts', id) || {}).maps_url || '', j); return; }
+  if (j) p15Terap(id, Object.assign({}, l, { ai: Object.assign(j, { at: pwNow() }) }));
+  else if (!l.ai) { P15.galat[id] = 'Tanya Maps belum menjawab. Tekan Tanya Maps untuk mencoba lagi.'; p15Paint(id); }
+}
+/** Alamat dari OpenStreetMap, langsung dari HP. Satu permintaan tiap kali Cek ditekan. */
+async function p15Osm(k) {
+  try { const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${k.lat}&lon=${k.lng}&zoom=18&addressdetails=1&accept-language=id`, { signal: AbortSignal.timeout(7000), credentials: 'omit' }); return r.ok ? (await r.json()).address || null : null; }
+  catch (e) { return null; }
+}
+const p15Fn = async (b) => { const x = await Promise.race([_sb.functions.invoke('lokasi', { body: b }), new Promise((_, no) => setTimeout(() => no(new Error('lama')), 25000))]); if (x.error) throw x.error; return x.data; };
+/** Titik sudah pasti → ketinggian + alamat, lalu simpan. */
+async function p15Titik(id, k, link, ai) {
+  P15.sibuk = id; p15Paint(id); const lm = p15Get(id) || {}, sama = lm.lat === k.lat && lm.lng === k.lng;
+  const [T, a] = await Promise.all([k.tinggi ? k.tinggi : p15Fn({ lat: k.lat, lng: k.lng }).then(r => r.tinggi).catch(() => null), p15Osm(k)]);
+  P15.sibuk = '';
+  const l = { lat: k.lat, lng: k.lng, pas: k.pas !== false, link: link || '', osm: a || (sama && lm.osm) || null, ai: ai ? Object.assign(ai, { at: pwNow() }) : sama ? lm.ai || null : null, mdpl: (T || {}).mdpl ?? (sama ? lm.mdpl ?? null : null), naik: (T || {}).naik ?? (sama ? lm.naik ?? null : null), lebar: sama ? lm.lebar || '' : '', langsir: sama ? lm.langsir || '' : '', at: pwNow() };
+  p15Terap(id, l); return l;
+}
+/** Gabungkan jawaban Tanya Maps dan OpenStreetMap jadi alamat + kab/kec, simpan, dan isi kartunya. */
+function p15Terap(id, l) {
+  const lm = p15Get(id) || {}, j = l.ai, wo = p15Wil({}, l.osm), wa = j ? p15Wil({ 5: j.kabupaten, 6: j.kecamatan }, {}) : null;
+  const w = wa && wa.kec ? Object.assign(wa, { yakin: true }) : wo.kec ? wo : wa && wa.kab ? wa : wo, ds = j && String(j.desa).replace(/^(desa|kelurahan|kel\.|kel)\s+/i, '').replace(/\s*\(.*$/, '');
+  const jl = j && String(j.jalan).replace(/\s*\(.*$/, '').slice(0, 70).trim();
+  Object.assign(l, { kab: w.kab, kec: w.kec, yakin: w.yakin, luar: !w.kab && !!(wo.luar || j && j.kabupaten), ada: !!(l.osm || j), beda: wa && wa.kec && wo.kec && wo.yakin && wa.kec !== wo.kec ? wo.kec : '', alamat: j ? [jl, ds && 'Desa/Kel. ' + ds].filter(Boolean).join(', ') : p15Alamat({}, l.osm, w.kec) });
   if (id === 'x') { P15.tmp = l; return p15Paint(id); }
   const c = PWS.get('wa_contacts', id); if (!c) return;
   const up = { id, lokasi: l, maps_url: p15Url(l) }; if (l.alamat && (!c.alamat || c.alamat === lm.alamat)) up.alamat = l.alamat;
-  PWS.save('wa_contacts', up); p15IsiWil(id, w); p15Paint(id); p10Soft(id);
-  toast(w.kec ? 'Alamat terisi dari Maps' : 'Titik ketemu, lengkapi kecamatannya', w.kec ? undefined : 'error');
+  PWS.save('wa_contacts', up); if (w.kab !== lm.kab || w.kec !== lm.kec || !c.kecamatan) p15IsiWil(id, w); p15Paint(id); p10Soft(id);
+  if (w.kec) toast('Alamat terisi dari Maps');
+}
+async function p15Cek(id) {
+  const I = p15E('p15In'), t = I ? (I._utuh || I.value).trim() : '', j = p15Jawab(t), l0 = p15Get(id); if (I) I._utuh = ''; if (P15.sibuk) return;
+  P15.galat[id] = ''; if (!t) { toast('Tempel link atau koordinatnya dulu', 'error'); if (I) I.focus(); return; }
+  if (j) { // jawaban Tanya Maps yang disalin dari browser
+    if (!l0 || l0.lat == null) { P15.galat[id] = 'Tempel link atau koordinatnya dulu, baru jawaban Tanya Maps.'; return p15Paint(id); }
+    I.value = l0.link || p15Url(l0); return p15Terap(id, Object.assign({}, l0, { ai: Object.assign(j, { at: pwNow() }) }));
+  }
+  const b = p15Baca(t);
+  if (!b) { P15.galat[id] = 'Itu bukan link Maps atau koordinat. Contoh koordinat: -7.6700, 112.5950'; return p15Paint(id); }
+  if (id !== 'x') PWS.save('wa_contacts', { id, maps_url: b.link || p15Url(b) });
+  if (b.link && I) I.value = b.link;
+  if (!navigator.onLine) { P15.galat[id] = 'Tidak ada internet. Link sudah disimpan, tekan Cek lagi nanti.'; if (b.lat != null && !l0) p15Set(id, Object.assign({ at: pwNow() }, b)); return p15Paint(id); }
+  P15.sibuk = id; p15Paint(id); let r = null, e = '';
+  try { r = await p15Fn(b); if (r.galat) e = r.galat; } catch (x) { console.warn('p15', x); e = 'gagal'; }
+  P15.sibuk = '';
+  // titik belum ketemu: di apk linknya dibuka di layar Maps, titiknya dibaca dari sana
+  if (e && b.link && e !== 'bukan-maps' && p15Bisa()) { p15Paint(id); p15Maps(id, null, b.link); return; }
+  if (e && b.lat == null) { P15.galat[id] = { 'bukan-maps': 'Itu bukan link Google Maps.', titik: 'Link ini tidak memuat titik lokasi. Buka di Maps, tahan di lokasinya, salin koordinatnya, lalu tempel di sini.', link: 'Link tidak bisa dibuka. Salin koordinatnya dari Maps, lalu tempel di sini.' }[e] || 'Cek lokasi gagal. Link sudah disimpan, coba tekan Cek lagi.'; return p15Paint(id); }
+  const l = await p15Titik(id, e ? b : r, b.link);
+  if (p15Bisa() && !l.ai) p15Maps(id, l);
 }
 const p15Buka = (u) => window.open(u, '_blank', 'noopener');
 function p15Lihat(id, k) {
   const l = p15Get(id), p = `${l.lat}%2C${l.lng}`;
   p15Buka(k === 'sat' ? `https://www.google.com/maps/@?api=1&map_action=map&center=${p}&zoom=19&basemap=satellite` : k === 'sv' ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p}` : `https://www.google.com/maps/search/?api=1&query=${p}`);
 }
-const p15TanyaAi = (l) => `Apa alamat lengkap titik ${l.lat}, ${l.lng}, termasuk desa, kecamatan, dan kabupatennya? Apakah daerah itu dataran tinggi atau jalannya menanjak? Apakah lebar jalan menuju ke sana kira-kira 3 meter atau lebih, supaya bisa dimasuki truk?`;
 function p15Ai(id) {
-  const l = p15Get(id), t = p15TanyaAi(l); if (PW_BR && PW_BR.copy) PW_BR.copy(t); else pwCopyText(t);
-  toast('Pertanyaan disalin. Di Maps, buka Tanya Maps lalu tempel'); setTimeout(() => p15Lihat(id, ''), 900);
+  const l = p15Get(id); if (p15Bisa()) return p15Maps(id, l);
+  pwCopyText(p15TanyaAi(l)); toast('Pertanyaan disalin. Tempel di Tanya Maps, lalu salin jawabannya ke kolom lokasi'); setTimeout(() => p15Buka(p15TanyaUrl(l)), 900);
 }
 function p15Prospek(id, k) {
   const c = PWS.get('wa_contacts', id); if (!pw6PhOk(c.phone)) { toast('Isi nomor WA prospek dulu', 'error'); const i = document.getElementById('cdPh'); if (i) i.focus(); return; }
@@ -17587,21 +17671,21 @@ function p15Prospek(id, k) {
 }
 function p15Hasil(id, l) {
   const cid = id !== 'x', tg = p15Tinggi(l), B = (k, v, t) => `<button type="button" class="${(l[k] || '') === v ? 'on' : ''}" aria-pressed="${(l[k] || '') === v}" onclick="p15Set('${id}',{${k}:'${v}'})">${t}</button>`;
-  const lbr = (l.peta || []).map(x => x[2]).filter(Boolean), setapak = (l.peta || []).length && l.peta.every(x => /path|footway|track|steps|cycleway/.test(x[1]));
+  const ai = l.ai, besar = (t) => t[0].toUpperCase() + t.slice(1);
   const judul = [l.alamat, l.kec && 'Kec. ' + l.kec, l.kab].filter(Boolean).join(', ');
   const naik = l.naik == null ? '' : l.naik >= 60 ? `tanahnya naik turun ±${l.naik} m dalam radius 1 km` : l.naik >= 25 ? `sedikit bergelombang` : 'sekitarnya landai';
   return `<div class="p15-r">
     <p class="p15-a">${judul ? pwE(judul) : l.luar ? 'Di luar Jawa Timur' : `Titik ${l.lat}, ${l.lng}`}</p>
     ${l.pas === false ? '<p class="p15-w">Titiknya perkiraan, karena link ini tidak menyebut koordinat pasti. Cocokkan dulu di Maps.</p>' : ''}
-    ${l.luar ? '<p class="p15-w">Lokasi ini di luar Jawa Timur, jadi kab/kec tidak terisi.</p>' : !l.ada ? '<p class="p15-w">Alamatnya belum terbaca. Tekan Cek lagi, atau pilih kab/kec sendiri di bawah.</p>' : !l.kec ? '<p class="p15-w">Kecamatannya belum terbaca. Pilih sendiri di bawah.</p>' : !l.yakin ? '<p class="p15-w">Kecamatannya disimpulkan dari nama desa. Cocokkan dulu.</p>' : ''}
-    ${l.mdpl == null ? '<p class="p15-t">Ketinggian belum terbaca.</p>' : tg ? `<p class="p15-w"><b>${l.mdpl >= 500 ? 'Dataran tinggi' : 'Daerah berbukit'}, ±${l.mdpl} m.</b> ${naik[0].toUpperCase() + naik.slice(1)}. Tanyakan kesanggupan sopir ke Pak Bima.${cid ? ' Pesannya sudah disesuaikan.' : ''}</p>` : `<p class="p15-t">Ketinggian ±${l.mdpl} m, ${naik}.</p>`}
+    ${l.luar ? '<p class="p15-w">Lokasi ini di luar Jawa Timur, jadi kab/kec tidak terisi.</p>' : !l.ada ? `<p class="p15-w">Alamatnya belum terbaca. Tekan Tanya Maps, atau pilih kab/kec sendiri${cid ? ' di bawah' : ''}.</p>` : !l.kec ? '<p class="p15-w">Kecamatannya belum terbaca. Pilih sendiri di bawah.</p>' : l.beda ? `<p class="p15-w">OpenStreetMap menyebut Kec. ${pwE(l.beda)}, berbeda dengan Tanya Maps. Cocokkan dulu.</p>` : !l.yakin ? '<p class="p15-w">Kecamatannya disimpulkan dari nama desa. Cocokkan dulu.</p>' : ''}
+    ${tg ? `<p class="p15-w"><b>${besar(p15Sebut(l))}${l.mdpl == null ? '' : `, ±${l.mdpl} m`}.</b> ${naik && l.naik >= 25 ? besar(naik) + '. ' : ''}Tanyakan kesanggupan sopir ke Pak Bima.${cid ? ' Pesannya sudah disesuaikan.' : ''}</p>` : l.mdpl == null ? '<p class="p15-t">Ketinggian belum terbaca.</p>' : `<p class="p15-t">Ketinggian ±${l.mdpl} m, ${naik}.</p>`}
+    ${ai && (ai.menanjak || ai.lebar) ? `<div class="p15-ai"><b>Kata Tanya Maps</b>${ai.menanjak ? `<span>Menanjak: ${pwE(ai.menanjak)}</span>` : ''}<span>Lebar jalan: ${pwE(ai.lebar || 'tidak diketahui')}</span></div>` : ''}
     <div class="p15-g"><span>Lebar jalan masuk</span><div class="p15-s">${B('lebar', 'cukup', '3 m atau lebih')}${B('lebar', 'sempit', 'Kurang dari 3 m')}</div></div>
-    ${lbr.length ? `<p class="p15-t">Peta mencatat lebar ${pwNum(Math.min(...lbr), 1)} m di dekat titik. Tetap cocokkan.</p>` : setapak ? '<p class="p15-w">Di dekat titik ini peta hanya mencatat jalan setapak atau jalan tanah.</p>' : ''}
-    ${!l.lebar ? '<p class="p15-t">Lebar jalan tidak ada di data peta. Lihat dulu, atau tanya.</p>' : ''}
+    ${!l.lebar ? '<p class="p15-t">Peta jarang mencatat lebar jalan. Lihat dulu atau tanya prospek, lalu pilih.</p>' : ''}
     ${l.lebar === 'sempit' ? `<div class="p15-g"><span>Mau bayar langsir?</span><div class="p15-s">${B('langsir', 'ya', 'Mau')}${B('langsir', 'tidak', 'Tidak')}</div></div>${l.langsir === 'ya' ? '<p class="p15-t">Bata diturunkan di jalan yang cukup lebar, lalu dilangsir.</p>' : '<p class="p15-w"><b>Truk tidak bisa masuk.</b> Hanya bisa lanjut kalau prospek mau bayar langsir.</p>'}` : ''}
-    <div class="p15-b"><button type="button" onclick="p15Lihat('${id}','sat')">Satelit</button><button type="button" onclick="p15Lihat('${id}','sv')">Street View</button><button type="button" onclick="p15Ai('${id}')">Tanya AI Maps</button>${cid ? `<button type="button" onclick="p15Prospek('${id}','lebar')">Tanya prospek</button>` : ''}</div>
+    <div class="p15-b"><button type="button" onclick="p15Lihat('${id}','sat')">Satelit</button><button type="button" onclick="p15Lihat('${id}','sv')">Street View</button><button type="button" onclick="p15Ai('${id}')">${ai ? 'Tanya Maps lagi' : 'Tanya Maps'}</button>${cid ? `<button type="button" onclick="p15Prospek('${id}','lebar')">Tanya prospek</button>` : ''}</div>
     ${cid ? pwF('Alamat di invoice', `<textarea id="p15Al" rows="2" placeholder="Desa/dusun, RT/RW, patokan">${pwE((PWS.get('wa_contacts', id) || {}).alamat || '')}</textarea>`) : `<button type="button" class="pw-btn ink block" style="margin-top:12px" onclick="p15Jadi()">Jadikan kartu prospek</button>`}
-    <p class="p15-c">Alamat © OpenStreetMap, ketinggian dari Terrain Tiles</p></div>`;
+    <p class="p15-c">Alamat dari ${[ai && 'Tanya Maps (AI, bisa keliru)', l.osm && '© OpenStreetMap'].filter(Boolean).join(' dan ') || 'isianmu'}, ketinggian dari Terrain Tiles</p></div>`;
 }
 function p15Paint(id) {
   const W = p15E('p15L'); if (!W || W.dataset.id !== id) return;
@@ -17621,7 +17705,11 @@ function p15Ikat(id) {
   });
   W.addEventListener('change', e => { e.stopPropagation(); if (e.target.id === 'p15Al') { clearTimeout(t); PWS.save('wa_contacts', { id, alamat: e.target.value.trim() || null }); } });
   I.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); I.blur(); p15Cek(id); } });
-  I.addEventListener('paste', () => setTimeout(() => { if (p15Baca(I.value)) { I.blur(); p15Cek(id); } }, 0));
+  I.addEventListener('paste', (e) => {
+    const t = (e.clipboardData && e.clipboardData.getData('text')) || ''; I._utuh = p15Jawab(t) ? t : '';
+    setTimeout(() => { if (I._utuh || p15Baca(I.value)) { I.blur(); p15Cek(id); } }, 0);
+  });
+  I.addEventListener('input', (e) => { if (e.inputType !== 'insertFromPaste') I._utuh = ''; });
   I.addEventListener('focus', () => { if (I.value) I.select(); });
 }
 /** Hasil dari menu Alat dijadikan kartu. */
@@ -17629,6 +17717,7 @@ function p15Jadi() {
   const l = P15.tmp; if (!l) return; p10New(true); const id = PW.draft.id;
   PWS.save('wa_contacts', { id, lokasi: l, maps_url: p15Url(l), alamat: l.alamat || null, kabupaten: l.kab || null, kecamatan: l.kec || null }); P15.tmp = null; pwCard(id);
 }
+const _p15Izin = p10Izin; p10Izin = function () { p15MapsHasil(); return _p15Izin.apply(this, arguments); };
 PW_TOOLS.ceklok = ['Cek lokasi', 'pin'];
 PWT.ceklok = function () { P15.tmp = null; P15.galat.x = ''; return ['Cek lokasi', `<p class="pw-note" style="margin-top:0">Untuk mengecek alamat, ketinggian, dan jalan sebelum ada kartunya.</p>${p15Blok('x')}`, () => p15Ikat('x')]; };
 // halaman pembeli: "Lokasi & akses truk" memakai pengecekan yang sama
@@ -17650,12 +17739,12 @@ const p15Jalan = (l) => l.lebar === 'cukup' ? 'Jalan masuk 3 m atau lebih.' : l.
 const _p15Msg = pwBimaMsg;
 pwBimaMsg = function (o) {
   const m = _p15Msg.apply(this, arguments), l = o && o.lokasi; if (!l || o.cara === 'loco' || !p15Url(l)) return m;
-  const t = p15Tinggi(l) ? `Lokasinya ${l.mdpl >= 500 ? 'dataran tinggi' : 'daerah berbukit'} (±${l.mdpl} m), kemungkinan jalannya menanjak. Tolong dicek dulu ya pak, pastikan sopirnya mau kirim ke sana.` : '';
+  const t = p15Tinggi(l) ? `Lokasinya ${p15Sebut(l)}${p15Mdpl(l)}${/menanjak/.test(p15Sebut(l)) ? '' : ', kemungkinan jalannya menanjak'}. Tolong dicek dulu ya pak, pastikan sopirnya mau kirim ke sana.` : '';
   return [m, [t, p15Jalan(l)].filter(Boolean).join('\n'), 'Lokasi: ' + p15Url(l)].filter(Boolean).join('\n\n');
 };
 function p15PO(txt, c) {
   const l = c && c.lokasi; if (!l || !p15Url(l) || !/^Alamat : /m.test(txt) || /^Lokasi : /m.test(txt)) return txt;
-  const x = ['Lokasi : ' + p15Url(l), p15Tinggi(l) && `Catatan : ${l.mdpl >= 500 ? 'dataran tinggi' : 'daerah berbukit'}, pastikan sopirnya sanggup`, p15Jalan(l) && 'Akses : ' + p15Jalan(l).replace(/\.$/, '').replace(/^Jalan masuk/, 'jalan masuk')].filter(Boolean).join('\n');
+  const x = ['Lokasi : ' + p15Url(l), p15Tinggi(l) && `Catatan : ${p15Sebut(l)}, pastikan sopirnya sanggup`, p15Jalan(l) && 'Akses : ' + p15Jalan(l).replace(/\.$/, '').replace(/^Jalan masuk/, 'jalan masuk')].filter(Boolean).join('\n');
   return txt.replace(/^No\. Telp :/m, (s) => x + '\n' + s);
 }
 const _p15PO = pwPO, _p15POC = pwPOFromContact;

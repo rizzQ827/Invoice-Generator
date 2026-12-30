@@ -14,6 +14,6 @@ Deno.serve(async (req: Request) => {
   const isi = { link: b.link ? String(b.link).slice(0, 2000) : null, lat: b.lat, lng: b.lng }, k = JSON.stringify(isi);
   if (ingat.has(k)) return J(ingat.get(k));
   const r = await cek(isi) as Record<string, unknown>;
-  if (r.alamat && r.adm && r.tinggi) { if (ingat.size > 200) ingat.clear(); ingat.set(k, r); }
+  if (r.tinggi) { if (ingat.size > 200) ingat.clear(); ingat.set(k, r); }
   return J(r);
 });

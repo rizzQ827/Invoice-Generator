@@ -51,6 +51,13 @@
             android:taskAffinity=""
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
             android:theme="@style/Tembus" />
+        <activity
+            android:name=".MapsActivity"
+            android:exported="false"
+            android:label="Tanya Maps"
+            android:taskAffinity="com.bricon.pendamping.maps"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
+            android:windowSoftInputMode="adjustResize" />
         <service
             android:name=".OverlayService"
             android:exported="false"

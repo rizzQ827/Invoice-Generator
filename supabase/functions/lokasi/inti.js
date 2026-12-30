@@ -1,5 +1,4 @@
-// Cek lokasi: link/koordinat Maps → koordinat, alamat, ketinggian, jalan yang tercatat di peta.
-// Tidak pernah menebak lebar jalan: "lebar" hanya diisi kalau peta memang mencatatnya.
+// Cek lokasi: link/koordinat Maps → koordinat + ketinggian. Alamat diambil aplikasi sendiri (Tanya Maps dan OpenStreetMap).
 const UA = 'invoice-maker-app/1.0';
 const HOST = /^(maps\.app\.goo\.gl|goo\.gl|(www\.|maps\.|consent\.)?google\.(com|co\.id))$/;
 const num = '(-?\\d{1,3}\\.\\d+)';
@@ -15,12 +14,6 @@ export function dariUrl(u) {
   const at = s.match(new RegExp('@' + num + ',' + num)); if (at) { const k = sah(at[1], at[2]); if (k) return { ...k, pas: false }; }
   return null;
 }
-export function dariHalaman(t) {
-  const s = String(t).slice(0, 600000).replace(/\\u003d/g, '=').replace(/\\u0026|&amp;/g, '&');
-  const m = s.match(/!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/); if (m) { const k = sah(m[1], m[2]); if (k) return { ...k, pas: true }; }
-  const c = s.match(/[?&](?:center|markers)=(-?\d{1,3}\.\d+)(?:%2C|,)(-?\d{1,3}\.\d+)/i); if (c) { const k = sah(c[1], c[2]); if (k) return { ...k, pas: false }; }
-  return null;
-}
 const ambil = (f, u, o = {}, ms = 7000) => f(u, { ...o, signal: AbortSignal.timeout(ms), headers: { 'user-agent': UA, 'accept-language': 'id', ...(o.headers || {}) } });
 
 /** Buka link pendek. Hanya alamat Google yang boleh dibuka. */
@@ -33,7 +26,7 @@ export async function bukaLink(link, f = fetch) {
     const k = dariUrl(u.href); if (k && k.pas) return k;
     const r = await ambil(f, u.href, { redirect: 'manual' }), ke = r.headers.get('location');
     if (r.status >= 300 && r.status < 400 && ke) { u = new URL(ke, u); continue; }
-    return (r.ok && dariHalaman(await r.text())) || k || null;
+    return k || null; // isi halamannya tidak dipakai: titik tengahnya ikut lokasi server, bukan tempatnya
   }
   return null;
 }
@@ -70,24 +63,11 @@ export async function tinggi(lat, lng, f = fetch) {
   return { mdpl: Math.round(g(gx, gy)), naik: Math.round(v[Math.floor(v.length * .95)] - v[Math.floor(v.length * .05)]) };
 }
 
-// ── ALAMAT + JALAN: OpenStreetMap ──
-export async function alamat(lat, lng, f = fetch) {
-  const r = await ambil(f, `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1&accept-language=id`);
-  if (!r.ok) throw new Error('alamat ' + r.status); const j = await r.json(); if (!j.address) throw new Error('alamat kosong'); return j.address;
-}
-export async function wilayah(lat, lng, f = fetch) {
-  const q = `[out:json][timeout:8];is_in(${lat},${lng})->.a;area.a["boundary"="administrative"];out tags;way(around:60,${lat},${lng})["highway"];out tags;`;
-  const r = await ambil(f, 'https://overpass-api.de/api/interpreter', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) }, 9000);
-  if (!r.ok) throw new Error('wilayah ' + r.status); const e = (await r.json()).elements || [], adm = {};
-  e.filter((x) => x.type === 'area').forEach((x) => { const t = x.tags || {}; if (t.admin_level && t.name) adm[t.admin_level] = t.name; });
-  return { adm, jalan: e.filter((x) => x.type === 'way').slice(0, 8).map((x) => ({ nama: x.tags.name || '', kelas: x.tags.highway, lebar: parseFloat(String(x.tags.width || '').replace(',', '.')) || null })) };
-}
 export async function cek(b, f = fetch) {
   let k = b && b.lat != null ? sah(b.lat, b.lng) : null; if (k) k.pas = b.pas !== false;
   if (!k && b && b.link) k = dariUrl(b.link) || null;
   if ((!k || !k.pas) && b && b.link) { try { k = await bukaLink(b.link, f) || k; } catch (e) { if (!k) return { galat: e.message === 'bukan-maps' || e instanceof TypeError && /URL/.test(e.message) ? 'bukan-maps' : 'link' }; } }
   if (!k) return { galat: 'titik' };
-  const [a, w, t] = await Promise.allSettled([alamat(k.lat, k.lng, f), wilayah(k.lat, k.lng, f), tinggi(k.lat, k.lng, f)]);
-  [a, w, t].forEach((x) => x.status === 'rejected' && console.warn(String(x.reason)));
-  return { ...k, alamat: a.value || null, adm: w.value ? w.value.adm : null, jalan: w.value ? w.value.jalan : null, tinggi: t.value || null };
+  const t = await tinggi(k.lat, k.lng, f).catch((x) => { console.warn(String(x)); return null; });
+  return { ...k, tinggi: t };
 }

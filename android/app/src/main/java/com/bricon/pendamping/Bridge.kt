@@ -205,6 +205,15 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     }
     @JavascriptInterface fun kontakHasil(): String = PilihActivity.ambil()
 
+    /** Buka Tanya Maps. cfg = {id, url, q, js, mem, salin}. Hasilnya diambil lewat mapsHasil(). */
+    @JavascriptInterface fun tanyaMaps(cfg: String) {
+        main.post {
+            panel?.hidePanel(true); MapsActivity.ambil()
+            try { ctx.startActivity(Intent(ctx, MapsActivity::class.java).putExtra("cfg", cfg).putExtra("panel", panel != null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+        }
+    }
+    @JavascriptInterface fun mapsHasil(): String = MapsActivity.ambil()
+
     /** Nomor HP yang baru disalin (misalnya dari info kontak WhatsApp). */
     @JavascriptInterface fun nomorSalin(): String {
         var out = ""; val l = CountDownLatch(1)
