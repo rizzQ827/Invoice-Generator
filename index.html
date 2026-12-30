@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Maker · v1.7.19</title>
-<!-- v1.7.19 -->
+<title>Invoice Maker · v1.7.20</title>
+<!-- v1.7.20 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2979,6 +2979,19 @@ body.ds-v2 .cost-modal .cp-checkline{background:#fff;border-color:var(--ds-line)
 .p7-bar i{width:60px;height:60px;border-radius:50%;place-items:center;background:#fff;border:1px solid var(--ds-line)}
 .p7-bar .ink i{background:var(--ds-ink);border-color:var(--ds-ink);color:#fff}.p7-bar svg{width:25px;height:25px}
 .p7-bar button:focus-visible{outline:2px solid var(--ds-ink);outline-offset:2px}
+/* kartu History: nota sobek */
+body.ds-v2 .history-card.hc3{overflow:visible!important;background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 1px 2px rgba(60,48,24,.14))}
+.hc3 .hc-bd,.hc3 .hc-ft{--n:9px;position:relative;background:#fff}
+.hc3 .hc-bd{border-radius:22px 22px 0 0;min-height:114px;padding:16px 4px 18px 18px;-webkit-mask:radial-gradient(circle var(--n) at 0 100%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 100%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle var(--n) at 0 100%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 100%,#0000 96%,#000) right/51% 100% no-repeat}
+.hc3 .hc-ft{border-radius:0 0 22px 22px;padding:15px 18px 16px;gap:5px 10px;-webkit-mask:radial-gradient(circle var(--n) at 0 0,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 0,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle var(--n) at 0 0,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle var(--n) at 100% 0,#0000 96%,#000) right/51% 100% no-repeat}
+.hc3 .hc-ft::before{content:"";position:absolute;left:18px;right:18px;top:-1px;border-top:2px dashed rgba(23,23,26,.17)}
+.hc3 .hc-g{position:relative}.hc3 .hc-g .hc-no{margin-bottom:5px;font:600 13px/1.25 var(--ds-font);font-variant-numeric:tabular-nums;color:var(--hc-c,var(--ds-ink));overflow-wrap:anywhere}
+body.ds-v2 .history-card[data-brand="grandel"].hc3 .hc-no{color:#8d6508}
+.hc3 .hc-ft strong{font-size:20px;color:var(--ds-ink)}body.ds-v2 .history-card[data-brand="grandel"].hc3 .hc-ft strong{color:var(--ds-ink)}
+body.ds-v2 .hc3 .history-card-delete{position:relative;margin:-8px 0 0;background:none!important;border:0!important;color:#77756e!important}
+body.ds-v2 .hc3 .history-profit-chip{background:#e8f5ec!important}body.ds-v2 .hc3 .history-profit-chip.neg{background:#fbe4e1!important}body.ds-v2 .hc3 .history-profit-chip.none{background:#fdeed0!important}
+body.ds-v2 .hc3 .hc-bd>.hc-wm{position:absolute;top:auto;right:18px;bottom:16px;width:72px;height:43px;opacity:.16;color:var(--hc-c)}
+.hc3 .hc-g p{padding-right:42px;-webkit-line-clamp:3}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -3065,7 +3078,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.19</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.20</div>
     </div>
   </div>
 
@@ -4210,7 +4223,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.19';
+const APP_VERSION = '1.7.20';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -17948,6 +17961,22 @@ p9Inks = function () { const r = _p16Inks.apply(this, arguments); if (p16On() &&
 const _p16Lbl = pwCostLabels;
 pwCostLabels = function () { const r = _p16Lbl.apply(this, arguments), x = document.querySelector('#cost-view>header .min-w-0'); if (x && p16On()) { x.children[0].textContent = 'Data'; x.children[1].textContent = 'Modal dan ulasan pembeli'; } return r; };
 try { if (localStorage.getItem('d16_tab') === 'ulasan') P16.v = 'ulasan'; } catch (e) {}
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.20 · kartu History bentuk nota sobek (pilihan Reyhan). Isi dan tombolnya dari hc2, hanya disusun ulang
+// ════════════════════════════════════════════════════════════════
+const _p16Hist = renderHistory;
+renderHistory = function () {
+  const r = _p16Hist.apply(this, arguments);
+  document.querySelectorAll('#history-grid .history-card.hc2:not(.hc3)').forEach(c => {
+    const bd = c.querySelector('.hc-bd'), ft = c.querySelector('.hc-ft'), wm = c.querySelector('.hc-wm'); if (!bd || !ft) return;
+    const tgl = bd.querySelector('small'), no = ft.querySelector(':scope>small'), dot = ft.querySelector('.sync-dot');
+    c.classList.add('hc3'); no.className = 'hc-no'; tgl.className = 'hc-tg';
+    bd.querySelector('.hc-g').prepend(no); ft.prepend(tgl, dot);
+    if (wm) { wm.setAttribute('viewBox', '0.6 5.2 22.8 13.6'); bd.prepend(wm); }   // dipotong pas di tepi gambar supaya bisa disejajarkan
+  });
+  return r;
+};
 
 </script>
 </body>
