@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Maker · v1.7.21</title>
-<!-- v1.7.21 -->
+<title>Invoice Maker · v1.7.22</title>
+<!-- v1.7.22 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2344,7 +2344,7 @@ body.ds-v2 .stat-filters select{font-family:var(--ds-font)}
 @media(max-width:520px){.pw-seg button{padding:0 9px;font-size:13px}}
 /* panel mini (apk: tab melayang) */
 body.pw-mini{background:var(--ds-paper)!important;overflow:auto}
-body.pw-mini>*:not(#pwMini):not(.pw-sheet):not(.pw-pick):not(.cd-drop):not(.p10-snack):not(.toast):not(#splash-overlay):not(script):not(style){display:none!important}
+body.pw-mini>*:not(#pwMini):not(.pw-sheet):not(.pw-pick):not(.cd-drop):not(.g17):not(.p10-snack):not(.toast):not(#splash-overlay):not(script):not(style){display:none!important}
 #pwMini{display:none;padding:10px 16px 28px;max-width:640px;margin:0 auto}
 body.pw-mini #pwMini{display:block}
 .pwm-top{display:flex;align-items:center;gap:10px;position:sticky;top:0;background:var(--ds-paper);padding:6px 0 10px;z-index:3}
@@ -2993,6 +2993,19 @@ body.ds-v2 .hc3 .history-profit-chip{background:#e8f5ec!important}body.ds-v2 .hc
 body.ds-v2 .hc3 .hc-bd>.hc-wm{position:absolute;top:auto;right:18px;bottom:16px;width:72px;height:43px;opacity:.16;color:var(--hc-c)}
 .hc3 .hc-g p{padding-right:42px;-webkit-line-clamp:3}
 
+/* ══ v17 · titik geser kartu prospek + tempat sampah ══ */
+.g17-t{flex:none;width:44px;height:44px;margin:-6px -10px -6px -8px;padding:0;border:0;border-radius:14px;background:none;color:#8b897f;display:grid;place-items:center;cursor:grab;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.g17-t svg{width:12px;height:20px;fill:currentColor}.g17-t:active{cursor:grabbing;color:var(--ds-ink);background:var(--ds-paper)}.g17-t:focus-visible{outline:2px solid var(--ds-ink);outline-offset:-4px}
+@media(hover:hover){.g17-t:hover{color:var(--ds-ink);background:var(--ds-paper)}}
+.g17{position:fixed;inset:0;z-index:1330;pointer-events:none;font-family:var(--ds-font)}
+.g17-s{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 32px));height:76px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:24px;border:2px dashed #c9867d;background:#fdf0ee;color:#9b2216;transform:translate(-50%,130%);opacity:0;transition:transform .22s var(--ds-out),opacity .18s,background-color .15s,color .15s}
+.g17.on .g17-s{transform:translate(-50%,0);opacity:1}.g17-s b{font:600 14.5px/1.2 var(--ds-font)}.g17-s svg{width:22px;height:22px}
+.g17-s.on{background:#c0291b;border-color:#c0291b;border-style:solid;color:#fff}.g17.on .g17-s.on{transform:translate(-50%,0) scale(1.04)}
+.cd-row.g17-k{position:absolute;margin:0;transition:opacity .15s}.g17-k .cd-fg{box-shadow:0 18px 44px -10px rgba(23,23,26,.4)}.g17-k.buang{opacity:.12}
+.g17:not(.on) .g17-k{transition:transform .18s var(--ds-out)}
+.g17-r{opacity:.28}
+@media(prefers-reduced-motion:reduce){.g17-s,.g17-k{transition:none!important}}
+
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
 </style>
@@ -3078,7 +3091,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.21</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.22</div>
     </div>
   </div>
 
@@ -3779,7 +3792,7 @@ function skel(kind) {
 <div id="wa-view" style="display:none;flex-direction:column;min-height:100dvh;">
   <header class="bg-white border-b border-slate-200 flex items-center flex-shrink-0" style="height:60px;padding:0 16px;gap:12px;">
     <div class="min-w-0 flex-1">
-      <div class="text-[15px] font-bold text-slate-900 truncate leading-tight">Pendamping WA</div>
+      <div class="text-[15px] font-bold text-slate-900 truncate leading-tight">WhatsApp</div>
       <div class="text-[11px] text-slate-400 truncate leading-tight">Pelanggan dan tahap prospek</div>
     </div>
     <div class="topnav-slot"></div>
@@ -4223,7 +4236,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.21';
+const APP_VERSION = '1.7.22';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13424,8 +13437,8 @@ PWT.atur = function () {
 };
 function pwOverlayToggle(on) {
   if (!PW_BR) return;
-  if (on) { pwBrSync(); const ok = PW_BR.startOverlay(); if (!ok) toast('Izinkan "Tampil di atas aplikasi lain", lalu kembali ke sini dan tekan lagi'); else toast('Panel melayang aktif'); }
-  else { PW_BR.stopOverlay(); toast('Panel melayang dimatikan'); }
+  if (on) { pwBrSync(); const ok = PW_BR.startOverlay(); if (!ok) toast('Izinkan "Tampil di atas aplikasi lain", lalu kembali ke sini dan tekan lagi'); else toast('Floating Panel aktif'); }
+  else { PW_BR.stopOverlay(); toast('Floating Panel dimatikan'); }
   pwClose();
 }
 
@@ -13439,7 +13452,7 @@ function pwMiniInit() {
   document.body.classList.add('pw-mini');
   let m = document.getElementById('pwMini');
   if (!m) { m = document.createElement('div'); m.id = 'pwMini'; document.body.appendChild(m); }
-  if (!pwOn()) { m.innerHTML = `<div class="pwm-top"><b>Pendamping WA</b><button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div><div class="pw-empty"><b>Belum aktif di akun ini</b>Untuk sementara pendamping WA baru dipakai akun Reyhan.</div>`; return; }
+  if (!pwOn()) { m.innerHTML = `<div class="pwm-top"><b>Floating Panel</b><button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div><div class="pw-empty"><b>Belum aktif di akun ini</b>Untuk sementara Floating Panel baru dipakai akun Reyhan.</div>`; return; }
   pwMiniRender();
   const go = PW_Q.get('go'); if (go) { history.replaceState(null, '', location.pathname + '?mini=1'); setTimeout(() => pwMiniGo(go), 120); }
 }
@@ -13462,7 +13475,7 @@ function pwMiniRender() {
   const tools = c ? pwSuggest(c) : ['hitung', 'panel', 'harga', 'balas'];
   const more = ['balas', 'harga', 'hitung', 'panel', 'banding', 'media', 'ingat', 'catatan', 'invoice', 'lokasi'].filter(k => !tools.includes(k)).slice(0, 4);
   m.innerHTML = `
-  <div class="pwm-top"><span class="pwm-tab"></span><b>Pendamping WA</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
+  <div class="pwm-top"><span class="pwm-tab"></span><b>Floating Panel</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
   ${c ? `<div class="pwm-ctx"><span class="pw-av r-${c.role}">${pwE((c.name || '?').trim()[0] || '?').toUpperCase()}</span><span class="b"><small>Sedang chat dengan</small><b>${pwE(pwSapa(c))}</b><small>${pwE([c.kecamatan && 'Kec. ' + c.kecamatan, pwKabOf(c), c.role === 'pembeli' ? PW_STAGE_LBL[c.stage] : PW_ROLE_LBL[c.role]].filter(Boolean).join(' · '))}</small></span>
     <button class="pw-btn sm" onclick="pwMiniSetCtx('');localStorage.removeItem(PW_MINI_KEY());pwMiniRender()">Ganti</button></div>` :
     `<p class="pw-sub" style="margin:2px 0 10px">Sedang chat dengan siapa? Pilih supaya alat terisi otomatis.</p>`}
@@ -14102,7 +14115,7 @@ pwMiniRender = function () {
   const lbl = Object.fromEntries(PW_ACTS);
   const ic = { harga: 'tag', hitung: 'calc', panel: 'ruler', fu: 'chat', bima: 'factory', invoice: 'doc', balas: 'chat', data: 'edit' };
   m.innerHTML = `
-  <div class="pwm-top"><span class="pwm-tab"></span><b>Pendamping WA</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
+  <div class="pwm-top"><span class="pwm-tab"></span><b>Floating Panel</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
   ${c ? `<div class="pwm-ctx"><span class="pw-av r-pembeli">${pwE((c.name || c._chat || '?').trim()[0] || '?').toUpperCase()}</span><span class="b"><small>${pwIsDraft(c) ? 'Dari chat WA · belum tersimpan' : 'Sedang chat dengan'}</small><b>${pwE(pwSapa(c))}</b><small>${pwE([c.kecamatan && 'Kec. ' + c.kecamatan, pwKabOf(c), c.product === 'panel' ? 'panel' : c.tebal && 'bata ' + c.tebal + ' cm', PW_STAGE_LBL[c.stage]].filter(Boolean).join(' · ') || 'Info lain belum ada')}</small></span>
     <button class="pw-btn sm" onclick="localStorage.removeItem(PW_MINI_KEY());PW.draft=null;PW.chatKey=null;pwMiniRender()">Ganti</button></div>` : ''}
   <div class="pw-tools pwm-tools">${PW_MINI_TOOLS.map(k => `<button class="pw-tool${['harga', 'bima'].includes(k) ? ' sug' : ''}" onclick="pwMiniGo('${k}')"><i>${PW_IC[ic[k]]}</i>${lbl[k]}</button>`).join('')}</div>
@@ -14395,7 +14408,7 @@ pwMiniRender = function () {
   const shown = q ? found : act.filter(c => sf === 'semua' || (c.stage || 'tanya') === sf);
   const card = (c) => { const nx = pwNext(c), st = c.stage || 'tanya'; return `<button class="cd-row${cur && cur.id === c.id ? ' on' : ''}" onclick="pwMiniCard('${c.id}')"><span class="cd-av">${pwE((c.name || c.wa_title || '?').trim()[0] || '?').toUpperCase()}</span><span class="cd-b"><b>${pwE(p10Nm(c))}</b><small class="n-${nx[1]}">${pwE(nx[0])}</small></span><span class="pw-stage st-${st}">${pwE(PW_STAGE_LBL[st] || st)}</span></button>`; };
   m.innerHTML = `
-  <div class="pwm-top"><span class="pwm-tab"></span><b>Pendamping WA</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
+  <div class="pwm-top"><span class="pwm-tab"></span><b>Floating Panel</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
   ${PW_BR ? (nt ? (rec.length ? `<h3 class="pw-h" style="font-size:16px;margin-top:0">Chat WA terbaru</h3><div class="pw-grid" style="grid-template-columns:minmax(0,1fr)">${rec.map(r => { const k = pwChatContact(r); const last = (r.msgs || []).slice(-1)[0]; const done = k && PW_DONE.includes(k.stage); const past = k ? pwPast(k) : [];
       return `<button class="pw-item" onclick="pwMiniChatCard('${pwE(r.k)}')"><span class="pw-av r-pembeli">${pwE((r.title || '?').trim()[0] || '?').toUpperCase()}</span><span class="b"><span class="n">${pwE(k && k.name ? pwSapa(k) : r.title)}</span><span class="s">${past.length ? pwE('Pernah pesan ' + (past[0].invoice_no || '') + ' · ') : ''}${pwE(last ? last.x.replace(/\s+/g, ' ').slice(0, 60) : '')}</span></span><span class="r"><small style="color:var(--ds-mute)">${pwAgo(new Date(r.at).toISOString())}</small><span class="pw-stage st-tanya">${k && !done ? 'Ada kartu' : 'Buat kartu'}</span></span></button>`; }).join('')}</div>` : '')
     : `<div class="pwm-new"><span><b>Nyalakan baca notifikasi WA</b><small>Chat prospek langsung muncul di sini dan datanya terisi sendiri. Tidak perlu aksesibilitas.</small></span><button class="pw-btn ink sm" onclick="PW_BR.openNotif()">Izinkan</button></div>`) : ''}
@@ -14739,13 +14752,13 @@ pwMiniRender = function () {
   const chats = '';
   const n = all.filter(c => PW_FLOW.includes(pwStg(c))).length;
   m.innerHTML = `
-  <div class="pwm-top"><span class="pwm-tab"></span><b>Pendamping WA</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
+  <div class="pwm-top"><span class="pwm-tab"></span><b>Floating Panel</b>${pwSyncChipMini()}<button class="pw-x" onclick="pwMiniClose()" aria-label="Tutup">${PW_IC.x}</button></div>
   ${chats}
   <div class="cd-h2"><h3 class="pw-h" style="font-size:16px;margin:0">Prospek berjalan <small style="color:var(--ds-mute);font-weight:500">${n}</small></h3><button class="cd-info" onclick="pwStgHelp()" aria-label="Arti status">?</button></div>
   ${tl}
   <label class="pw-search" style="display:block;margin-bottom:10px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input type="search" placeholder="Cari nama, nomor, atau daerah" value="${pwE(PW.mq || '')}" oninput="PW.mq=this.value;pwMiniRender();const i=document.querySelector('#pwMini input[type=search]');i.focus();i.setSelectionRange(i.value.length,i.value.length)"></label>
   ${body}
-  <p class="pw-note" style="margin-top:6px">Geser daftar ke kiri/kanan = tahap lain. Tahan kartu lalu seret ke tahap tujuan = ganti status. Tombol kanan = langkah berikutnya.</p>
+  <p class="pw-note" style="margin-top:6px">Geser daftar ke kiri/kanan = tahap lain. Tahan kartu atau pegang titik di kanannya lalu seret. Tombol kanan = langkah berikutnya.</p>
   <div class="pw-acts" style="margin-top:10px"><button class="pw-btn ink" onclick="pwMiniNew()">${PW_IC.plus}Kartu baru</button><button class="pw-btn" onclick="pwPaste()">${PW_IC.copy}Tempel pesan</button></div>
   <h3 class="pw-h" style="font-size:16px">Alat</h3>
   <div class="pw-tools pwm-tools">${[['hitung', 'Kalkulator', 'calc'], ['fu', 'Follow up', 'chat'], ['balas', 'Balasan lain', 'chat'], ['daerah', 'Harga daerah', 'map']].map(([k, l, i]) => `<button class="pw-tool" onclick="pwMiniGo('${k}')"><i>${PW_IC[i]}</i>${l}</button>`).join('')}</div>
@@ -14795,40 +14808,32 @@ function pwDropTo(id, k) {
 function pwTabBind(m) {
   const pg = m.querySelector('.cd-pager'), tlEl = m.querySelector('.cd-tl'); if (!pg) return;
   if (PW._slide) { const l = pg.querySelector('.cd-list'); l.style.transform = `translateX(${PW._slide * 40}px)`; l.style.opacity = '0'; requestAnimationFrame(() => { l.style.transition = 'transform .22s ease, opacity .22s ease'; l.style.transform = ''; l.style.opacity = ''; }); PW._slide = 0; }
-  let x0 = 0, y0 = 0, mode = '', row = null, hold = 0, tgt = '', hint = null;
-  const steps = () => [...tlEl.querySelectorAll('.cd-step')];
-  const cur = () => PW.mst;
-  const mark = (k) => { tgt = k; steps().forEach(b => b.classList.toggle('tgt', b.dataset.k === k && k !== pwStg(PWS.get('wa_contacts', row.dataset.id)))); if (hint) hint.innerHTML = k && k !== pwStg(PWS.get('wa_contacts', row.dataset.id)) ? `Lepas → <b>${pwE(PW_TAB_LBL(k))}</b>` : 'Seret ke tahap tujuan'; };
-  const end = () => { clearTimeout(hold); if (PW._drag) { PW._drag = 0; tlEl.classList.remove('dock'); tlEl.style.transform = ''; if (PW._dirty) { PW._dirty = 0; setTimeout(pwRefreshList, 0); } } if (hint) hint.remove(); hint = null; steps().forEach(b => b.classList.remove('tgt')); pg.classList.remove('dragging'); if (row) { row.classList.remove('lift'); const fg = row.querySelector('.cd-fg'); fg.style.transform = ''; } };
+  let x0 = 0, y0 = 0, mode = '', row = null, hold = 0;
+  const end = () => { clearTimeout(hold); };
   pg.addEventListener('touchstart', e => {
-    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; mode = ''; tgt = '';
+    if (e.target.closest('.g17-t')) { mode = 'pegang'; row = null; return; }   // titik geser punya jalurnya sendiri
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; mode = '';
     row = e.target.closest('.p9c-go') ? null : e.target.closest('.cd-row[data-id]');   // tahan tombol aksi = lewati tahap, bukan menyeret kartu
     if (row) hold = setTimeout(() => {
-      mode = 'drag'; PW._drag = 1; { const q = tlEl.getBoundingClientRect(); if (q.top < 8) { tlEl.classList.add('dock'); tlEl.style.transform = `translateY(${8 - q.top}px)`; } } row.classList.add('lift'); pg.classList.add('dragging'); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
-      hint = document.createElement('div'); hint.className = 'cd-drop'; document.body.appendChild(hint); mark(cur());
+      mode = 'g17'; g17Angkat(row, x0, y0); return;
     }, 420);
   }, { passive: true });
   pg.addEventListener('touchmove', e => {
     const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-    if (mode === 'drag') {
-      e.preventDefault();
-      row.querySelector('.cd-fg').style.transform = `translate(${dx}px,${dy}px) scale(1.03)`;
-      const r = tlEl.getBoundingClientRect();
-      if (t.clientY < r.bottom + 12) { const b = steps().find(s => { const q = s.getBoundingClientRect(); return t.clientX >= q.left && t.clientX <= q.right && t.clientY >= q.top - 4 && t.clientY <= q.bottom + 4; }); mark(b ? b.dataset.k : ''); }
-      else { const i = PW_TABS.indexOf(cur()); mark(PW_TABS[Math.max(0, Math.min(PW_TABS.length - 1, i + Math.round(dx / 64)))]); }
-      return;
-    }
+    if (mode === 'pegang') return;
+    if (mode === 'g17') { e.preventDefault(); g17Gerak(t.clientX, t.clientY); return; }
     if (!mode) { if (Math.abs(dx) > 10 || Math.abs(dy) > 10) { clearTimeout(hold); mode = Math.abs(dx) > Math.abs(dy) ? 'swipe' : 'scroll'; } }
     if (mode === 'swipe') { e.preventDefault(); const l = pg.querySelector('.cd-list'); l.style.transition = 'none'; l.style.transform = `translateX(${dx * .6}px)`; }
   }, { passive: false });
   pg.addEventListener('touchend', e => {
+    if (mode === 'pegang') { mode = ''; return; }
+    if (mode === 'g17') { mode = ''; PW._noclick = 1; setTimeout(() => { PW._noclick = 0; }, 400); g17Lepas(); return; }
     const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
-    const id = row && row.dataset.id, k = tgt, was = mode; end();
-    if (was === 'drag' || was === 'swipe') { PW._noclick = 1; setTimeout(() => { PW._noclick = 0; }, 400); }
-    if (was === 'drag') { if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return pwCardMenu(id); if (k) pwDropTo(id, k); return; }
+    const was = mode; end();
+    if (was === 'swipe') { PW._noclick = 1; setTimeout(() => { PW._noclick = 0; }, 400); }
     if (was === 'swipe') { const l = pg.querySelector('.cd-list'); l.style.transition = 'transform .2s ease'; if (Math.abs(dx) > 60 && pwTabGo(dx < 0 ? 1 : -1)) return; l.style.transform = ''; }
   });
-  pg.addEventListener('touchcancel', () => { mode = ''; end(); });
+  pg.addEventListener('touchcancel', () => { if (mode === 'g17') g17Lepas(true); mode = ''; end(); });
 }
 
 // ════════════════════════════════════════════════════════════════
@@ -15403,7 +15408,7 @@ const _pw6Help = pwStgHelp;
 pwStgHelp = function () {
   const r = _pw6Help.apply(this, arguments);
   const b = document.querySelector('.pw-sheet .body');
-  if (b) b.insertAdjacentHTML('beforeend', `<h3 class="pw-h pw6-h">Cara pakai daftar</h3><div class="cd-acts pw6-tips"><p><b>Geser daftar kiri/kanan</b>Pindah ke tahap lain.</p><p><b>Tahan kartu lalu seret</b>Ganti status, atau seret ke ikon tahap di atas.</p><p><b>Tombol di kanan kartu</b>Langkah berikutnya.</p></div>`);
+  if (b) b.insertAdjacentHTML('beforeend', `<h3 class="pw-h pw6-h">Cara pakai daftar</h3><div class="cd-acts pw6-tips"><p><b>Geser daftar kiri/kanan</b>Pindah ke tahap lain.</p><p><b>Pegang titik di kanan kartu, lalu seret</b>Ke kotak tahap untuk pindah, atau ke tempat sampah untuk menghapus.</p><p><b>Tombol di kanan kartu</b>Langkah berikutnya.</p></div>`);
   return r;
 };
 
@@ -16334,7 +16339,7 @@ const _p9More = pwVMore;
 pwVMore = function () {
   const h = _p9More.apply(this, arguments); if (!PW_BR) return h;
   const on = p9OvOn(), i = h.indexOf('<button type="button" class="bn-t bn-b"');
-  return h.slice(0, i) + `<button type="button" class="bn-t bn-e bn-sw" role="switch" aria-checked="${on}" onclick="p9Ov()"><i class="bn-ic">${PW_IC.phone}</i><span><b>Panel melayang</b><small>${p9OvTxt(on)}</small></span><u class="bn-tg"></u></button>` + h.slice(i);
+  return h.slice(0, i) + `<button type="button" class="bn-t bn-e bn-sw" role="switch" aria-checked="${on}" onclick="p9Ov()"><i class="bn-ic">${PW_IC.phone}</i><span><b>Floating Panel</b><small>${p9OvTxt(on)}</small></span><u class="bn-tg"></u></button>` + h.slice(i);
 };
 function p9OvPut(on) { document.querySelectorAll('.bn-sw').forEach(b => { b.setAttribute('aria-checked', on); b.querySelector('small').textContent = p9OvTxt(on); }); }
 function p9Ov() { const on = !p9OvOn(); pwOverlayToggle(on); p9OvPut(on ? p9OvOn() : false); }
@@ -17987,6 +17992,65 @@ renderHistory = function () {
   });
   return r;
 };
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.22 (Reyhan 2026-12-30): titik geser 2×3 di kanan kartu prospek
+//  Seret ke kotak tahap = pindah, seret ke tempat sampah = hapus (bisa diurungkan). Tahan kartu = sama.
+// ════════════════════════════════════════════════════════════════
+const G17 = { r: null };
+const _g17Card = p9Card;
+p9Card = function (c) {
+  return _g17Card.apply(this, arguments).replace('</time></div>', `</time><button type="button" class="g17-t" aria-label="Geser atau atur kartu ${pwE(p9Nm(c))}" onclick="event.stopPropagation();if(!PW._noclick)pwCardMenu('${c.id}')"><svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="3" r="1.700"/><circle cx="9" cy="3" r="1.700"/><circle cx="3" cy="10" r="1.700"/><circle cx="9" cy="10" r="1.700"/><circle cx="3" cy="17" r="1.700"/><circle cx="9" cy="17" r="1.700"/></svg></button></div>`);
+};
+function g17Angkat(row, x, y) {
+  if (G17.r) return;
+  const q = row.getBoundingClientRect(), tl = document.querySelector((PW_MINI ? '#pwMini' : '#pwBody') + ' .cd-tl.p9t'), c = PWS.get('wa_contacts', row.dataset.id); if (!c) return;
+  const o = document.createElement('div'); o.className = 'g17'; o.setAttribute('aria-hidden', 'true');
+  const k = row.cloneNode(true); k.removeAttribute('data-id'); k.classList.add('g17-k'); k.style.cssText = `left:${q.left}px;top:${q.top}px;width:${q.width}px;transform-origin:${x - q.left}px ${y - q.top}px`;
+  o.innerHTML = `<div class="g17-s">${PW6_IC.trash}<b>Seret ke sini untuk hapus</b></div>`; o.append(k); document.body.append(o);
+  Object.assign(G17, { r: row, id: row.dataset.id, x, y, o, k, tl, s: o.firstChild, st: pwStg(c), t: '', jauh: 0 }); p10SnackOff();
+  PW._drag = 1; row.classList.add('g17-r');
+  if (tl) { const b = tl.getBoundingClientRect(); if (b.top < 8) { tl.classList.add('dock'); tl.style.transform = `translateY(${8 - b.top}px)`; } tl.classList.add('g17-tl'); }
+  try { navigator.vibrate && navigator.vibrate(15); } catch (e) {}
+  requestAnimationFrame(() => { if (G17.o === o) { o.classList.add('on'); g17Gerak(x, y); } });
+}
+function g17Gerak(x, y) {
+  if (!G17.r) return;
+  const di = (e, p) => { const b = e.getBoundingClientRect(); return x >= b.left - p && x <= b.right + p && y >= b.top - p && y <= b.bottom + p; };
+  let t = di(G17.s, 14) ? 'sampah' : '';
+  if (!t && G17.tl) { const b = [...G17.tl.querySelectorAll('.cd-step')].find(e => di(e, 3)); if (b && b.dataset.k !== G17.st) t = b.dataset.k; }
+  // di atas kotak tahap, kartunya turun sedikit supaya nama tahapnya tetap kelihatan
+  G17.k.style.transform = `translate(${x - G17.x}px,${y - G17.y + (t && t !== 'sampah' ? 62 : 0)}px) scale(.62)`; G17.jauh = Math.max(G17.jauh, Math.hypot(x - G17.x, y - G17.y));
+  if (t === G17.t) return; G17.t = t;
+  G17.s.classList.toggle('on', t === 'sampah'); G17.k.classList.toggle('buang', t === 'sampah'); G17.s.querySelector('b').textContent = t === 'sampah' ? 'Lepas untuk hapus' : 'Seret ke sini untuk hapus';
+  if (G17.tl) G17.tl.querySelectorAll('.cd-step').forEach(b => b.classList.toggle('tgt', b.dataset.k === t));
+  if (t) try { navigator.vibrate && navigator.vibrate(8); } catch (e) {}
+}
+function g17Lepas(batal) {
+  if (!G17.r) return; const { r, id, o, k, tl, t } = G17, diam = G17.jauh < 10; G17.r = null; PW._drag = 0;
+  if (tl) { tl.classList.remove('dock', 'g17-tl'); tl.style.transform = ''; tl.querySelectorAll('.tgt').forEach(b => b.classList.remove('tgt')); }
+  o.classList.remove('on'); const go = !batal && t;
+  if (go) o.remove(); else { k.style.transform = ''; setTimeout(() => o.remove(), 200); }
+  setTimeout(() => r.classList.remove('g17-r'), go ? 0 : 180);
+  if (PW._dirty) { PW._dirty = 0; setTimeout(pwRefreshList, 220); }
+  if (batal) return; if (go === 'sampah') return g17Buang(id); if (go) return pwDropTo(id, go); if (diam) pwCardMenu(id);
+}
+function g17Buang(id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return; const nm = p10Nm(c), ctx = PW.ctx, draf = pwIsDraft(c); if (draf) PWS.save('wa_contacts', { id });
+  PWS.remove('wa_contacts', id); if (ctx === id) PW.ctx = null; pwRefreshList();
+  p10Snack(`Kartu ${nm} dihapus`, 'Urungkan', () => { PWS.save('wa_contacts', { id, deleted: false }); if (ctx === id) PW.ctx = ctx; PW._flash = id; pwRefreshList(); });
+}
+// pegang titiknya: langsung terangkat begitu digeser, ketuk saja = menu kartu
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest('.g17-t'), row = b && b.closest('.cd-row[data-id]'); if (!row || e.button || G17.r) return;
+  const x = e.clientX, y = e.clientY, id = e.pointerId; try { b.setPointerCapture(id); } catch (er) {}
+  const gerak = v => { if (v.pointerId !== id) return; if (!G17.r) { if (Math.hypot(v.clientX - x, v.clientY - y) < 6) return; g17Angkat(row, x, y); } v.preventDefault(); g17Gerak(v.clientX, v.clientY); };
+  const lepas = v => { if (v.pointerId !== id) return; b.removeEventListener('pointermove', gerak); ['pointerup', 'pointercancel'].forEach(t => b.removeEventListener(t, lepas)); document.removeEventListener('keydown', esc);
+    if (G17.r) { PW._noclick = 1; setTimeout(() => { PW._noclick = 0; }, 350); g17Lepas(v.type === 'pointercancel'); } };
+  const esc = v => { if (v.key === 'Escape') g17Lepas(true); };
+  b.addEventListener('pointermove', gerak); ['pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, lepas)); document.addEventListener('keydown', esc);
+});
 
 </script>
 </body>
