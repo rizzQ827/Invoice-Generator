@@ -32,7 +32,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <intent-filter android:label="Simpan ke Pendamping WA">
+            <intent-filter android:label="Simpan ke Floating Panel">
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
@@ -62,7 +62,7 @@
             android:name=".OverlayService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
-            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Tab melayang pendamping WhatsApp yang dibuka pengguna" />
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Tab Floating Panel di atas WhatsApp yang dibuka pengguna" />
         </service>
         <service
             android:name=".WaWatch"

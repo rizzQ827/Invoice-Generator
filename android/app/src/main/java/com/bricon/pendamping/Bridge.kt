@@ -169,7 +169,7 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     @JavascriptInterface fun openA11y() {
         main.post {
             try { ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
-            Toast.makeText(ctx, "Cari \"Pendamping WA (deteksi chat)\" lalu nyalakan", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "Cari \"Floating Panel (deteksi chat)\" lalu nyalakan", Toast.LENGTH_LONG).show()
         }
     }
 

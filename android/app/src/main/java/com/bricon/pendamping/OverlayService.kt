@@ -134,7 +134,7 @@ class OverlayService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         @Suppress("DEPRECATION")
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "tab") else Notification.Builder(this)
-        val n = b.setSmallIcon(R.drawable.ic_stat).setContentTitle("Tab pendamping WA aktif")
+        val n = b.setSmallIcon(R.drawable.ic_stat).setContentTitle("Floating Panel aktif")
             .setContentText("Muncul hanya di room chat pribadi. Ketuk tab = menu, tahan = 5 alat")
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, "Matikan", stop).build())

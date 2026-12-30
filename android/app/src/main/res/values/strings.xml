@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name">Invoice Maker</string>
-    <string name="a11y_name">Pendamping WA (deteksi chat, opsional)</string>
-    <string name="notif_name">Pendamping WA (baca notifikasi WA)</string>
-    <string name="a11y_desc">OPSIONAL. Matikan kalau apk bank menolak dibuka. Dipakai hanya untuk tiga hal: memunculkan tab pendamping saat room chat pribadi WhatsApp dibuka (tidak di grup, Status, atau beranda), membaca NAMA atau NOMOR lawan chat dan keterangan di bawahnya di bagian atas layar chat serta di info kontaknya supaya kartu pembeli terisi sendiri, dan mengisi kolom ketik saat kamu menekan Taruh di kolom chat. Isi pesan tidak dibaca, tidak disimpan, dan tidak ada yang dikirim otomatis.</string>
+    <string name="a11y_name">Floating Panel (deteksi chat, opsional)</string>
+    <string name="notif_name">Floating Panel (baca notifikasi WA)</string>
+    <string name="a11y_desc">OPSIONAL. Matikan kalau apk bank menolak dibuka. Dipakai hanya untuk tiga hal: memunculkan tab Floating Panel saat room chat pribadi WhatsApp dibuka (tidak di grup, Status, atau beranda), membaca NAMA atau NOMOR lawan chat dan keterangan di bawahnya di bagian atas layar chat serta di info kontaknya supaya kartu pembeli terisi sendiri, dan mengisi kolom ketik saat kamu menekan Taruh di kolom chat. Isi pesan tidak dibaca, tidak disimpan, dan tidak ada yang dikirim otomatis.</string>
 </resources>
