@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>InvoiceKu · v1.7.26</title>
-<!-- v1.7.26 -->
+<title>InvoiceKu · v1.7.27</title>
+<!-- v1.7.27 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3107,7 +3107,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">InvoiceKu</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.26</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.27</div>
     </div>
   </div>
 
@@ -4252,7 +4252,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.26';
+const APP_VERSION = '1.7.27';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -17624,7 +17624,7 @@ const P15_ISI = ['Desa', 'Kecamatan', 'Kabupaten', 'Jalan', 'Ketinggian', 'Menan
 const P15_KUNCI = { 'Lebar jalan': 'lebar', 'Kondisi jalan': 'kondisi', 'Truk masuk': 'truk', 'Rute dari pabrik': 'rute' };
 /** Pabrik Bricon Mojokerto (Banjartanggul, Pungging), dari link Maps yang dikirim Reyhan. */
 const P15_PABRIK = { lat: -7.556328, lng: 112.55627 };
-const p15TanyaAi = (l) => `Lokasi: ${l ? l.lat + ', ' + l.lng : '{L}'}. Jawab persis dengan format ini, satu baris tiap isian, tanpa tambahan lain:\nDesa: ...\nKecamatan: ...\nKabupaten: ... (awali dengan Kab. atau Kota)\nJalan: ...\nKetinggian: ... mdpl\nMenanjak: ya atau tidak, lalu alasannya\nLebar jalan: cukup untuk truk (3 meter atau lebih), kurang dari 3 meter, atau tidak diketahui, lalu alasannya\nKondisi jalan: aspal, beton, paving, tanah, atau tidak diketahui, lalu sebut kalau berlumpur saat hujan, berlubang, atau rawan banjir\nTruk masuk: bisa, sulit, tidak bisa, atau tidak diketahui untuk truk bermuatan 11,52 m³ bata ringan sampai ke lokasi, lalu alasannya (tikungan, gang, jembatan, portal, kabel rendah)\nRute dari pabrik: dari pabrik Bricon di ${P15_PABRIK.lat}, ${P15_PABRIK.lng} ke lokasi, sebut jaraknya, jalan utama yang dilewati, dan bagian yang menyulitkan truk\nKalau datanya tidak ada, tulis tidak diketahui, jangan menebak.`;
+const p15TanyaAi = (l) => `Lokasi: ${l ? l.lat + ', ' + l.lng : '{L}'}. Jawab persis dengan format ini, satu baris tiap isian, tanpa tambahan lain:\nDesa: ...\nKecamatan: ...\nKabupaten: ... (awali dengan Kab. atau Kota)\nJalan: ...\nKetinggian: ... mdpl\nMenanjak: ya atau tidak, lalu alasannya\nLebar jalan: cukup untuk truk (3 meter atau lebih), kurang dari 3 meter, atau tidak diketahui, lalu alasannya\nKondisi jalan: aspal, beton, paving, tanah, atau tidak diketahui, lalu sebut kalau berlumpur saat hujan, berlubang, atau rawan banjir\nTruk masuk: bisa, sulit, tidak bisa, atau tidak diketahui untuk truk Hino Dutro 6 roda bak datar (panjang sekitar 7 m, lebar sekitar 2 m) bermuatan 11,52 m³ bata ringan sampai ke lokasi, lalu alasannya (tikungan, gang, jembatan, portal, kabel rendah)\nRute dari pabrik: dari pabrik Bricon di ${P15_PABRIK.lat}, ${P15_PABRIK.lng} ke lokasi, sebut jaraknya, jalan utama yang dilewati, dan bagian yang menyulitkan truk\nKalau datanya tidak ada, tulis tidak diketahui, jangan menebak.`;
 const p15TanyaUrl = (l) => `https://www.google.com/maps/@${l.lat},${l.lng},17z/data=!4m2!29m1!1b1`;
 /** Jawaban Tanya Maps → isian. null kalau bukan jawaban. */
 function p15Jawab(t) {
