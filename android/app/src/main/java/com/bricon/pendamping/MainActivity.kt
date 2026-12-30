@@ -16,6 +16,9 @@ import android.widget.FrameLayout
 class MainActivity : Activity() {
     companion object {
         private var kini: java.lang.ref.WeakReference<MainActivity>? = null
+        /** Dibuka di atas halaman ini (tumpukan yang sama), supaya menutupnya kembali ke sini. false = aplikasi tidak sedang di depan. */
+        fun buka(i: Intent): Boolean { val a = kini?.get()?.takeIf { it.front && !it.isFinishing } ?: return false; return try { a.startActivity(i); true } catch (_: Exception) { false } }
+        fun depan(): Boolean = kini?.get()?.front == true
         fun js(k: String) { kini?.get()?.let { a -> if (!a.gone) a.web.post { a.web.evaluateJavascript("try{$k}catch(e){}", null) } } }
     }
     private lateinit var web: WebView

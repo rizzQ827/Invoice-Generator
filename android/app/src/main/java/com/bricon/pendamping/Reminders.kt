@@ -72,5 +72,12 @@ class BootReceiver : BroadcastReceiver() {
         if (Web.prefs(ctx).getBoolean("overlay", false) && android.provider.Settings.canDrawOverlays(ctx)) {
             try { OverlayService.start(ctx) } catch (_: Exception) {}
         }
+        // pembaruan yang dimulai dari dalam aplikasi: aplikasinya dibuka lagi, supaya tidak berakhir di layar utama HP
+        val t = Web.prefs(ctx).getLong("baru_dari_app", 0L)
+        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED && t > 0) {
+            Web.prefs(ctx).edit().remove("baru_dari_app").apply()
+            if (System.currentTimeMillis() - t < 10 * 60_000L && android.provider.Settings.canDrawOverlays(ctx))
+                try { ctx.startActivity(Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+        }
     }
 }

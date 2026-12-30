@@ -24,6 +24,8 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     companion object { const val LABEL = "teks" }
 
     private val main = Handler(Looper.getMainLooper())
+    /** Halaman pemilik jembatan ini, diisi Web.make. */
+    var halaman: android.webkit.WebView? = null
 
     @JavascriptInterface fun isApk(): Boolean = true
 
@@ -205,13 +207,19 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     }
     @JavascriptInterface fun kontakHasil(): String = PilihActivity.ambil()
 
-    /** Buka Tanya Maps. cfg = {id, url, q, js, mem, salin}. Hasilnya diambil lewat mapsHasil(). */
+    /** Layar Maps yang terlihat. cfg = {id, url, q, js, mem, salin, lihat}. Dari aplikasi lengkap dibuka di tumpukan yang sama, jadi tidak keluar dari aplikasi. */
     @JavascriptInterface fun tanyaMaps(cfg: String) {
         main.post {
-            panel?.hidePanel(true); MapsActivity.ambil()
-            try { ctx.startActivity(Intent(ctx, MapsActivity::class.java).putExtra("cfg", cfg).putExtra("panel", panel != null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+            MapsDiam.batal(); panel?.hidePanel(true); MapsActivity.ambil()
+            val i = Intent(ctx, MapsActivity::class.java).putExtra("cfg", cfg).putExtra("panel", panel != null)
+            if (ctx !is android.app.Activity) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            try { ctx.startActivity(i) } catch (_: Exception) {}
         }
     }
+    /** Tanya Maps di belakang kartu. Kemajuannya dibaca lewat mapsKeadaan(): {s: jalan | usai | macet | masuk, info}. */
+    @JavascriptInterface fun mapsDiam(cfg: String) { main.post { MapsDiam.mulai(ctx, halaman?.parent as? android.view.ViewGroup, cfg) } }
+    @JavascriptInterface fun mapsKeadaan(): String = MapsDiam.baca()
+    @JavascriptInterface fun mapsBatal() { main.post { MapsDiam.batal() } }
     @JavascriptInterface fun mapsHasil(): String = MapsActivity.ambil()
 
     /** Nomor HP yang baru disalin (misalnya dari info kontak WhatsApp). */

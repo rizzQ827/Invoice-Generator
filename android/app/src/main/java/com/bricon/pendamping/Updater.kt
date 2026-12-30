@@ -39,8 +39,8 @@ object Updater {
 
     fun askPermission(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return
-        val i = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try { ctx.startActivity(i) } catch (_: Exception) {}
+        val i = Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + ctx.packageName))
+        if (!MainActivity.buka(Intent(i))) try { ctx.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
     }
 
     @Synchronized fun start(c: Context) {
@@ -86,6 +86,9 @@ object Updater {
         val p = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL)
         p.setAppPackageName(ctx.packageName)
         p.setSize(f.length())
+        // Android 12 ke atas: aplikasi yang memperbarui dirinya sendiri boleh tanpa jendela konfirmasi. Kalau ditolak, jendelanya tetap muncul.
+        if (Build.VERSION.SDK_INT >= 31) p.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED)
+        Web.prefs(ctx).edit().putLong("baru_dari_app", if (MainActivity.depan()) System.currentTimeMillis() else 0L).commit()
         val id = pi.createSession(p)
         pi.openSession(id).use { s ->
             s.openWrite("InvoiceMaker.apk", 0, f.length()).use { out -> f.inputStream().use { it.copyTo(out) }; s.fsync(out) }
@@ -105,6 +108,7 @@ class UpdateReceiver : BroadcastReceiver() {
                 val ask = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)
                 if (ask == null) { Updater.fail("Jendela pemasangan tidak bisa dibuka."); return }
                 Updater.waiting()
+                if (MainActivity.buka(Intent(ask))) return
                 try { ctx.startActivity(ask.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (e: Exception) { Updater.fail("Jendela pemasangan tidak bisa dibuka.") }
             }
             PackageInstaller.STATUS_SUCCESS -> {}
