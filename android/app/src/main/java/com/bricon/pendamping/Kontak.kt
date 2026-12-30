@@ -22,7 +22,7 @@ object Kontak {
 
     fun on(ctx: Context): Boolean = ctx.checkSelfPermission(Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
 
-    private fun rapi(t: String?): String {
+    fun rapi(t: String?): String {
         val d = (t ?: "").substringBefore('@').replace(Regex("\\D"), "")
         val n = if (d.startsWith("0")) "62" + d.drop(1) else if (d.startsWith("8")) "62$d" else d
         return if (n.length in 9..15) n else ""
@@ -98,6 +98,7 @@ object Kontak {
         val n = WaNotif.latest(ctx, 15)
         val o = JSONObject()
         if (WaWatch.on && WaWatch.inWa && WaWatch.chat.isNotEmpty()) o.put("title", WaWatch.chat).put("src", "layar").put("at", now)
+        else if (!WaWatch.on && OverlayService.aktif.isNotEmpty()) o.put("title", OverlayService.aktif).put("src", "layar").put("at", now)
         else if (WaWatch.on && WaWatch.inWa && n == null) return ""
         else if (WaWatch.lastChat.isNotEmpty() && now - WaWatch.lastAt < 600_000 && WaWatch.lastAt >= (n?.optLong("at") ?: 0L)) o.put("title", WaWatch.lastChat).put("src", "tadi").put("at", WaWatch.lastAt)
         else if (n != null) o.put("title", n.optString("title")).put("src", "notif").put("at", n.optLong("at"))

@@ -15,6 +15,8 @@ object FgApp {
     @Volatile var pkg = ""
     /** Layar WhatsApp yang terbuka adalah percakapan. Dari sini grup dan chat pribadi tidak bisa dibedakan. */
     @Volatile var ruang = false
+    /** Kapan room chat terakhir kali dibuka. */
+    @Volatile var masukAt = 0L
     private var last = 0L
     private val skip = setOf("com.android.systemui", "android")
 
@@ -34,7 +36,7 @@ object FgApp {
         last = now
         val ev = try { usm.queryEvents(from, now) } catch (e: Exception) { return false }
         val e = UsageEvents.Event()
-        var top = ""; var kelas = ""
+        var top = ""; var kelas = ""; var at = 0L
         while (ev.hasNextEvent()) {
             ev.getNextEvent(e)
             @Suppress("DEPRECATION")
@@ -42,12 +44,13 @@ object FgApp {
                 val p = e.packageName ?: continue
                 if (p in skip || p.contains("inputmethod") || p.contains("keyboard")) continue
                 val k = e.className ?: ""
-                if (p == ctx.packageName && k.endsWith("IzinActivity")) continue
-                top = p; kelas = k
+                if (p == ctx.packageName && (k.endsWith("IzinActivity") || k.endsWith("PilihActivity"))) continue
+                top = p; kelas = k; at = e.timeStamp
             }
         }
         if (top.isEmpty()) return false
         val r = top in WaWatch.WA && (kelas.endsWith(".Conversation") || kelas.endsWith("ConversationActivity"))
+        if (r) masukAt = maxOf(masukAt, at)
         if (top == pkg && r == ruang) return false
         pkg = top; ruang = r
         return true

@@ -14,6 +14,10 @@ import android.webkit.WebView
 import android.widget.FrameLayout
 
 class MainActivity : Activity() {
+    companion object {
+        private var kini: java.lang.ref.WeakReference<MainActivity>? = null
+        fun js(k: String) { kini?.get()?.let { a -> if (!a.gone) a.web.post { a.web.evaluateJavascript("try{$k}catch(e){}", null) } } }
+    }
     private lateinit var web: WebView
     private var loader: Loader? = null
     private var fileCb: ValueCallback<Array<Uri>>? = null
@@ -39,6 +43,7 @@ class MainActivity : Activity() {
                 return try { startActivityForResult(p.createIntent(), 7); true } catch (e: Exception) { fileCb = null; false }
             }
         }
+        kini = java.lang.ref.WeakReference(this)
         setContentView(FrameLayout(this).apply {
             addView(web, FrameLayout.LayoutParams(-1, -1)); addView(ld, FrameLayout.LayoutParams(-1, -1))
         })

@@ -43,6 +43,15 @@ import kotlin.math.abs
  */
 class OverlayService : Service() {
     companion object {
+        /** Nomor lawan chat yang sedang terbuka, kalau chat itu dibuka lewat tombol di aplikasi ini. */
+        @Volatile var aktif = ""
+        private var aktifTeks = false
+        private var tuju = ""; private var tujuTeks = false; private var tujuAt = 0L
+        fun menuju(url: String) {
+            val p = Regex("^https://wa\\.me/(\\d{9,15})").find(url)?.groupValues?.get(1) ?: return
+            tuju = "+$p"; tujuTeks = url.contains("text="); tujuAt = System.currentTimeMillis()
+        }
+
         const val ACT_STOP = "stop"
         const val ACT_REFRESH = "refresh"
         @Volatile var running = false
@@ -157,10 +166,22 @@ class OverlayService : Service() {
         override fun run() {
             if (!running) return
             if (!WaWatch.on && FgApp.granted(this@OverlayService)) {
-                if (FgApp.poll(this@OverlayService)) { if (FgApp.inWa) { refreshVisibility(); saranNotif() } else leftWa() }
+                val ganti = FgApp.poll(this@OverlayService); val baru = cekAktif()
+                if (ganti || baru) { if (FgApp.inWa) { refreshVisibility(); saranNotif() } else leftWa() }
             }
             handler.postDelayed(this, if (panelShown) 350L else if (tab != null) 900L else 1300L)
         }
+    }
+
+    /** Chat yang dibuka dari tombol di aplikasi ini diingat selama room chat itu masih terbuka. */
+    private fun cekAktif(): Boolean {
+        val lama = aktif
+        if (!FgApp.ruang) aktif = ""
+        else if (tuju.isNotEmpty()) {
+            if (System.currentTimeMillis() - tujuAt > 25_000) tuju = ""
+            else if (FgApp.masukAt >= tujuAt - 300) { aktif = tuju; aktifTeks = tujuTeks; tuju = "" }
+        }
+        return lama != aktif
     }
 
     // ─── TAB GEPENG ───
@@ -234,6 +255,8 @@ class OverlayService : Service() {
     /** Tanpa aksesibilitas nama di chat tidak terbaca. Yang dipakai: pengirim notifikasi yang baru saja masuk. */
     private fun saranNotif() {
         if (WaWatch.on) return
+        // chat yang dibuka lewat tombol di aplikasi ini: nomornya sudah pasti. Kalau sambil membawa teks, jangan diganggu kartu.
+        if (aktif.isNotEmpty()) { jadwalSaran(if (aktifTeks) "" else aktif); return }
         val n = if (FgApp.ruang) WaNotif.latest(this, 3) else null
         jadwalSaran(n?.optString("title") ?: "")
     }

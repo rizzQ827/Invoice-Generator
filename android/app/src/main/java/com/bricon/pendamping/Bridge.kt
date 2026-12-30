@@ -21,6 +21,8 @@ import java.util.concurrent.TimeUnit
 
 /** Jembatan JavaScript (window.AndroidBridge) yang dipakai web app. */
 class Bridge(private val ctx: Context, private val panel: OverlayService?) {
+    companion object { const val LABEL = "teks" }
+
     private val main = Handler(Looper.getMainLooper())
 
     @JavascriptInterface fun isApk(): Boolean = true
@@ -28,7 +30,7 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     @JavascriptInterface fun copy(t: String) {
         main.post {
             val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("teks", t))
+            cm.setPrimaryClip(ClipData.newPlainText(LABEL, t))
             if (Build.VERSION.SDK_INT < 33) Toast.makeText(ctx, "Teks disalin", Toast.LENGTH_SHORT).show()
         }
     }
@@ -85,6 +87,7 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
 
     @JavascriptInterface fun openExternal(url: String) {
         main.post {
+            OverlayService.menuju(url)
             Web.openExternal(ctx, url)
             panel?.hidePanel()
         }
@@ -125,7 +128,7 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     @JavascriptInterface fun fillChat(t: String) {
         main.post {
             val cm = ctx.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-            cm.setPrimaryClip(ClipData.newPlainText("teks", t))
+            cm.setPrimaryClip(ClipData.newPlainText(LABEL, t))
             panel?.hidePanel(true)
             fillTry(t, 0)
         }
@@ -191,6 +194,23 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
             panel?.hidePanel(true)
             try { ctx.startActivity(Intent(ctx, IzinActivity::class.java).putExtra("panel", panel != null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
         }
+    }
+
+    /** Pilih orang lewat aplikasi Kontak bawaan. Tidak butuh izin Kontak. Hasilnya diambil lewat kontakHasil(). */
+    @JavascriptInterface fun pickContact() {
+        main.post {
+            panel?.hidePanel(true)
+            try { ctx.startActivity(Intent(ctx, PilihActivity::class.java).putExtra("panel", panel != null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
+        }
+    }
+    @JavascriptInterface fun kontakHasil(): String = PilihActivity.ambil()
+
+    /** Nomor HP yang baru disalin (misalnya dari info kontak WhatsApp). */
+    @JavascriptInterface fun nomorSalin(): String {
+        var out = ""; val l = CountDownLatch(1)
+        main.post { try { out = Salin.nomor(ctx) } catch (_: Exception) {}; l.countDown() }
+        l.await(1, TimeUnit.SECONDS)
+        return out
     }
 
     @JavascriptInterface fun notifOn(): Boolean = try {

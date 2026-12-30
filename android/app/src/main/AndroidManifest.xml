@@ -44,6 +44,13 @@
             android:excludeFromRecents="true"
             android:taskAffinity=""
             android:theme="@style/Tembus" />
+        <activity
+            android:name=".PilihActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
+            android:theme="@style/Tembus" />
         <service
             android:name=".OverlayService"
             android:exported="false"
