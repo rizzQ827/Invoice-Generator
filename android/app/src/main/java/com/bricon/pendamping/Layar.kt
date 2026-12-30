@@ -141,10 +141,10 @@ object Layar {
         val out = ArrayList<Ruang.Baris>(); var sisa = 1500
         fun jalan(n: AssistStructure.ViewNode, x: Int, y: Int, d: Int) {
             if (sisa-- <= 0 || d > 60 || n.visibility != View.VISIBLE) return
-            val l = x + n.left; val t = y + n.top
+            val l = x + n.left; val t = y + n.top; val id: String = n.idEntry ?: ""
             val tx = Ruang.bersih(n.text?.toString() ?: "")
-            if (tx.isNotEmpty() && n.className?.endsWith("EditText") != true) out.add(Ruang.Baris(n.idEntry ?: "", tx, l, t, t + n.height))
-            else if (tx.isEmpty() && (n.idEntry ?: "") in Ruang.idPengirim) out.add(Ruang.Baris(n.idEntry, "-", l, t, t + n.height))
+            if (tx.isNotEmpty() && n.className?.endsWith("EditText") != true) out.add(Ruang.Baris(id, tx, l, t, t + n.height))
+            else if (tx.isEmpty() && id in Ruang.idPengirim) out.add(Ruang.Baris(id, "-", l, t, t + n.height))
             for (i in 0 until n.childCount) n.getChildAt(i)?.let { jalan(it, l - n.scrollX, t - n.scrollY, d + 1) }
         }
         for (i in 0 until s.windowNodeCount) { val w = s.getWindowNodeAt(i); jalan(w.rootViewNode, w.left, w.top, 0) }
