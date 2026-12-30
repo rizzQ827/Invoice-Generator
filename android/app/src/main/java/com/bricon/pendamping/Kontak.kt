@@ -28,11 +28,13 @@ object Kontak {
         return if (n.length in 9..15) n else ""
     }
 
+    private fun sama(a: String?, b: String) = Ruang.bersih(a ?: "").equals(Ruang.bersih(b), true)
+
     /** Nomor untuk nama ini. Nomor yang terdaftar di WhatsApp didahulukan. */
     @Synchronized fun nomor(ctx: Context, nama: String): List<String> {
         val k = nama.trim(); if (k.isEmpty()) return emptyList()
         val now = System.currentTimeMillis()
-        ingat[k]?.let { if (now - it.first < 60_000) return it.second }
+        ingat[k]?.let { if (now - it.first < (if (it.second.isEmpty()) 8_000 else 60_000)) return it.second }
         val out = LinkedHashSet<String>()
         if (on(ctx)) {
             try {
@@ -47,6 +49,12 @@ object Kontak {
                     ?.use { while (it.moveToNext()) rapi(it.getString(0)).takeIf { n -> n.isNotEmpty() }?.let(out::add) }
             } catch (_: Exception) {}
         }
+        // ejaan sedikit beda (huruf besar, spasi ganda, tanda tak terlihat): cari lewat pencarian kontak, lalu samakan namanya
+        if (on(ctx) && out.isEmpty()) try {
+            val u = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(k))
+            ctx.contentResolver.query(u, arrayOf(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME, ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)
+                ?.use { while (it.moveToNext()) if (sama(it.getString(0), k)) rapi(it.getString(1)).takeIf { n -> n.isNotEmpty() }?.let(out::add) }
+        } catch (_: Exception) {}
         if (out.isEmpty()) terakhir(ctx).optString(k).takeIf { it.isNotEmpty() }?.let(out::add)
         val r = out.toList(); ingat[k] = now to r
         return r

@@ -85,12 +85,12 @@ class OverlayService : Service() {
     private val homeRx = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             val why = i.getStringExtra("reason") ?: return
-            if (why == "homekey" || why == "recentapps" || why == "fs_gesture") { hideBubbles(); hidePanel(true) }
+            if (why == "homekey" || why == "recentapps" || why == "fs_gesture") { hideBubbles(); lepasSaran(); hidePanel(true) }
         }
     }
 
     /** WhatsApp ditinggalkan: panel dan tab dilepas saat itu juga. */
-    fun leftWa() { handler.post { hidePanel(true); refreshVisibility() } }
+    fun leftWa() { handler.post { lepasSaran(); hidePanel(true); refreshVisibility() } }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -109,6 +109,7 @@ class OverlayService : Service() {
         handler.removeCallbacksAndMessages(null)
         try { unregisterReceiver(homeRx) } catch (_: Exception) {}
         hideBubbles()
+        lepasSaran()
         removeTab()
         panelRoot?.let { if (panelShown) try { wm.removeView(it) } catch (_: Exception) {} }
         panelWeb?.destroy()
@@ -124,7 +125,7 @@ class OverlayService : Service() {
         @Suppress("DEPRECATION")
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "tab") else Notification.Builder(this)
         val n = b.setSmallIcon(R.drawable.ic_stat).setContentTitle("Tab pendamping WA aktif")
-            .setContentText("Ketuk tab = menu · geser ke tengah = alat cepat · tahan = 5 alat")
+            .setContentText("Muncul hanya di room chat pribadi. Ketuk tab = menu, tahan = 5 alat")
             .setContentIntent(open)
             .addAction(Notification.Action.Builder(null, "Matikan", stop).build())
             .setOngoing(true).build()
@@ -156,7 +157,7 @@ class OverlayService : Service() {
         override fun run() {
             if (!running) return
             if (!WaWatch.on && FgApp.granted(this@OverlayService)) {
-                if (FgApp.poll(this@OverlayService)) { if (FgApp.inWa) refreshVisibility() else leftWa() }
+                if (FgApp.poll(this@OverlayService)) { if (FgApp.inWa) { refreshVisibility(); saranNotif() } else leftWa() }
             }
             handler.postDelayed(this, if (panelShown) 350L else if (tab != null) 900L else 1300L)
         }
@@ -181,30 +182,96 @@ class OverlayService : Service() {
 
     private fun shouldShow(): Boolean = when {
         panelShown -> true
-        WaWatch.on -> WaWatch.inWa
-        FgApp.granted(this) -> FgApp.inWa
-        else -> true
+        WaWatch.on -> WaWatch.ruang
+        FgApp.granted(this) -> FgApp.ruang
+        // tanpa satu izin pun layar yang terbuka tidak bisa diketahui, jadi tab tidak ditampilkan di sembarang tempat
+        else -> false
     }
 
-    /** Tab hanya ada di layar saat WhatsApp / WA Bisnis terbuka. Di luar WA, tab benar-benar dilepas (aman untuk apk bank). */
+    /** Tab hanya ada di layar saat room chat WhatsApp / WA Bisnis terbuka. Di luar itu, tab benar-benar dilepas (aman untuk apk bank). */
     fun refreshVisibility() {
         handler.post {
             if (shouldShow()) { if (tab == null) addTab() else tab?.invalidate() }
-            else { hideBubbles(); removeTab() }
+            else { hideBubbles(); removeTab(); lepasSaran() }
         }
     }
 
     fun onChat(t: String) {
         tab?.post { tab?.invalidate() }
+        handler.post { jadwalSaran(t) }
         if (panelShown) panelWeb?.post { panelWeb?.evaluateJavascript("try{pwMiniChat(" + JSONObject.quote(t) + ")}catch(e){}", null) }
     }
 
     fun onNotif() {
         handler.post {
             tab?.invalidate()
+            if (saranV?.s?.kunci?.startsWith("n:") == true) jadwalSaran(WaWatch.chat)
             if (panelShown) panelWeb?.evaluateJavascript("try{pwMiniRecent()}catch(e){}", null)
         }
     }
+
+    // ─── SARAN DI ATAS ROOM CHAT ───
+    private var saranV: SaranView? = null
+    private var saranJudul = ""
+    private var saranTutup = ""
+    private var saranTutupAt = 0L
+    private val saranCari = Runnable {
+        val t = saranJudul; if (t.isEmpty()) return@Runnable
+        Thread {
+            val s = try { Saran.cari(this, t) } catch (_: Exception) { null }
+            handler.post { if (running && saranJudul == t && !panelShown) { if (s == null) lepasSaran() else tampilSaran(s) } }
+        }.start()
+    }
+    private val saranHabis = Runnable { tutupSaran() }
+
+    private fun jadwalSaran(judul: String) {
+        handler.removeCallbacks(saranCari)
+        if (judul != saranJudul) lepasSaran()
+        saranJudul = judul
+        if (judul.isNotEmpty() && !panelShown) handler.postDelayed(saranCari, 300)
+    }
+
+    /** Tanpa aksesibilitas nama di chat tidak terbaca. Yang dipakai: pengirim notifikasi yang baru saja masuk. */
+    private fun saranNotif() {
+        if (WaWatch.on) return
+        val n = if (FgApp.ruang) WaNotif.latest(this, 3) else null
+        jadwalSaran(n?.optString("title") ?: "")
+    }
+
+    private fun tampilSaran(s: Saran.Isi) {
+        val lama = saranV
+        if (lama != null && lama.s.kunci == s.kunci && lama.s.jenis == s.jenis && lama.s.aksi == s.aksi) return
+        // baru saja ditutup atau sudah habis waktunya di chat yang sama: jangan muncul berulang
+        if (lama == null && s.kunci == saranTutup && System.currentTimeMillis() - saranTutupAt < 120_000) return
+        lepasSaran()
+        val v = SaranView(this, s, { a -> tutupSaran(); buzz(); showPanel(a) }, { keKiri ->
+            Saran.abaikan(this, s.kunci, keKiri && s.jenis == "baru"); tutupSaran()
+            if (keKiri && s.jenis == "baru") try { android.widget.Toast.makeText(this, "Tidak akan ditanya lagi untuk orang ini", android.widget.Toast.LENGTH_SHORT).show() } catch (_: Exception) {}
+        })
+        val sb = resources.getIdentifier("status_bar_height", "dimen", "android").let { if (it > 0) resources.getDimensionPixelSize(it) else Web.dp(this, 24f) }
+        val lebar = resources.displayMetrics.widthPixels
+        val lp = WindowManager.LayoutParams(minOf(lebar, Web.dp(this, 460f)), -2, ovType,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            PixelFormat.TRANSLUCENT)
+        lp.gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        lp.y = sb + Web.dp(this, 58f)   // tepat di bawah nama lawan chat
+        try { wm.addView(v, lp) } catch (_: Exception) { return }
+        saranV = v; v.muncul()
+        handler.postDelayed(saranHabis, 15_000)
+        siapkanPanel()
+    }
+
+    /** Selesai dipakai, digeser, atau waktunya habis. */
+    private fun tutupSaran() { saranV?.let { saranTutup = it.s.kunci; saranTutupAt = System.currentTimeMillis() }; lepasSaran() }
+
+    private fun lepasSaran() {
+        handler.removeCallbacks(saranHabis)
+        saranV?.let { try { wm.removeView(it) } catch (_: Exception) {} }
+        saranV = null
+    }
+
+    /** Panel dimuat lebih dulu di belakang layar, supaya form langsung terbuka begitu tombolnya ditekan. */
+    private fun siapkanPanel() { handler.postDelayed({ if (running && panelRoot == null && saranV != null) buildPanel("menu") }, 700) }
 
     private fun removeTab() {
         tab?.let { try { wm.removeView(it) } catch (_: Exception) {} }
@@ -497,6 +564,7 @@ class OverlayService : Service() {
 
     fun showPanel(a: String) {
         if (panelShown) { runAction(a); return }
+        if (saranV != null) tutupSaran()
         val fresh = panelRoot == null
         if (fresh) buildPanel(a)
         val lp = WindowManager.LayoutParams(-1, -1, ovType,
@@ -521,7 +589,15 @@ class OverlayService : Service() {
 
     private fun runAction(a: String) {
         val js = "(function(){try{PWS.load();pwClose();pwMiniChat(" + JSONObject.quote(WaWatch.chat) + ");" + (if (a != "menu") "pwMiniGo('" + a.replace("'", "") + "');" else "") + "}catch(e){}})()"
-        panelWeb?.evaluateJavascript(js, null)
+        tungguSiap(js, 0)
+    }
+
+    /** Panel yang baru dimuat belum tentu siap: perintahnya ditahan sampai halaman selesai, paling lama 20 detik. */
+    private fun tungguSiap(js: String, n: Int) {
+        val w = panelWeb ?: return
+        w.evaluateJavascript("(typeof pwMiniGo==='function'&&document.querySelector('#pwMini .pwm-top'))?1:0") { r ->
+            if (r == "1" || n >= 66) w.evaluateJavascript(js, null) else handler.postDelayed({ tungguSiap(js, n + 1) }, 300)
+        }
     }
 
     fun hidePanel(now: Boolean = false) {

@@ -8,7 +8,7 @@
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Invoice Maker · v1.7.11</title>
-<!-- v1.7.11 -->
+<!-- v1.7.12 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2834,6 +2834,26 @@ body:has(>.pw-sheet) .p10-snack,body.ds-v2:has(>.pw-sheet) .toast{top:calc(6px +
 @media(prefers-reduced-motion:reduce){.p10-snack,.p10-fl .cd-fg{animation:none}}
 .p10-sempit .pw-sheet .top{position:static}
 
+/* v1.7.12 · kartu saran (geser untuk singkirkan) + tahan untuk lewati tahap */
+.p10-chat.p11{position:relative;display:block;padding:0;background:none;color:var(--ds-ink);overflow:hidden;border-radius:20px}
+.p11-f{position:relative;z-index:1;display:flex;align-items:center;gap:10px;padding:12px;border-radius:20px;background:#fff;border:1px solid var(--ds-line);touch-action:pan-y;will-change:transform}
+.p11-b{flex:1;min-width:0;display:flex;align-items:center;gap:11px;cursor:pointer}
+.p10-chat.p11 i{width:42px;height:42px;background:var(--b);color:var(--c);font:600 16px/1 var(--ds-font);font-style:normal}
+.p10-chat.p11 em{display:block;font:600 12px/1.35 var(--ds-font);font-style:normal;color:var(--c);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.p10-chat.p11 b{font-size:15.5px}.p10-chat.p11 small{color:var(--ds-mute);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.p10-chat.p11 .pw-btn{min-height:46px;padding:0 16px;border-radius:99px;border-color:transparent;background:var(--ds-ink);color:#fff;max-width:46%}
+.p10-chat.p11.st-lunas .pw-btn{background:#1f8a4c}
+.p11>u{position:absolute;inset:0 0 auto 0;height:70px;display:none;align-items:center;padding:0 20px;border-radius:20px;background:#55524b;color:#fff;font:600 13px/1 var(--ds-font);text-decoration:none}
+.p11.ka>.p11-r{display:flex}.p11.ki>.p11-l{display:flex;justify-content:flex-end;background:#b3261e}
+.p11:not(.st-lunas).ki>.p11-l{background:#55524b}
+.p11-h{margin:7px 0 0;text-align:center;font:400 12px/1.4 var(--ds-font);color:var(--ds-mute)}
+.p11-izin{margin:0 0 12px;padding:14px;border-radius:20px;background:#fff0cf;color:#5c3b00;font:400 13px/1.45 var(--ds-font)}.p11-izin b{display:block;font-size:14.5px;font-weight:600;margin-bottom:3px}.p11-izin div{display:flex;gap:8px;margin-top:10px}.p11-izin .pw-btn{min-height:44px}
+.p11-t{margin:8px 2px 2px;font:400 12.5px/1.45 var(--ds-font);color:var(--ds-mute)}
+.p9c-go,.p10-next,#cdBima .pw-btn,#cdKabar .pw-btn,#cdDeal .pw-btn,.cd-st .pw-btn,.p10-chat .pw-btn{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.p11-th{position:relative;overflow:hidden}
+.p11-th::after{content:'';position:absolute;inset:0;background:rgba(255,255,255,.34);transform-origin:left;transform:scaleX(0);animation:p11Isi .5s .15s linear forwards;pointer-events:none}
+@keyframes p11Isi{to{transform:scaleX(1)}}
+
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
 </style>
@@ -2919,7 +2939,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.11</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.12</div>
     </div>
   </div>
 
@@ -4064,7 +4084,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.11';
+const APP_VERSION = '1.7.12';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13879,8 +13899,9 @@ PWT.atur = function () {
     const row = (t, d, ok, btn) => `<div class="pw-perm"><span><b>${t}</b><small>${d}</small></span>${ok ? '<em class="ok">Aktif</em>' : btn}</div>`;
     apk = `<div class="pw-res" style="margin-bottom:12px"><small>Tab melayang di atas WhatsApp</small><b>${on ? 'Aktif' : 'Belum aktif'}</b><button class="pw-btn ${on ? '' : 'acc'} block" style="margin-top:10px" onclick="pwOverlayToggle(${on ? 0 : 1})">${on ? 'Matikan tab melayang' : 'Nyalakan tab melayang'}</button></div>
       ${row('Baca notifikasi WA', 'Nama, nomor, dan isi pesan pembeli terisi sendiri. Disimpan hanya di HP ini.', nt, `<button class="pw-btn sm acc" onclick="PW_BR.openNotif()">Izinkan</button>`)}
-      ${row('Akses penggunaan', 'Supaya tab hanya muncul di WhatsApp dan hilang di apk lain (termasuk apk bank).', us, `<button class="pw-btn sm acc" onclick="PW_BR.openUsage()">Izinkan</button>`)}
-      ${row('Aksesibilitas (opsional)', 'Hasil hitungan langsung terisi di kolom chat yang sedang dibuka, tapi banyak apk bank menolak dibuka kalau ini aktif. Boleh dibiarkan mati.', false, `<button class="pw-btn sm" onclick="PW_BR.openA11y()">${ax ? 'Matikan' : 'Buka'}</button>`)}`;
+      ${PW_BR.contactsOn ? row('Kontak HP', 'Kalau pembeli sudah kamu simpan, yang terbaca di chat hanya namanya. Izin ini dipakai untuk mencari nomornya di HP ini saja.', PW_BR.contactsOn(), `<button class="pw-btn sm acc" onclick="PW_BR.askContacts()">Izinkan</button>`) : ''}
+      ${row('Akses penggunaan', 'Supaya tab hanya muncul di room chat. Tidak perlu kalau Aksesibilitas sudah aktif. Dengan izin ini saja, tab masih muncul di grup.', us, `<button class="pw-btn sm acc" onclick="PW_BR.openUsage()">Izinkan</button>`)}
+      ${row('Aksesibilitas (disarankan)', 'Nomor di room chat terbaca, kartu saran muncul begitu chat dibuka, tab tidak muncul di grup, dan hasil hitungan terisi di kolom chat. Sebagian apk bank menolak dibuka selama ini aktif.', false, `<button class="pw-btn sm" onclick="PW_BR.openA11y()">${ax ? 'Matikan' : 'Buka'}</button>`)}`;
   }
   return ['Pengaturan ' + (currentUser.id === 'proconlite' ? 'Reyhan' : 'Ayah'), `${apk}
     ${pwF('Merek default untuk pembeli baru', pwSel('sB', PW_BRANDS, s.brand || 'bricon'))}
@@ -14637,7 +14658,7 @@ function pwTabBind(m) {
   const end = () => { clearTimeout(hold); if (PW._drag) { PW._drag = 0; tlEl.classList.remove('dock'); tlEl.style.transform = ''; if (PW._dirty) { PW._dirty = 0; setTimeout(pwRefreshList, 0); } } if (hint) hint.remove(); hint = null; steps().forEach(b => b.classList.remove('tgt')); pg.classList.remove('dragging'); if (row) { row.classList.remove('lift'); const fg = row.querySelector('.cd-fg'); fg.style.transform = ''; } };
   pg.addEventListener('touchstart', e => {
     const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; mode = ''; tgt = '';
-    row = e.target.closest('.cd-row[data-id]');
+    row = e.target.closest('.p9c-go') ? null : e.target.closest('.cd-row[data-id]');   // tahan tombol aksi = lewati tahap, bukan menyeret kartu
     if (row) hold = setTimeout(() => {
       mode = 'drag'; PW._drag = 1; { const q = tlEl.getBoundingClientRect(); if (q.top < 8) { tlEl.classList.add('dock'); tlEl.style.transform = `translateY(${8 - q.top}px)`; } } row.classList.add('lift'); pg.classList.add('dragging'); try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
       hint = document.createElement('div'); hint.className = 'cd-drop'; document.body.appendChild(hint); mark(cur());
@@ -16159,7 +16180,7 @@ function p9Kat(el, kat) {
 
 // ── saklar panel melayang di bento Alat (hanya di apk) ──────────
 function p9OvOn() { try { return !!(PW_BR && PW_BR.overlayOn()); } catch (e) { return false; } }
-const p9OvTxt = (on) => on ? 'Muncul saat kamu buka WhatsApp' : 'Mati, tidak muncul di WhatsApp';
+const p9OvTxt = (on) => on ? 'Muncul di room chat WhatsApp' : 'Mati, tidak muncul di WhatsApp';
 const _p9More = pwVMore;
 pwVMore = function () {
   const h = _p9More.apply(this, arguments); if (!PW_BR) return h;
@@ -16310,6 +16331,7 @@ function p10Info() {
   const r = pwRecent().find(x => x.title === o.title || (o.phone && pwTail(x.phone) === pwTail(o.phone)));
   if (r) { o.k = r.k; if (!o.phone && pw6PhOk(r.phone)) o.phone = r.phone; }
   if (!o.phone) { const l = (o.phones && o.phones.length ? o.phones : p10Phones(o.title)).filter(pw6PhOk); if (l.length === 1) o.phone = l[0]; o.phones = l; }
+  if (!o.phone) o.phone = (o.phones || []).find(p => pwByPhone(p)) || '';
   o.c = (o.phone && pwByPhone(o.phone)) || pwChatContact({ title: o.title, phone: o.phone });
   if (o.c && o.c.role !== 'pembeli') return null;   // chat dengan Pak Bima dan tim bukan prospek
   if (o.c && !pw6PhOk(o.c.phone) && o.phone) o.c = PWS.save('wa_contacts', { id: o.c.id, phone: pwPhone62(o.phone), phone_tail: pwTail(o.phone) });
@@ -16529,7 +16551,7 @@ function p10Flash() {
 
 // ── DAFTAR: chat terbuka di atas, tidak digambar ulang saat diseret, kolom cari tidak kehilangan ketikan ──
 /** Dipanggil apk setelah izin Kontak dijawab atau panel dibuka lagi: segarkan chat dan saran nomor. */
-function p10Izin() { p10Rt = 0; pwMiniRecent(); if (PW.ctx && document.getElementById('cdPh')) p10PhPaint(PW.ctx); }
+function p10Izin() { p10Rt = 0; pwMiniRecent(); p11Isi(); if (PW.ctx && document.getElementById('cdPh')) p10PhPaint(PW.ctx); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && PW_BR && pwOn()) p10Izin(); });
 function p10Strip() {
   const m = document.getElementById('pwMini'); if (!m || !pwOn()) return;
@@ -16665,6 +16687,239 @@ if (!PW_MINI) {
     } catch (e) {}
     return r;
   };
+}
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.12 (Reyhan 2026-12-30: tombol melayang hanya di room chat, kartu saran saat chat dibuka,
+//  tahan tombol aksi = lewati tahap)
+//  1. Ringkasan kartu dikirim ke apk, supaya saran muncul begitu room chat dibuka
+//  2. Kartu saran paling atas: prospek baru / kartu berjalan / pernah pesan, bisa digeser
+//  3. Tahan tombol aksi: tahap dianggap sudah diurus sendiri
+// ════════════════════════════════════════════════════════════════
+const P11_W = { tanya: ['#1E5BD8', '#E7EEFC'], rundingan: ['#6B42C9', '#EFE8FC'], diam: ['#9A6300', '#FFF0CF'], deal: ['#0E7A6A', '#DDF3EF'], dikirim: ['#1F3A5F', '#E2E8F1'], belum_lunas: ['#B4441A', '#FDE7DC'], lunas: ['#1F7A45', '#E2F4E9'], batal: ['#77757F', '#EEEDEB'] };
+const p11Flag = (id) => (PW.settings.lewat || {})[id] || {};
+function p11Set(id, k, v) { const L = PW.settings.lewat = PW.settings.lewat || {}, f = Object.assign({}, L[id]); if (v) f[k] = 1; else delete f[k]; if (Object.keys(f).length) L[id] = f; else delete L[id]; pwSaveSettings(); }
+function p11Pernah(c) {
+  const o = pwPast(c).sort((a, b) => (b.created_at || '').localeCompare(a.created_at || ''))[0];
+  if (o) return 'Pernah pesan ' + pwDate(o.created_at, { day: 'numeric', month: 'short', year: 'numeric' });
+  return c.stage === 'batal' ? 'Pernah tanya, tidak jadi' : 'Pernah pesan';
+}
+
+// ── 1. RINGKASAN UNTUK APK ───────────────────────────────────────
+const p11Polos = (t) => String(t || '').trim().toLowerCase().replace(/^(pak|bu|bpk\.?|bapak|ibu|mas|mbak|kak)\s+/, '');
+function p11Index() {
+  return pwC().filter(c => !c._draft).sort((a, b) => (b.updated_at || '').localeCompare(a.updated_at || '')).map(c => {
+    const o = { i: c.id, t: c.phone_tail || pwTail(c.phone) || '', w: String(c.wa_title || '').trim(), m: p11Polos(c.name) };
+    if (c.role !== 'pembeli') return Object.assign(o, { r: 0 });
+    const st = pwStg(c), W = P11_W[st] || P11_W.tanya;
+    Object.assign(o, { r: 1, n: p10Nm(c), c: W[0], b: W[1] });
+    return PW_DONE.includes(c.stage) ? Object.assign(o, { d: 1, o: p11Pernah(c) }) : Object.assign(o, { s: 'Tahap ' + PW_STAGE_LBL[st], u: p9Sub(c)[1], a: pwRowAct(c)[0] });
+  });
+}
+/** Dikirim hanya kalau berubah. Selama data belum selesai dimuat tidak dikirim, supaya pembeli lama tidak dikira orang baru. */
+function p11Push() {
+  if (!PW_BR || !PW_BR.saranSet) return;
+  let s = '';
+  try { if (currentUser && pwOn()) { if (!PW.pulled && !pwC().length) return; s = JSON.stringify(p11Index()); } } catch (e) { return; }
+  if (s === p11Push.s) return; p11Push.s = s; p10B('saranSet', s);
+}
+const p11Soon = () => { clearTimeout(p11Soon.t); p11Soon.t = setTimeout(p11Push, 500); };
+if (PW_BR) {
+  const _s = PWS.save; PWS.save = function () { const r = _s.apply(this, arguments); p11Soon(); return r; };
+  const _r = PWS.remove; PWS.remove = function () { const r = _r.apply(this, arguments); p11Soon(); return r; };
+  const _p = PWS.pull; PWS.pull = async function () { try { return await _p.apply(this, arguments); } finally { p11Soon(); } };
+  const _a = applyUserProfile; applyUserProfile = function () { const r = _a.apply(this, arguments); p11Soon(); return r; };
+  const _o = doLogout; doLogout = function () { const r = _o.apply(this, arguments); p10B('saranSet', ''); p11Push.s = ''; return r; };
+  const _g = pwSaveSettings; pwSaveSettings = function () { p11Soon(); return _g.apply(this, arguments); };
+}
+
+// ── 2. KARTU SARAN DI PANEL ──────────────────────────────────────
+const p11Pas = (i) => !i.c && p10B('saranDiabaikan', String(i.title || ''), String(i.phone || '')) === true;
+/** Isi kartu saran untuk chat yang terbuka: { jenis, id, judul, nama, sub, aksi, go } */
+function p11Saran(i) {
+  const c = i.c, ph = pwFmtPhone(c && c.phone || i.phone);
+  if (!c) { const nm = p10IsNo(i.title) ? ph || i.title : i.title; return { jenis: 'baru', judul: 'Prospek baru?', nama: nm, sub: nm !== ph && ph ? ph : p10Src(i), aksi: 'Iya', st: 'lunas', buka: 'p10New()', go: 'p10New()' }; }
+  if (PW_DONE.includes(c.stage)) return { jenis: 'lagi', id: c.id, judul: p11Pernah(c), nama: p10Nm(c), sub: 'Tanya atau mau pesan lagi?', aksi: 'Pesan lagi', st: c.stage, buka: `p11Lagi('${c.id}')`, go: `p11Lagi('${c.id}')` };
+  const a = pwRowAct(c), st = pwStg(c); return { jenis: 'jalan', id: c.id, judul: 'Tahap ' + PW_STAGE_LBL[st], nama: p10Nm(c), sub: p9Sub(c)[1], aksi: a[0], st, buka: `pwMiniCard('${c.id}')`, go: `pwMiniSetCtx('${c.id}');${a[1]}` };
+}
+const P11 = { tutup: '' };   // kartu berjalan yang digeser disembunyikan selama panel masih di chat yang sama
+p10Strip = function () {
+  const m = document.getElementById('pwMini'); if (!m || !pwOn()) return;
+  m.querySelectorAll('.p10-chat,.p11-izin').forEach(x => x.remove());
+  if ((PW.mq || '').trim()) return;
+  const T = m.querySelector('.pwm-top'), i = p10Info();
+  if (!i) { p11Izin(T); return; }
+  const s = p11Saran(i); if (p11Pas(i) || P11.tutup === (s.id || i.title)) return;
+  T.insertAdjacentHTML('afterend', `<div class="p10-chat p11 st-${s.st}" data-k="${pwE(s.id || i.title)}"><u class="p11-r">Nanti saja</u><u class="p11-l">${s.jenis === 'baru' ? 'Jangan tanya lagi' : 'Nanti saja'}</u>
+    <div class="p11-f"><div class="p11-b" role="button" tabindex="0" onclick="${s.buka}"><i>${pwE((s.nama.replace(/^(Pak|Bu|Kak)\s+/, '').match(/[a-z]/i) || ['?'])[0].toUpperCase())}</i><span><em>${pwE(s.judul)}</em><b>${pwE(s.nama)}</b><small>${pwE(s.sub)}</small></span></div><button type="button" class="pw-btn sm"${s.jenis === 'jalan' ? ` data-lw="${s.id}"` : ''} onclick="${s.go}">${pwE(s.aksi)}</button></div></div>`);
+  if (s.jenis === 'baru') T.nextElementSibling.insertAdjacentHTML('beforeend', '<p class="p11-h">Geser kanan: nanti saja. Geser kiri: jangan tanya lagi</p>');
+  p11Geser(T.nextElementSibling, i, s);
+};
+function p11Geser(el, i, s) {
+  const F = el.querySelector('.p11-f'); let x0 = 0, y0 = 0, on = 0, d = 0;
+  const tarik = (v) => { d = v; F.style.transform = v ? `translateX(${v}px)` : ''; el.classList.toggle('ka', v > 0); el.classList.toggle('ki', v < 0); };
+  F.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; on = 1; F.style.transition = 'none'; }, { passive: true });
+  F.addEventListener('touchmove', e => { if (!on) return; const x = e.touches[0].clientX - x0, y = e.touches[0].clientY - y0; if (on === 1) { if (Math.abs(x) < 10 && Math.abs(y) < 10) return; if (Math.abs(y) > Math.abs(x)) { on = 0; return; } on = 2; } e.preventDefault(); tarik(x); }, { passive: false });
+  const usai = () => {
+    if (on !== 2) { on = 0; return; } on = 0; F.style.transition = 'transform .2s ease';
+    if (Math.abs(d) < F.offsetWidth * .28) return tarik(0);
+    const kiri = d < 0; F.style.transform = `translateX(${kiri ? -110 : 110}%)`; setTimeout(() => p11Buang(i, s, kiri), 180);
+  };
+  F.addEventListener('touchend', usai); F.addEventListener('touchcancel', () => { on = 0; tarik(0); });
+}
+/** Digeser: tidak ada data yang dihapus, hanya sarannya yang disingkirkan. */
+function p11Buang(i, s, kiri) {
+  const T = String(i.title || ''), P = String(i.phone || ''), k = s.id || i.title, lama = kiri && s.jenis === 'baru';
+  P11.tutup = k; p10B('saranAbai', T, P, lama); document.querySelectorAll('#pwMini .p10-chat').forEach(x => x.remove());
+  p10Snack(lama ? 'Tidak akan ditanya lagi untuk orang ini' : 'Saran disembunyikan sampai besok', 'Urungkan', () => { P11.tutup = ''; p10B('saranBatal', T, P); pwMiniRender(); });
+}
+/** Tanpa Aksesibilitas, nomor di room chat tidak bisa dibaca dan grup tidak bisa dibedakan. */
+function p11Izin(T) {
+  if (!PW_BR || !PW_BR.a11yOn || p10B('a11yOn') || localStorage.getItem('p11_izin')) return;
+  T.insertAdjacentHTML('afterend', `<div class="p11-izin"><b>Nomor di room chat belum bisa dibaca</b><span>Nyalakan Aksesibilitas "Pendamping WA" supaya kartu saran muncul begitu chat dibuka dan tab tidak ikut muncul di grup. Sebagian apk bank menolak dibuka selama izin ini aktif.</span><div><button type="button" class="pw-btn sm ink" onclick="PW_BR.openA11y()">Nyalakan</button><button type="button" class="pw-btn sm" onclick="localStorage.setItem('p11_izin',1);pwMiniRender()">Tidak usah</button></div></div>`);
+}
+/** Pembeli lama pesan lagi: kartu dibuka dari awal, bisa diurungkan. */
+function p11Lagi(id) {
+  const c = PWS.get('wa_contacts', id); if (!c) return; const undo = p11Foto(id);
+  p10Round(id); pwMiniSetCtx(id); PW._new = { id, i: null, punya: '' }; pwCard(id); pwRefreshList();
+  p10Snack('Kartu dibuka lagi untuk pesanan baru', 'Urungkan', () => { undo(); pwClose(); pwRefreshList(); });
+}
+const _p11Round = p10Round;
+p10Round = function (id) { const L = PW.settings.lewat; if (L && L[id]) { delete L[id]; pwSaveSettings(); } return _p11Round(id); };
+const _p11New = p10New;
+p10New = function (kosong) { const i = kosong ? null : p10Info(); if (i && !i.c) p10B('saranBatal', String(i.title || ''), String(i.phone || '')); return _p11New(kosong); };
+const _p11Go = pwMiniGo;
+pwMiniGo = function (a) {
+  a = String(a || ''); if (a === 'baru') return p10New();
+  const m = a.match(/^(kartu|aksi|lagi):(.+)$/); if (!m) return _p11Go(a);
+  const c = PWS.get('wa_contacts', m[2]); if (!c) return p10New();
+  pwMiniSetCtx(c.id);
+  if (PW_DONE.includes(c.stage)) return p11Lagi(c.id);
+  if (m[1] === 'aksi') return new Function(pwRowAct(c)[1])();
+  return pwCard(c.id);
+};
+
+/** Izin Kontak baru diberikan saat form terbuka: nomornya langsung diisikan, tidak perlu menutup form. */
+function p11Isi() {
+  const N = PW._new, I = document.getElementById('cdPh'); if (!N || !N.i || !I || PW.ctx !== N.id || I.value.trim()) return;
+  let L = N.i.phone ? [N.i.phone] : p10Phones(N.i.title); if (!L.length) return; N.i.phones = L; if (L.length > 1) return;
+  N.i.phone = L[0]; I.value = pwFmtPhone(L[0]); PW._pilih = { p: L[0], n: N.i.title }; I.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+// ── 3. TAHAN = LEWATI TAHAP ──────────────────────────────────────
+/** Potret kartu sebelum dilewati, untuk tombol Urungkan. */
+function p11Foto(id) {
+  const c = PWS.get('wa_contacts', id), a = { id }, L = (PW.settings.lewat || {})[id], D = (PW.settings.diam || {})[id], l0 = L && Object.assign({}, L), d0 = D && Object.assign({}, D);
+  ['stage', 'modal', 'modal_at', 'harga', 'bima_at', 'kabar_at', 'po_at', 'bye_at'].forEach(k => { a[k] = c[k] ?? null; }); a.stage = a.stage || 'tanya';
+  return () => { PWS.save('wa_contacts', Object.assign({}, a)); const S = PW.settings; S.lewat = S.lewat || {}; S.diam = S.diam || {}; if (l0) S.lewat[id] = l0; else delete S.lewat[id]; if (d0) S.diam[id] = d0; else delete S.diam[id]; pwSaveSettings(); };
+}
+const P11_T = { 1: 'Data dilengkapi nanti', 2: 'Pak Bima sudah kamu tanya langsung', 3: 'Harga Pak Bima tidak dicatat', 4: 'Prospek sudah kamu kabari sendiri', deal: 'Pindah ke Deal', inv: 'Invoice diurus di luar aplikasi', po: 'PO sudah kamu sampaikan sendiri', bye: 'Ucapan sudah kamu kirim sendiri' };
+function p11Lewat(id, k) {
+  const c0 = PWS.get('wa_contacts', id); if (!c0 || !P11_T[k]) return;
+  const kartu = PW.ctx === id && !!document.getElementById('cdHead');
+  if (kartu) pwCardSaveData(id, pwCardForm()); if (pwIsDraft(PWS.get('wa_contacts', id))) PWS.save('wa_contacts', { id });
+  const undo = p11Foto(id), c = PWS.get('wa_contacts', id), n = pwNow();
+  if (k === '1') p11Set(id, 1, 1);
+  if (k === '2') { p11Set(id, 2, 1); PWS.save('wa_contacts', { id, bima_at: n }); }
+  if (k === '3') p11Set(id, 3, 1);
+  if (k === '4') {
+    const o = kartu ? pwCardForm() : pwFormFromC(c), h = o.product === 'panel' ? o.hm2 : (o.modal ? o.modal + o.untung : 0), up = { id, kabar_at: n };
+    if (h) up.harga = h; if ((c.stage || 'tanya') === 'tanya') up.stage = 'rundingan'; p11Set(id, 4, 1); PWS.save('wa_contacts', up);
+  }
+  if (k === 'deal') p10Stage(id, 'deal');
+  if (k === 'inv') p11Set(id, 'inv', 1);
+  if (k === 'po') PWS.save('wa_contacts', { id, po_at: n });
+  if (k === 'bye') PWS.save('wa_contacts', { id, bye_at: n });
+  const st = pwStg(PWS.get('wa_contacts', id)), tab = PW.mst; if (!kartu && st !== pwStg(c0)) { PW.mst = PW_DONE.includes(st) ? 'selesai' : st; } PW._flash = id;
+  try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+  if (kartu) { if (PW._new && PW._new.id === id) PW._new.ok = 1; pwCardRefresh(id); if (+k) p10Open(Math.min(5, +k + 1)); }
+  pwRefreshList();
+  p10Snack(P11_T[k], 'Urungkan', () => { undo(); PW.mst = tab; PW._flash = id; if (kartu && document.getElementById('cdHead')) pwCard(id); pwRefreshList(); });
+}
+/** Tombol ini melewati tahap apa? null = tahan tidak berarti apa-apa di sini. */
+function p11Kunci(b) {
+  const c = (id) => PWS.get('wa_contacts', id);
+  if (b.closest('.pw-sheet') && document.getElementById('cdHead')) {
+    const id = PW.ctx; if (b.matches('.p10-next')) return [id, '1'];
+    if (b.closest('#cdBima') && b.matches('.pw-btn.wa')) return [id, '2'];
+    if (/^pwCardModal/.test(b.getAttribute('onclick') || '')) return [id, '3'];
+    if (b.closest('#cdKabar') && b.matches('.pw-btn.wa')) return [id, '4'];
+    if (b.closest('#cdDeal')) { const f = b.getAttribute('onclick') || ''; if (/^pwCardDeal/.test(f)) return [id, 'deal']; if (/invoice/i.test(f) && !pwHasInv(c(id))) return [id, 'inv']; if (b.matches('.pw-btn.wa') && !c(id).po_at) return [id, 'po']; }
+    return null;
+  }
+  const row = b.matches('.p9c-go') && b.closest('.cd-row[data-id]'), id = row ? row.dataset.id : b.dataset.lw; if (!id || !c(id)) return null;
+  const k = { 'Isi daerah': '1', 'Ke Pak Bima': '2', 'Isi harga': '3', 'Kirim harga': '4', 'Follow up': 'deal', 'Buat invoice': 'inv', 'PO ke Pak Bima': 'po', 'Terima kasih': 'bye', 'Ucapan': 'bye' }[pwRowAct(c(id))[0]];
+  return k ? [id, k] : null;
+}
+{
+  let T = 0, B = null, x0 = 0, y0 = 0, diam = 0;
+  const lepas = () => { clearTimeout(T); if (B) B.classList.remove('p11-th'); B = null; };
+  document.addEventListener('pointerdown', e => {
+    lepas(); const b = e.target.closest && e.target.closest('button'), k = b && !e.button && pwOn() && p11Kunci(b); if (!k) return;
+    B = b; x0 = e.clientX; y0 = e.clientY; b.classList.add('p11-th');
+    T = setTimeout(() => { diam = Date.now(); lepas(); p11Lewat(k[0], k[1]); }, 650);
+  }, true);
+  document.addEventListener('pointermove', e => { if (B && Math.hypot(e.clientX - x0, e.clientY - y0) > 12) lepas(); }, true);
+  ['pointerup', 'pointercancel', 'scroll'].forEach(t => document.addEventListener(t, () => { if (t === 'pointerup' && diam) diam = Date.now(); lepas(); }, true));
+  // lepas jari setelah tahan tidak ikut menekan tombol yang sekarang ada di bawahnya
+  document.addEventListener('click', e => { if (diam && Date.now() - diam < 350) { e.stopPropagation(); e.preventDefault(); } diam = 0; }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.p9c-go,.pw-sheet .pw-btn,.p10-chat')) e.preventDefault(); }, true);
+}
+const _p11Act = pwRowAct;
+pwRowAct = function (c) {
+  const f = p11Flag(c.id), st = pwStg(c), id = c.id;
+  if (st === 'tanya') {
+    const harga = ['Kirim harga', `pwActKabar('${id}')`, 'tag'];
+    if (!c.bima_at && Number(c.modal) && c.modal_at) return harga;
+    if (f[3]) return harga;
+    if (f[1] && !c.bima_at) return ['Ke Pak Bima', `pwActBima('${id}')`, 'factory'];
+  }
+  return _p11Act(c);
+};
+const _p11Inv = pwHasInv;
+pwHasInv = function (c) { return !!p11Flag(c.id).inv || _p11Inv(c); };
+const _p11Sub = p9Sub;
+p9Sub = function (c) {
+  const r = _p11Sub(c), f = p11Flag(c.id);
+  if (pwStg(c) === 'tanya' && (f[1] || f[3])) { const a = pwRowAct(c)[0]; r[1] = a === 'Ke Pak Bima' ? 'Belum tanya Pak Bima' : a === 'Kirim harga' ? (Number(c.modal) ? 'Harga siap dikirim' : 'Tinggal kabari harganya') : r[1]; }
+  return r;
+};
+const P11_CK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m6 12 4 4 8-8"/></svg>';
+const _p11Steps = pwCardSteps;
+pwCardSteps = function (c, o) {
+  _p11Steps(c, o); const el = document.querySelector('.pw-sheet:not(.pw6-out)'); if (!el || !el.querySelector('.cd-st')) return;
+  const f = p11Flag(c.id), sum = { 1: 'Dilengkapi nanti', 2: 'Ditanya langsung', 3: 'Tidak dicatat', 4: 'Dikabari langsung' };
+  const S = (n) => el.querySelector(`.cd-st[data-s="${n}"]`);
+  [1, 2, 3, 4].forEach(n => {
+    const s = S(n); if (!s || !f[n] || (n === 1 && s.classList.contains('done')) || (n === 3 && c.modal_at) || (n === 2 && !c.bima_at) || (n === 4 && !c.kabar_at)) return;
+    s.classList.add('done'); s.querySelector('em').innerHTML = P11_CK; s.querySelector('.cd-sum').textContent = sum[n] + (n === 4 && Number(c.harga) ? ' · ' + pwRp(c.harga) : '');
+  });
+  // langkah pertama yang belum beres yang terbuka
+  if (!el.dataset.man && Object.keys(f).length) { const b = [1, 2, 3, 4, 5].find(n => S(n) && !S(n).classList.contains('done')) || 5; el.dataset.act = String(b); el.querySelectorAll('.cd-st').forEach(s => s.classList.toggle('open', s.dataset.s === String(b))); }
+};
+const _p11Live = pwCardLive;
+pwCardLive = function (id, o) {
+  const r = _p11Live.apply(this, arguments), K = document.getElementById('cdKabar'), B = document.getElementById('cdBima');
+  // harga belum diisi → tidak ada tombol kirim, tapi tahapnya tetap bisa dilewati
+  if (K && !K.querySelector('.pw-btn')) K.insertAdjacentHTML('beforeend', `<button type="button" class="pw-btn block" style="margin-top:10px" onclick="p11Lewat('${id}','4')">Sudah kukabari sendiri</button>`);
+  if (B && !B.querySelector('.pw-btn')) B.insertAdjacentHTML('beforeend', `<button type="button" class="pw-btn block" style="margin-top:10px" onclick="p11Lewat('${id}','2')">Sudah kutanya sendiri</button>`);
+  const H = document.getElementById('cdHead'); if (H && !H.querySelector('.p11-t')) H.insertAdjacentHTML('beforeend', '<p class="p11-t">Sudah kamu urus sendiri? Tahan tombolnya untuk melewati langkah itu.</p>');
+  return r;
+};
+
+// ── tab melayang butuh salah satu izin untuk tahu room chat sedang terbuka ──
+const p11Buta = () => !!(PW_BR && PW_BR.saranSet && p10B('overlayOn') && !p10B('a11yOn') && !p10B('usageOn'));
+function p11Tanya() {
+  if (!p11Buta() || document.querySelector('.pw-sheet')) return;
+  pwOpen('Tab butuh satu izin', `<p class="pw-note" style="margin-top:0">Tab sekarang hanya muncul di room chat, jadi HP harus memberi tahu kapan room chat dibuka. Pilih salah satu.</p>
+    <button type="button" class="pw-btn ink block" onclick="pwClose();PW_BR.openA11y()">Aksesibilitas (disarankan)</button><p class="pw-note">Nomor di room chat terbaca, saran muncul sendiri, dan tab tidak ikut muncul di grup. Sebagian apk bank menolak dibuka selama izin ini aktif.</p>
+    <button type="button" class="pw-btn block" onclick="pwClose();PW_BR.openUsage()">Akses penggunaan</button><p class="pw-note">Aman untuk apk bank, tapi tab masih muncul di grup dan saran hanya muncul dari pesan yang baru masuk.</p>`);
+}
+if (!PW_MINI && PW_BR) {
+  const _t = pwOverlayToggle; pwOverlayToggle = function (on) { const r = _t.apply(this, arguments); if (on) setTimeout(p11Tanya, 400); return r; };
+  let sekali = 0; document.addEventListener('visibilitychange', () => { if (!document.hidden && sekali) setTimeout(() => { if (pwOn()) p11Tanya(); }, 600); });
+  const _u = applyUserProfile; applyUserProfile = function () { const r = _u.apply(this, arguments); if (!sekali && pwOn()) { sekali = 1; setTimeout(p11Tanya, 2500); } return r; };
 }
 
 </script>

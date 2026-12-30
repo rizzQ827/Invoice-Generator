@@ -12,14 +12,16 @@ import android.view.accessibility.AccessibilityWindowInfo
 import android.view.inputmethod.InputMethodManager
 
 /**
- * Deteksi WhatsApp terbuka + nama lawan chat di judul layar chat.
- * Yang dibaca hanya judul chat, dan nomor telepon saat kamu membuka info kontaknya. Isi pesan tidak dibaca.
+ * Deteksi room chat WhatsApp yang terbuka + nama lawan chat di judulnya. Grup, Status, dan beranda tidak dihitung.
+ * Yang dibaca hanya judul chat beserta keterangan di bawahnya, dan nomor telepon saat kamu membuka info kontaknya. Isi pesan tidak dibaca.
  * Bisa mengisi kolom ketik saat kamu menekan "Taruh di kolom chat", tapi tidak pernah menekan kirim.
  */
 class WaWatch : AccessibilityService() {
     companion object {
         @Volatile var on = false
         @Volatile var inWa = false
+        /** Sedang di room chat pribadi. Hanya di sini tab melayang boleh tampil. */
+        @Volatile var ruang = false
         @Volatile var chat = ""
         /** Chat terakhir yang dibuka, dipakai setelah kamu pindah ke aplikasi lengkap. */
         @Volatile var lastChat = ""
@@ -53,10 +55,18 @@ class WaWatch : AccessibilityService() {
     }
     private var imes: Set<String> = emptySet()
     private var lastRead = 0L
+    /** Layar WhatsApp terakhir adalah layar percakapan (dari nama layarnya). */
+    private var kelasChat = false
+    /** Info kontak, Status, foto, panggilan, dan sejenisnya: judulnya mirip, tapi bukan room chat. */
+    private var kelasLain = false
+    private val lainRe = Regex("Info|Status|MediaView|Voip|Call|Camera|Settings|Newsletter|Gallery|Picker")
+    private var raguJudul = ""
+    private var raguAt = 0L
 
     override fun onServiceConnected() {
         on = true
         me = this
+        h.postDelayed(ulang, 200)
         imes = try {
             (getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager).enabledInputMethodList.map { it.packageName }.toSet()
         } catch (e: Exception) { emptySet() }
@@ -67,12 +77,15 @@ class WaWatch : AccessibilityService() {
         val pkg = e.packageName?.toString() ?: return
         if (pkg == packageName) {
             // aplikasi lengkap dibuka: sudah bukan di WhatsApp lagi
-            if (inWa && e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && (e.className ?: "").endsWith("MainActivity")) { inWa = false; setChat(""); OverlayService.instance?.leftWa() }
+            if (inWa && e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && (e.className ?: "").endsWith("MainActivity")) keluar()
             return
         }
         if (e.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             if (pkg in WA) {
-                if (!inWa) { inWa = true; OverlayService.instance?.refreshVisibility() }
+                inWa = true
+                val k = e.className?.toString() ?: ""
+                if (k.startsWith("com.whatsapp")) kelasChat = k.endsWith(".Conversation") || k.endsWith("ConversationActivity")
+                if (k.startsWith("com.whatsapp")) kelasLain = !kelasChat && lainRe.containsMatchIn(k.substringAfterLast('.'))
             } else if (inWa && pkg !in abaikan && pkg !in imes && !pkg.contains("inputmethod") && !pkg.contains("keyboard")) {
                 h.removeCallbacks(cek); coba = 0; h.postDelayed(cek, 220)
             }
@@ -102,7 +115,7 @@ class WaWatch : AccessibilityService() {
             val p = depan()
             if (p.isEmpty() && coba++ < 2) { h.postDelayed(this, 300); return }
             if (p in WA || p in imes) return
-            inWa = false; setChat(""); OverlayService.instance?.leftWa()
+            keluar()
         }
     }
 
@@ -125,7 +138,7 @@ class WaWatch : AccessibilityService() {
         var sisa = 400; var ada = false; var nomor = ""
         fun jalan(n: AccessibilityNodeInfo, d: Int) {
             if (sisa-- <= 0 || d > 26) return
-            val t = n.text?.toString()?.trim() ?: ""
+            val t = Ruang.bersih(n.text?.toString() ?: "")
             if (t == nama) ada = true
             if (nomor.isEmpty() && re.matches(t)) nomor = t
             for (i in 0 until n.childCount) n.getChild(i)?.let { jalan(it, d + 1) }
@@ -134,33 +147,49 @@ class WaWatch : AccessibilityService() {
         if (ada && nomor.isNotEmpty()) { Kontak.catat(this, nama, nomor); OverlayService.instance?.onNotif() }
     }
 
-    private fun readTitle(pkg: String, force: Boolean) {
+    private fun keluar() { inWa = false; kelasChat = false; kelasLain = false; raguJudul = ""; setRuang(false, ""); OverlayService.instance?.leftWa() }
+
+    /** Pembacaan susulan: kejadian terakhir dari WhatsApp sering datang saat layarnya belum selesai berganti. */
+    private val ulang = Runnable { val p = try { rootInActiveWindow?.packageName?.toString() } catch (_: Exception) { null }; if (p != null && p in WA) { inWa = true; readTitle(p, true, false) } }
+
+    private fun readTitle(pkg: String, force: Boolean, susul: Boolean = true) {
         val now = System.currentTimeMillis()
-        if (!force && now - lastRead < 600) return
+        if (susul) { h.removeCallbacks(ulang); h.postDelayed(ulang, if (force) 450 else 620) }
+        if (!force && now - lastRead < 500) return
         lastRead = now
         val root = try { rootInActiveWindow } catch (e: Exception) { null } ?: return
         if (root.packageName?.toString() != pkg) return
-        var t = ""
-        for (id in listOf("conversation_contact_name", "conversation_contact")) {
-            val ns = try { root.findAccessibilityNodeInfosByViewId("$pkg:id/$id") } catch (e: Exception) { null }
-            val n = ns?.firstOrNull { !it.text.isNullOrBlank() }
-            if (n != null) { t = n.text.toString().trim(); break }
+        val r = if (kelasLain) Ruang.BUKAN else Ruang.baca(this, root, pkg, kelasChat)
+        when {
+            !r.chat || r.jenis == Ruang.Jenis.GRUP -> { raguJudul = ""; setRuang(false, "") }
+            r.jenis == Ruang.Jenis.PRIBADI || r.judul.isEmpty() || r.judul == chat || dikenal(r.judul) -> { raguJudul = ""; setRuang(true, r.judul) }
+            else -> {
+                // keterangan di bawah judul belum muncul: tunggu sebentar, siapa tahu ini grup
+                if (raguJudul != r.judul) { raguJudul = r.judul; raguAt = now; setRuang(false, "") }
+                if (now - raguAt >= 1100) setRuang(true, r.judul)
+                else { h.removeCallbacks(ulang); h.postDelayed(ulang, 1120 - (now - raguAt)) }
+            }
         }
-        setChat(t)
     }
 
-    private fun setChat(t: String) {
-        if (t == chat) return
-        chat = t
-        if (t.isNotEmpty()) { lastChat = t; lastAt = System.currentTimeMillis() }
-        OverlayService.instance?.onChat(t)
+    /** Orang ini pernah terbukti chat pribadi: ada di kartu prospek, notifikasi, atau kontak HP. */
+    private fun dikenal(t: String) = Saran.punya(this, t) || WaNotif.adaJudul(this, t) || Kontak.nomor(this, t).isNotEmpty()
+
+    private fun setRuang(r: Boolean, t: String) {
+        val ganti = r != ruang; ruang = r
+        if (t != chat) {
+            chat = t
+            if (t.isNotEmpty()) { lastChat = t; lastAt = System.currentTimeMillis() }
+            OverlayService.instance?.onChat(t)
+        }
+        if (ganti) OverlayService.instance?.refreshVisibility()
     }
 
     override fun onInterrupt() {}
 
     override fun onDestroy() {
         h.removeCallbacksAndMessages(null)
-        on = false; inWa = false; chat = ""; lastChat = ""; me = null
+        on = false; inWa = false; ruang = false; chat = ""; lastChat = ""; me = null
         OverlayService.instance?.refreshVisibility()
         super.onDestroy()
     }

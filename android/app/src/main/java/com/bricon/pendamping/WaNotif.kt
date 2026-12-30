@@ -48,6 +48,8 @@ class WaNotif : NotificationListenerService() {
             return ""
         }
 
+        @Synchronized fun adaJudul(ctx: Context, title: String): Boolean { val a = all(ctx); return (0 until a.length()).any { a.optJSONObject(it)?.optString("title") == title } }
+
         @Synchronized fun put(ctx: Context, key: String, title: String, phone: String, msgs: List<Pair<String, Long>>) {
             val a = all(ctx)
             var cur: JSONObject? = null
@@ -82,6 +84,8 @@ class WaNotif : NotificationListenerService() {
         }
     }
 
+    private val hitungRe = Regex("\\s*\\(\\d+\\s+(pesan|messages?)( baru)?\\)\\s*$", RegexOption.IGNORE_CASE)
+
     override fun onListenerConnected() { on = true }
     override fun onListenerDisconnected() { on = false }
 
@@ -105,12 +109,14 @@ class WaNotif : NotificationListenerService() {
         val n = sbn.notification ?: return
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         val ex = n.extras ?: return
-        if (ex.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)) return
-        if (!ex.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE).isNullOrBlank()) return
+        val jTitle = ex.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE)?.toString()?.let { Ruang.bersih(it).replace(hitungRe, "").trim() } ?: ""
+        val grup = ex.getBoolean(Notification.EXTRA_IS_GROUP_CONVERSATION, false)
+        if (grup && jTitle.isNotEmpty()) Ruang.catat(this, jTitle)
+        if (grup || jTitle.isNotEmpty()) return
         val ids = listOfNotNull(if (Build.VERSION.SDK_INT >= 26) n.shortcutId else null, sbn.tag, sbn.key).joinToString(" ")
         if (ids.contains("@g.us") || ids.contains("@broadcast") || ids.contains("@newsletter")) return
         var title = ex.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim() ?: return
-        title = title.replace(Regex("\\s*\\(\\d+\\s+(pesan|messages?)\\)\\s*$", RegexOption.IGNORE_CASE), "").trim()
+        title = Ruang.bersih(title).replace(hitungRe, "").trim()
         if (title.isEmpty() || title.equals("WhatsApp", true) || title.equals("WhatsApp Business", true)) return
         if (title.contains(" @ ")) return
         val jid = Regex("(\\d{9,15})@s\\.whatsapp\\.net")

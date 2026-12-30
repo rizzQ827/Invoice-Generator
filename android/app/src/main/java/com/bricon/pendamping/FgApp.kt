@@ -9,10 +9,12 @@ import android.os.Process
 
 /**
  * Tahu aplikasi apa yang sedang di layar lewat "Akses penggunaan" (bukan aksesibilitas),
- * supaya tab hanya muncul di WhatsApp. Tidak membaca isi layar apa pun.
+ * supaya tab hanya muncul di room chat WhatsApp. Tidak membaca isi layar apa pun.
  */
 object FgApp {
     @Volatile var pkg = ""
+    /** Layar WhatsApp yang terbuka adalah percakapan. Dari sini grup dan chat pribadi tidak bisa dibedakan. */
+    @Volatile var ruang = false
     private var last = 0L
     private val skip = setOf("com.android.systemui", "android")
 
@@ -32,18 +34,22 @@ object FgApp {
         last = now
         val ev = try { usm.queryEvents(from, now) } catch (e: Exception) { return false }
         val e = UsageEvents.Event()
-        var top = ""
+        var top = ""; var kelas = ""
         while (ev.hasNextEvent()) {
             ev.getNextEvent(e)
             @Suppress("DEPRECATION")
             if (e.eventType == UsageEvents.Event.MOVE_TO_FOREGROUND) {
                 val p = e.packageName ?: continue
                 if (p in skip || p.contains("inputmethod") || p.contains("keyboard")) continue
-                top = p
+                val k = e.className ?: ""
+                if (p == ctx.packageName && k.endsWith("IzinActivity")) continue
+                top = p; kelas = k
             }
         }
-        if (top.isEmpty() || top == ctx.packageName || top == pkg) return false
-        pkg = top
+        if (top.isEmpty()) return false
+        val r = top in WaWatch.WA && (kelas.endsWith(".Conversation") || kelas.endsWith("ConversationActivity"))
+        if (top == pkg && r == ruang) return false
+        pkg = top; ruang = r
         return true
     }
 

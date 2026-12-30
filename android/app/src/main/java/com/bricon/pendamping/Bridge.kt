@@ -172,7 +172,14 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
 
     /** Chat WA terbaru dari notifikasi (disimpan hanya di HP ini). */
     @JavascriptInterface fun recentChats(): String = WaNotif.json(ctx)
-    @JavascriptInterface fun clearRecent() { WaNotif.clear(ctx); Kontak.lupa(ctx) }
+    @JavascriptInterface fun clearRecent() { WaNotif.clear(ctx); Kontak.lupa(ctx); Ruang.kosongkan(ctx) }
+
+    /** Ringkasan kartu prospek untuk saran di atas room chat. Kosong = saran dimatikan. */
+    @JavascriptInterface fun saranSet(json: String) { Saran.simpan(ctx, json) }
+    /** Orang di chat ini digeser: nanti saja (sampai besok) atau jangan ditanya lagi. */
+    @JavascriptInterface fun saranAbai(judul: String, telp: String, selamanya: Boolean) { Saran.abaikan(ctx, Saran.kunci(judul, telp), selamanya) }
+    @JavascriptInterface fun saranBatal(judul: String, telp: String) { Saran.batalAbai(ctx, Saran.kunci(judul, telp)) }
+    @JavascriptInterface fun saranDiabaikan(judul: String, telp: String): Boolean = Saran.diabaikan(ctx, Saran.kunci(judul, telp))
 
     /** Chat yang sedang dibuka + nomornya: {title, phone, phones, src: layar | tadi | notif, at}. Kosong kalau tidak diketahui. */
     @JavascriptInterface fun chatInfo(): String = try { Kontak.chat(ctx) } catch (_: Exception) { "" }
