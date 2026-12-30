@@ -8,7 +8,7 @@
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Invoice Maker · v1.7.11</title>
-<!-- v1.7.16 -->
+<!-- v1.7.17 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2912,6 +2912,66 @@ body:has(>.pw-sheet) .p10-snack,body.ds-v2:has(>.pw-sheet) .toast{top:calc(6px +
 @media(min-width:900px){.bn-e:not(.bn-sw){grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.p15-sk i{animation:none}}
 
+/* ══ v16 · tab Data ══ */
+#cost-view .page-wrap.d16-on>*:not(#d16){display:none!important}
+#d16{font-family:var(--ds-font);color:var(--ds-ink);padding-bottom:26px}
+#d16 .pw-seg{margin:0 0 14px}#d16 .pw-seg button{flex:1 1 0}
+.d16-stage{position:relative}
+.d16-f{grid-template-columns:1fr 1fr!important}.stat-filters.d16-f select{height:48px;border-radius:999px;font-size:14px;padding-left:18px}
+.d16-c{background:#fff;border:1px solid var(--ds-line);border-radius:22px;padding:18px}
+.d16-c .stat-hero .lbl,.d16-c .stat-hero .sub{color:var(--ds-mute)}.d16-c .stat-hero .val{color:var(--ds-ink);font-family:var(--ds-font);letter-spacing:-.03em}
+.d16-c .stat-hero .val small{color:var(--ds-mute)}.d16-c .stat-hero .val .u{font-size:16px;font-weight:500;margin:0 0 0 7px}
+.d16-nil{font:600 24px/1.4 var(--ds-font);letter-spacing:-.02em}
+.d16-c>.pw-btn,.d16-c>.d16-a{margin-top:16px}
+.d16-a{display:flex;gap:8px}.d16-a .pw-btn{flex:1 1 auto;padding:0 14px}
+.d16-his{margin-top:14px;border-top:1px solid var(--ds-line);padding-top:4px}.d16-his .pw-kv:last-of-type{border-bottom:0}.d16-his small{display:block;font-size:12.5px}.d16-his b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.d16-lb{width:100%;min-height:44px;border:0;background:none;font:600 14px var(--ds-font);color:var(--ds-ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.d16-h{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:22px 0 10px}
+.d16-h h3{margin:0;font:600 17px/1.3 var(--ds-font);letter-spacing:-.01em}.d16-h h3 span{font-weight:400;font-size:14px;color:var(--ds-mute);margin-left:3px}
+.d16-h .pw-btn.sm{min-height:44px}
+.d16-q{display:block;margin-bottom:10px}.d16-p{margin-bottom:12px}.d16-p button{min-height:44px}
+.d16-l{background:#fff;border:1px solid var(--ds-line);border-radius:22px;overflow:hidden}.d16-l+.pw-btn{margin-top:10px}
+.d16-r{display:flex;align-items:flex-start;gap:12px;width:100%;padding:14px 16px;border:0;border-top:1px solid var(--ds-line);background:none;text-align:left;font-family:var(--ds-font);color:var(--ds-ink)}
+button.d16-r{cursor:pointer;transition:background-color .15s}button.d16-r:active{background:var(--ds-paper)}button.d16-r:focus-visible,.d16-sw:focus-visible,.d16-lb:focus-visible,.d16-r .k button:focus-visible{outline:3px solid rgba(var(--brand-rgb),.45);outline-offset:-3px}
+.d16-r:first-child{border-top:0}.d16-r .b{flex:1;min-width:0}.d16-r b{display:block;font:600 15px/1.35 var(--ds-font);overflow-wrap:anywhere}
+.d16-r small{display:block;margin-top:2px;font:400 13px/1.4 var(--ds-font);color:var(--ds-mute)}
+.d16-r .r{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:7px}.d16-r strong{font:600 15px/1.35 var(--ds-font);white-space:nowrap;font-variant-numeric:tabular-nums}
+.d16-s{display:inline-block;font:600 12px/1.2 var(--ds-font);font-style:normal;padding:5px 10px;border-radius:99px;background:var(--ds-sand);color:#4a4843;white-space:nowrap}
+.d16-s.closing{background:#e0f2e6;color:#0f6b3a}.d16-s.nanya{background:#fdeed0;color:#7a4300}.d16-s.batal{background:#fbe4e1;color:#9b2216}
+.d16-t{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}.d16-r .q{margin:4px 0 9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.d16-r.lk{align-items:center}.d16-r.lk .d16-s{margin-top:8px}.d16-r .k{display:flex;gap:6px;flex:none}
+.d16-r .k button{width:44px;height:44px;border-radius:50%;border:1px solid var(--ds-line);background:#fff;color:var(--ds-ink);display:grid;place-items:center;cursor:pointer}.d16-r .k svg{width:19px;height:19px}.d16-r .k .wa{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+@media(max-width:374px){.d16-r.lk{flex-wrap:wrap}.d16-r.lk .b{flex:1 0 100%}}
+body.ds-v2 .cost-modal-box select.input[style*="width:8"]{width:124px!important;flex:none}
+body.ds-v2 .cost-modal .il-size-toggle{background:var(--ds-sand);border-radius:99px;padding:4px}body.ds-v2 .cost-modal .il-size-btn{min-height:40px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:500;color:var(--ds-mute)}body.ds-v2 .cost-modal .il-size-btn.active{background:var(--ds-ink);color:#fff;box-shadow:none;font-weight:600}
+body.ds-v2 .cost-modal .il-size-hint{font-size:12.5px;color:var(--ds-mute)}
+body.ds-v2 .cost-modal .il-toggle-btn{min-height:50px;font-size:13.5px;font-weight:600;color:var(--ds-ink);background:#fff;border:1px solid rgba(23,23,26,.14)}body.ds-v2 .cost-modal .il-toggle-btn .sub{font-size:12px;font-weight:400;color:var(--ds-mute)}body.ds-v2 .cost-modal .il-toggle-btn.active{background:var(--ds-ink);border-color:var(--ds-ink);color:#fff}body.ds-v2 .cost-modal .il-toggle-btn.active .sub{color:rgba(255,255,255,.75)}
+@media(max-width:374px){#d16 .d16-p{gap:6px}#d16 .d16-p button{padding:0 12px;font-size:13px}}
+/* lembaran lama (costModal) disamakan dengan lembaran tab WA */
+body.ds-v2 .cost-modal{background:rgba(20,20,22,.42);backdrop-filter:none;-webkit-backdrop-filter:none}
+body.ds-v2 .cost-modal-box{background:var(--ds-paper);max-width:560px;max-height:92dvh;padding:22px 16px calc(22px + env(safe-area-inset-bottom));font-family:var(--ds-font);color:var(--ds-ink);overscroll-behavior:contain}
+body.ds-v2 .cost-modal-box *{font-family:var(--ds-font)!important}
+body.ds-v2 .cost-modal-close{width:44px;height:44px;top:14px;right:14px;background:var(--ds-sand);color:var(--ds-ink)}
+body.ds-v2 .cost-modal-box>.cost-modal-title{padding-right:56px}body.ds-v2 .cost-modal-title{font:600 19px/1.3 var(--ds-font);letter-spacing:-.01em;color:var(--ds-ink)}
+body.ds-v2 .cost-modal-box>.cost-modal-sub{padding-right:56px}body.ds-v2 .cost-modal-sub{font-size:13.5px;line-height:1.5;color:var(--ds-mute)}
+body.ds-v2 .cost-modal-label{font-size:13.5px;font-weight:500;color:var(--ds-mute);margin-bottom:6px}
+body.ds-v2 .cost-modal-box [style*="font-size:10.5px"]{font-size:12.5px!important;color:var(--ds-mute)!important}
+body.ds-v2 .cost-modal-box .input{min-height:48px;font-size:16px;color:var(--ds-ink)}
+body.ds-v2 .cost-price-box{background:#fff;border:1px solid rgba(23,23,26,.14);border-radius:14px;min-height:50px}body.ds-v2 .cost-price-box:focus-within{border-color:var(--ds-ink)}
+body.ds-v2 .cost-price-box input{color:var(--ds-ink);font-weight:600;font-size:18px}body.ds-v2 .cost-price-box .rp,body.ds-v2 .cost-price-box .suffix{font-size:14px;font-weight:500;color:var(--ds-mute)}
+body.ds-v2 .cost-btn{min-height:48px;font-size:14px}
+body.ds-v2 .cost-modal .cost-btn.primary{background:var(--ds-ink)!important;border-color:var(--ds-ink)!important;color:#fff!important}
+body.ds-v2 .il-detail-header{padding-right:56px;gap:10px}body.ds-v2 .il-edit-btn{min-height:44px;border-radius:99px;padding:0 14px;background:#fff!important;border:1px solid var(--ds-line)!important;color:var(--ds-ink)!important;font-size:13.5px;font-weight:600}
+body.ds-v2 .il-detail-lbl{font-size:14px;color:var(--ds-mute)}body.ds-v2 .il-detail-val{font-size:14.5px;font-weight:600;color:var(--ds-ink)}
+body.ds-v2 .il-status-btn{min-height:46px;border-radius:99px;background:#fff;border:1px solid rgba(23,23,26,.14);color:var(--ds-ink);font-size:14px;font-weight:500}body.ds-v2 .il-status-btn[class*="sel-"]{background:var(--ds-ink);border-color:var(--ds-ink);color:#fff}
+body.ds-v2 .cost-modal .wa-toggle{min-height:44px;border-radius:99px;background:#fff;border:1px solid var(--ds-line);color:var(--ds-ink);font-size:13px;font-weight:500;padding:0 16px}
+body.ds-v2 .cost-modal .cp-checkline{background:#fff;border-color:var(--ds-line);border-radius:16px}body.ds-v2 .cost-modal .cp-checkline .t{font-size:14px;font-weight:600;color:var(--ds-ink)}body.ds-v2 .cost-modal .cp-checkline .s{font-size:12.5px;color:var(--ds-mute)}body.ds-v2 .cost-modal .cp-checkline input{width:22px;height:22px}
+.d16-x{display:grid;gap:8px;margin-top:20px}.d16-n{margin:12px 0 0;font:400 13.5px/1.5 var(--ds-font);color:var(--ds-mute)}
+.d16-sw{display:flex;align-items:center;gap:12px;width:100%;margin:4px 0 14px;padding:13px 14px;background:#fff;border:1px solid var(--ds-line);border-radius:18px;text-align:left;color:var(--ds-ink);cursor:pointer}.d16-sw>span{flex:1;min-width:0}.d16-sw b{display:block;font-size:15px;font-weight:600}.d16-sw small{display:block;margin-top:2px;font-size:13px;line-height:1.4;color:var(--ds-mute)}
+.d16-sw[aria-checked=true] .bn-tg{background:#1f8a4c}.d16-sw[aria-checked=true] .bn-tg::after{transform:translateX(22px)}
+@media(min-width:640px){body.ds-v2 .cost-modal-box{border-radius:28px}}
+@media(prefers-reduced-motion:reduce){body.ds-v2 .cost-modal-box{animation:none}}
+
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
 </style>
@@ -2997,7 +3057,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.16</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.17</div>
     </div>
   </div>
 
@@ -4142,7 +4202,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.16';
+const APP_VERSION = '1.7.17';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -17633,6 +17693,166 @@ pwVMore = function () {
   const h = _p15More.apply(this, arguments), i = h.indexOf(`<button type="button" class="bn-t bn-e" onclick="pwTool('atur')"`); if (i < 0) return h;
   return h.slice(0, i) + `<button type="button" class="bn-t p15-bn" onclick="pwTool('ceklok',null)"><i class="bn-ic">${PW_IC.pin}</i><span><b>Cek lokasi</b><small>Alamat dan ketinggian dari link Maps</small></span></button><button type="button" class="bn-t p15-bn" onclick="p15CatBuka('',null)"><i class="bn-ic">${PW_IC.note}</i><span><b>Catatanku</b><small>${p15Cat().length} pengingat pribadi</small></span></button>` + h.slice(i);
 };
+
+// ════════════════════════════════════════════════════════════════
+//  TAB DATA (rombak, 30 Des): dua bagian saja, Modal dan Ulasan.
+//  Harga di Web & Wilayah Kirim tidak ditampilkan: website sudah tidak membaca tabelnya
+//  (hanya versi-lama.html). Datanya tetap ada di Supabase, fungsi lamanya tidak dihapus.
+// ════════════════════════════════════════════════════════════════
+const P16 = { v: 'modal', q: '', n: 8, un: 12, his: false, raf: 0 };
+const P16_TABS = [['modal', 'Modal'], ['ulasan', 'Ulasan']];
+const p16On = () => pwOn() && !PW_MINI && costEnabled();
+const p16Tgl = (d, y) => new Date(String(d).length === 10 ? d + 'T00:00:00' : d).toLocaleDateString('id-ID', { day: 'numeric', month: y ? 'long' : 'short', ...(y || new Date(d).getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) });
+const p16Sat = () => costState.product === 'panel' ? 'm²' : 'm³';
+const P16_ED = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7h9M18 7h1M5 17h1M10 17h9"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>';
+
+function p16Shell() {
+  const w = document.querySelector('#cost-view .page-wrap'); if (!w) return null;
+  let d = document.getElementById('d16');
+  if (!d) {
+    d = document.createElement('div'); d.id = 'd16';
+    d.innerHTML = `<div class="pw-seg" id="d16Seg" role="tablist" aria-label="Bagian data">${P16_TABS.map(([k, l]) => `<button type="button" role="tab" data-v="${k}" onclick="p16Go('${k}')">${l}</button>`).join('')}</div><div class="d16-stage"><div id="d16Body"></div></div>`;
+    w.prepend(d); w.classList.add('d16-on');
+  }
+  return d;
+}
+function p16Paint() { cancelAnimationFrame(P16.raf); P16.raf = requestAnimationFrame(p16Draw); }
+function p16Draw() {
+  if (!p16On() || !p16Shell()) return;
+  const b = document.getElementById('d16Body'), f = document.activeElement, cari = f && f.id === 'd16Q' ? [f.selectionStart, f.selectionEnd] : null;
+  b.innerHTML = P16.v === 'ulasan' ? p16Ulasan() : p16Modal();
+  if (cari) { const i = document.getElementById('d16Q'); if (i) { i.focus(); i.setSelectionRange(cari[0], cari[1]); } }
+  const n = tmStore.filter(t => !t.is_published).length;
+  document.querySelectorAll('#d16Seg button').forEach(x => { const on = x.dataset.v === P16.v; x.classList.toggle('on', on); x.setAttribute('aria-selected', on); if (x.dataset.v === 'ulasan') x.innerHTML = 'Ulasan' + (n ? `<em aria-label="${n} belum tayang">${n}</em>` : ''); });
+  if (p9Show('cost-view')) p9Ink(document.getElementById('d16Seg'), 'data', 'button.on');
+}
+function p16Go(v) {
+  if (v === P16.v) return;
+  const d = v === 'ulasan' ? 1 : -1;
+  p9Swap(() => document.getElementById('d16Body'), d, () => { P16.v = v; p16Draw(); });
+  try { localStorage.setItem('d16_tab', v); } catch (e) {}
+  if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: p9Reduce() ? 'auto' : 'smooth' });
+}
+
+// ── Modal: harga pabrik + catatan modal ──────────────────────────
+function p16Modal() {
+  const S = costState, opt = (l, cur) => l.map(([v, t]) => `<option value="${v}"${v === cur ? ' selected' : ''}>${t}</option>`).join('');
+  const pilih = `<div class="stat-filters d16-f"><select aria-label="Merek" onchange="p16Pilih('brand',this.value)">${opt([['bricon', 'Bricon'], ['citicon', 'Citicon'], ['grandel', 'Grand Elephant']], S.brand)}</select><select aria-label="Produk" onchange="p16Pilih('product',this.value)">${opt([['bata', 'Bata ringan'], ['panel', 'Panel lantai']], S.product)}</select></div>`;
+  if (!ilState.loaded) return pilih + p9Sk('list');
+  const fp = ilFactoryPricesForTab(), now = fp[0], old = fp.slice(1), sat = p16Sat();
+  const kartu = `<section class="d16-c"><div class="stat-hero"><div class="lbl">Harga pabrik sekarang</div>${now
+    ? `<div class="val"><small>Rp</small>${fmtRupiah(now.price)}<small class="u">/${sat}</small></div><div class="sub">Berlaku sejak ${p16Tgl(now.effective_date, 1)}${now.note ? ', ' + h(now.note) : ''}</div>`
+    : '<div class="d16-nil">Belum diisi</div><div class="sub">Dipakai untuk menghitung untung di invoice</div>'}</div>
+    <button type="button" class="pw-btn ink block" onclick="ilOpenAddFactoryPrice()">${now ? 'Ubah harga' : 'Isi harga'}</button>
+    ${old.length ? `<div class="d16-his">${(P16.his ? old : old.slice(0, 2)).map(r => `<div class="pw-kv"><span>${p16Tgl(r.effective_date, 1)}${r.note ? `<small>${h(r.note)}</small>` : ''}</span><b>Rp ${fmtRupiah(r.price)}</b></div>`).join('')}${old.length > 2 ? `<button type="button" class="d16-lb" onclick="P16.his=!P16.his;p16Draw()">${P16.his ? 'Tampilkan sedikit' : `Lihat ${old.length - 2} harga lama lagi`}</button>` : ''}</div>` : ''}</section>`;
+  const all = ilEntriesForTab().slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)), st = [...new Set(all.map(e => ilNormStatus(e.status)))];
+  if (ilState.filter !== 'all' && !st.includes(ilState.filter)) ilState.filter = 'all';
+  const q = P16.q.trim().toLowerCase(), qn = q.replace(/\D/g, '').replace(/^(62|0)/, '');
+  const L = all.filter(e => (ilState.filter === 'all' || ilNormStatus(e.status) === ilState.filter) && (!q || [e.customer_name, e.desa, e.kecamatan, e.kabupaten, e.note].join(' ').toLowerCase().includes(q) || (qn.length > 3 && String(e.customer_phone || '').replace(/\D/g, '').includes(qn))));
+  const cari = all.length > 5 || q ? `<label class="pw-search d16-q">${P16_CARI}<input type="search" id="d16Q" aria-label="Cari catatan modal" placeholder="Cari nama, nomor, atau daerah" value="${h(P16.q)}" oninput="P16.q=this.value;P16.n=8;p16Draw()"></label>` : '';
+  const pil = st.length > 1 ? `<div class="pw-pills d16-p">${[['all', 'Semua'], ['nanya', 'Nanya'], ['closing', 'Closing'], ['batal', 'Batal']].filter(([k]) => k === 'all' || st.includes(k)).map(([k, l]) => `<button type="button" class="${ilState.filter === k ? 'on' : ''}" aria-pressed="${ilState.filter === k}" onclick="ilState.filter='${k}';P16.n=8;p16Draw()">${l}</button>`).join('')}</div>` : '';
+  return `${pilih}${kartu}<div class="d16-h"><h3>Catatan modal${all.length ? ` <span>${all.length}</span>` : ''}</h3><button type="button" class="pw-btn sm" onclick="ilOpenAdd()">${PW_IC.plus}Catat</button></div>${cari}${pil}
+    ${L.length ? `<div class="d16-l">${L.slice(0, P16.n).map(p16Cat).join('')}</div>${L.length > P16.n ? `<button type="button" class="pw-btn block" onclick="P16.n+=20;p16Draw()">Tampilkan ${Math.min(20, L.length - P16.n)} lagi</button>` : ''}`
+      : `<div class="pw-empty"><b>${all.length ? 'Tidak ada yang cocok' : 'Belum ada catatan'}</b>${all.length ? 'Coba kata lain atau pilih Semua.' : 'Tekan Catat setiap ada harga baru dari Pak Bima untuk seorang pembeli.'}</div>`}`;
+}
+const P16_CARI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+function p16Cat(e) {
+  const m = ilModalOf(e), lok = [e.kecamatan || e.desa, cpBareName(e.kabupaten || '')].filter(Boolean).join(', '), st = ilNormStatus(e.status);
+  return `<button type="button" class="d16-r" onclick="ilOpenDetail(${e.id})"><span class="b"><b>${h(e.customer_name || 'Tanpa nama')}</b><small>${h(lok || 'Daerah belum diisi')}</small><small>${p16Tgl(e.ts)}${m ? `, modal Rp ${fmtRupiah(m)}` : ', modal belum diisi'}</small></span><span class="r">${Number(e.sell_price) ? `<strong>Rp ${fmtRupiah(e.sell_price)}</strong>` : ''}<i class="d16-s ${st}">${IL_STATUS_LABEL[st] || 'Nanya'}</i></span></button>`;
+}
+function p16Pilih(k, v) { P16.n = 8; P16.his = false; P16.q = ''; k === 'brand' ? costSetBrand(v) : costSetProduct(v); p16Draw(); }
+
+// ── Ulasan ───────────────────────────────────────────────────────
+function p16UStat(t, live) {
+  if (!t.consent_name) return ['tahan', 'Belum ada izin nama'];
+  if (!t.is_published) return ['nanya', 'Belum tayang'];
+  if (tmDigantikan(t)) return ['tahan', 'Digantikan ulasan asli'];
+  return live.has(t.id) ? ['closing', 'Tayang'] : ['tahan', 'Tersaring aturan'];
+}
+function p16Ulasan() {
+  if (!cpLoaded) return p9Sk('list');
+  const live = tmLiveList(), ids = new Set(live.map(x => x.id)), asli = live.filter(t => t.source !== 'ringkasan_chat'), avg = asli.length ? asli.reduce((a, t) => a + Number(t.rating || 5), 0) / asli.length : 0;
+  const batas = Date.now() - 14 * 864e5, link = rrReady ? rrStore.filter(r => !r.used_at || new Date(r.used_at).getTime() > batas) : [];
+  const L = tmStore.slice().sort((a, b) => (a.is_published - b.is_published) || (new Date(b.created_at) - new Date(a.created_at)));
+  return `<section class="d16-c"><div class="stat-hero"><div class="lbl">Tayang di website</div><div class="val">${live.length}<small class="u">ulasan</small></div><div class="sub">${asli.length ? `Rata-rata ${avg.toFixed(1).replace('.', ',')} bintang dari ${asli.length} ulasan asli` : 'Belum ada ulasan asli yang tayang'}</div></div>
+    <div class="d16-a"><button type="button" class="pw-btn ink" onclick="rrOpenCreate()">Buat link ulasan</button><button type="button" class="pw-btn" onclick="p16Aturan()"${rrReady ? '' : ' disabled'}>${P16_ED}Aturan</button></div></section>
+    ${link.length ? `<div class="d16-h"><h3>Link ulasan <span>${link.length}</span></h3></div><div class="d16-l">${link.map(p16Link).join('')}</div>` : ''}
+    <div class="d16-h"><h3>Semua ulasan${L.length ? ` <span>${L.length}</span>` : ''}</h3><button type="button" class="pw-btn sm" onclick="tmOpenAdd()">${PW_IC.plus}Tambah</button></div>
+    ${L.length ? `<div class="d16-l">${L.slice(0, P16.un).map(t => p16U(t, ids)).join('')}</div>${L.length > P16.un ? `<button type="button" class="pw-btn block" onclick="P16.un+=20;p16Draw()">Tampilkan ${Math.min(20, L.length - P16.un)} lagi</button>` : ''}` : '<div class="pw-empty"><b>Belum ada ulasan</b>Buat link, lalu kirim ke pembeli yang barangnya sudah sampai.</div>'}`;
+}
+function p16Link(r) {
+  const st = rrStatus(r), nm = sapaGabung(r.customer_name) || 'Tanpa nama', l = { wait: ['nanya', 'Menunggu diisi'], done: ['closing', 'Sudah diisi'], exp: ['tahan', 'Kedaluwarsa'] }[st];
+  return `<div class="d16-r lk"><span class="b"><b>${h(nm)}</b><small>${h([r.kabupaten, 'dibuat ' + p16Tgl(r.created_at)].filter(Boolean).join(', '))}</small><i class="d16-s ${l[0]}">${l[1]}</i></span><span class="k">${st === 'wait' ? `<button type="button" class="wa" aria-label="Kirim link ke ${h(nm)} lewat WhatsApp" onclick="rrSendWa(${r.id})">${RR_SVG_WA}</button><button type="button" aria-label="Salin link ${h(nm)}" onclick="rrCopy(${r.id})">${RR_SVG_COPY}</button>` : ''}${st !== 'done' ? `<button type="button" aria-label="Hapus link ${h(nm)}" onclick="rrRemove(${r.id})">${P9_TRASH}</button>` : ''}</span></div>`;
+}
+function p16U(t, ids) {
+  const [c, l] = p16UStat(t, ids);
+  return `<button type="button" class="d16-r ul" onclick="p16UBuka(${t.id})"><span class="b"><span class="d16-t"><b>${h(t.display_name || 'Tanpa nama')}</b><span class="tm-stars" role="img" aria-label="${tmRatingText(t.rating)} bintang">${tmStars(t.rating)}</span></span><small class="q">${h(t.quote || '')}</small><span class="d16-t"><i class="d16-s ${c}">${l}</i>${t.is_pinned ? '<i class="d16-s">Kartu besar</i>' : ''}${t.source === 'ringkasan_chat' ? '<i class="d16-s">Ringkasan chat</i>' : ''}</span></span></button>`;
+}
+function p16UBuka(id) {
+  const t = tmStore.find(x => x.id === id); if (!t) return;
+  const live = tmLiveList(), ids = new Set(live.map(x => x.id)), [c, l] = p16UStat(t, ids), rs = rsGet(), gt = tmDigantikan(t);
+  const ket = !t.consent_name ? 'Catat izin namanya dulu, baru ulasan ini bisa ditayangkan.' : gt ? 'Pelanggan ini sudah punya ulasan asli yang tayang, jadi yang ini tidak tampil. Boleh dihapus.'
+    : t.is_published && !ids.has(id) ? (Number(t.rating) < rs.min_rating ? `Tidak tampil karena bintangnya di bawah ${tmRatingText(rs.min_rating)}.` : `Tidak tampil karena sudah lewat batas ${rs.max_tampil} ulasan.`)
+    : t.source === 'ringkasan_chat' ? 'Ini ringkasan dari chat, bukan kata-kata pelanggan. Hilang sendiri kalau pelanggan mengisi ulasan asli.' : '';
+  P16.u = id;
+  costModal(`<div class="cost-modal-title">${h(t.display_name || 'Ulasan')}</div><div class="cost-modal-sub"><i class="d16-s ${c}">${l}</i></div><div class="brw">${tmPreviewHtml(t, live.length && live[0].id === id)}</div>${ket ? `<p class="d16-n">${h(ket)}</p>` : ''}
+    <div class="d16-x">${!t.consent_name ? `<button type="button" class="pw-btn ink block" onclick="tmGrantConsent(${id})">Catat izin nama</button>` : `<button type="button" class="pw-btn ${t.is_published ? '' : 'ink'} block" onclick="tmTogglePublished(${id})">${t.is_published ? 'Sembunyikan dari website' : 'Tampilkan di website'}</button>`}
+    <div class="d16-a">${t.is_published && t.consent_name && rrReady ? `<button type="button" class="pw-btn" onclick="tmTogglePin(${id})">${t.is_pinned ? 'Lepas kartu besar' : 'Jadikan kartu besar'}</button>` : ''}<button type="button" class="pw-btn" onclick="tmOpenEdit(${id})">Ubah isi</button></div>
+    <button type="button" class="pw6-del" onclick="tmRemove(${id})">Hapus ulasan</button></div>`);
+  document.querySelector('#costModal .cost-modal-box').dataset.u16 = id;
+}
+function p16Aturan() {
+  const rs = rsGet(), opt = (l, cur, f) => l.map(v => `<option value="${v}"${String(cur) === String(v) ? ' selected' : ''}>${f(v)}</option>`).join('');
+  costModal(`<div class="cost-modal-title">Aturan tampil</div><div class="cost-modal-sub">Langsung berlaku di website.</div>
+    <label class="pw-field"><span>Minimal bintang</span><select class="input" onchange="rsSave({min_rating:parseFloat(this.value)})">${opt([1, 2, 3, 3.5, 4, 4.5, 5], rs.min_rating, v => tmRatingText(v) + ' ke atas')}</select></label>
+    <label class="pw-field"><span>Paling banyak tampil</span><select class="input" onchange="rsSave({max_tampil:parseInt(this.value,10)})">${opt([3, 6, 9, 12, 20, 30], rs.max_tampil, v => v + ' ulasan')}</select></label>
+    <label class="pw-field"><span>Urutan</span><select class="input" onchange="rsSave({urutan:this.value})">${opt(['terbaru', 'bintang'], rs.urutan, v => v === 'terbaru' ? 'Terbaru di depan' : 'Bintang tertinggi di depan')}</select></label>
+    <button type="button" class="d16-sw" role="switch" aria-checked="${!!rs.auto_publish}" onclick="p16Auto(this)"><span><b>Tayang otomatis</b><small>Ulasan dari link langsung tampil kalau namanya diizinkan</small></span><u class="bn-tg"></u></button>
+    <label class="pw-field" id="d16Am"${rs.auto_publish ? '' : ' hidden'}><span>Tayang otomatis mulai bintang</span><select class="input" onchange="rsSave({auto_min_rating:parseFloat(this.value)})">${opt([3, 4, 4.5, 5], rs.auto_min_rating, tmRatingText)}</select></label>`);
+}
+async function p16Auto(b) {
+  const on = b.getAttribute('aria-checked') !== 'true', set = v => { b.setAttribute('aria-checked', v); const a = document.getElementById('d16Am'); if (a) a.hidden = !v; };
+  set(on); b.disabled = true; await rsSave({ auto_publish: on }); b.disabled = false; set(!!rsGet().auto_publish);
+}
+
+// ── detail catatan: buat invoice dan hapus (dulu tersembunyi di geseran kartu) ──
+const _p16Det = ilOpenDetail;
+ilOpenDetail = function (id, edit) {
+  const r = _p16Det.apply(this, arguments), b = document.querySelector('#costModal.show .cost-modal-box');
+  if (b && p16On() && ilStore.some(x => x.id === id)) b.insertAdjacentHTML('beforeend', `<div class="d16-x"><button type="button" class="pw-btn ink block" onclick="ilSaveDetailAndClose(${id},${!!edit})">Simpan</button>${edit ? '' : `<button type="button" class="pw-btn block" onclick="p16Inv(${id},this)">Buat invoice</button><button type="button" class="pw6-del" onclick="ilRemove(${id})">Hapus catatan</button>`}</div>`);
+  return r;
+};
+async function p16Inv(id, b) { b.disabled = true; await ilSaveDetailAndClose(id, false); setTimeout(() => ilOrderFromInquiry(id), 120); }
+
+// kata di lembaran lama disederhanakan (kotak isian dan tombolnya tetap yang lama)
+const P16_KATA = [['Update Harga Ambil Pabrik', 'Ubah harga pabrik'], ['Harga Baru (Rp)', 'Harga baru'], ['Berlaku Sejak', 'Berlaku sejak'], ['>Catat Modal<', '>Catat modal<'], ['Isi sebisanya dulu — harga & profit boleh nanti kalau belum dijawab Pak Bima.', 'Isi yang sudah tahu dulu. Harga boleh menyusul.'], ['Cara Ambil Barang', 'Cara ambil barang'],
+  ['Nama Customer (opsional — boleh kosong dulu kalau masih Nanya)', 'Nama pembeli (opsional)'], ['No WA Customer (opsional)', 'Nomor WA (opsional)'], ['Asal Lead (opsional — buat menghitung ROI iklan)', 'Tahu dari mana (opsional)'], ['Asal Lead', 'Tahu dari mana'], ['Ukuran yang Disebut (dari pesan WA website)', 'Ukuran yang disebut (opsional)'], ['Ukuran Disebut', 'Ukuran yang disebut'],
+  ['Nama Customer', 'Nama'], ['No WA Customer', 'Nomor WA'], ['>No WA<', '>Nomor WA<'], ['Sapaan & Nama', 'Sapaan dan nama'], ['Harga dari Pak Bima (Rp)', 'Harga dari Pak Bima'], ['Profitku (Rp) — terisi otomatis dari selisih harga di invoice', 'Untungku, terisi sendiri dari invoice'], ['Estimasi volume order (biar untung bersihnya kehitung di Profile)', 'Perkiraan jumlah order'],
+  ['Salin Nama Kontak', 'Salin nama kontak'], ['Buat Link Ulasan', 'Buat link ulasan'], ['Pelanggan cukup membuka link, memilih bintang, dan menulis ulasannya sendiri. Satu link untuk satu ulasan, berlaku 60 hari.', 'Satu link untuk satu ulasan, berlaku 60 hari.'], ['Pilih Pelanggan yang Sudah Closing', 'Pilih dari yang sudah closing'], ['— isi manual saja —', 'Isi sendiri'], ['— belum tahu —', 'Belum tahu'], ['— tidak disebut —', 'Tidak disebut'],
+  ['Nama Pelanggan', 'Nama pelanggan'], ['Nomor WhatsApp', 'Nomor WA'], ['Buat Link<', 'Buat link<'], ['Link Siap Dikirim', 'Link siap dikirim'], ['Pesan WhatsApp', 'Pesan WA'], ['Salin Pesan', 'Salin pesan'], ['Tambah Ulasan', 'Tambah ulasan'], ['Ubah Ulasan', 'Ubah ulasan'], ['Tanda bacanya boleh dirapikan — jangan diubah maksudnya.', 'Tanda baca boleh dirapikan, maksudnya jangan diubah.'], ['Nama yang Tampil di Website', 'Nama yang tampil di website'], ['Isi Ulasan<', 'Isi ulasan<'], ['Pratinjau di Website', 'Tampilan di website'],
+  ['Wajib pilih Pak / Bu — dipakai untuk menyapa di halaman ulasan & WA. Pelanggan bisa mengganti nama yang tampil.', 'Pak atau Bu wajib dipilih. Pelanggan bisa mengganti nama yang tampil.'], ['Wajib pakai Pak / Bu — di website tidak boleh nama polos.', 'Pak atau Bu wajib dipilih.'], ['Dikirim ke Alamat', 'Dikirim ke alamat'], ['Ambil Pabrik<', 'Ambil di pabrik<'], ['Tanda ✓ = sudah pernah dibuatkan link. Tanda ⛔ = nomor WA-nya sudah tidak bisa dihubungi.', '✓ sudah pernah dibuatkan link, ⛔ nomornya tidak bisa dihubungi.'], ['1 truk/rit — ', '1 truk, '], ['/Kubik', '/m³']];
+const _p16Mod = costModal;
+costModal = function (html, x) {
+  if (p16On()) P16_KATA.forEach(([a, b]) => { html = html.split(a).join(b); });
+  const r = _p16Mod.call(this, html, x), el = document.getElementById('costModal'), b = el.querySelector('.cost-modal-box'), t = el.querySelector('.cost-modal-title');
+  b.setAttribute('role', 'dialog'); b.setAttribute('aria-modal', 'true'); if (t) b.setAttribute('aria-label', t.textContent.trim());
+  return r;
+};
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && p16On() && document.querySelector('#costModal.show') && !document.querySelector('.pw-sheet')) document.querySelector('#costModal .cost-modal-close').click(); });
+
+// ── sambungan: setiap render lama ikut menyegarkan tampilan baru ─
+{
+  const ikut = (f) => function () { const r = f.apply(this, arguments); if (p16On()) p16Paint(); return r; };
+  costRenderAll = ikut(costRenderAll); ilRenderAll = ikut(ilRenderAll); ilRenderFactoryPrice = ikut(ilRenderFactoryPrice); cpRenderList = ikut(cpRenderList); rrRenderList = ikut(rrRenderList);
+  const tm = ikut(tmRenderList); tmRenderList = function () { const r = tm.apply(this, arguments), b = document.querySelector('#costModal.show .cost-modal-box[data-u16]'); if (b) { const id = +b.dataset.u16; if (tmStore.some(t => t.id === id)) p16UBuka(id); else costCloseModal(); } return r; };
+}
+const _p16Sec = costSetSection;
+costSetSection = function (id) { const r = _p16Sec.apply(this, arguments); if (p16On()) p16Go(['testimoni', 'ulasan'].includes(id) ? 'ulasan' : 'modal'); return r; };
+const _p16Inks = p9Inks;
+p9Inks = function () { const r = _p16Inks.apply(this, arguments); if (p16On() && p9Show('cost-view')) p9Ink(document.getElementById('d16Seg'), 'data', 'button.on'); return r; };
+const _p16Lbl = pwCostLabels;
+pwCostLabels = function () { const r = _p16Lbl.apply(this, arguments), x = document.querySelector('#cost-view>header .min-w-0'); if (x && p16On()) { x.children[0].textContent = 'Data'; x.children[1].textContent = 'Modal dan ulasan pembeli'; } return r; };
+try { if (localStorage.getItem('d16_tab') === 'ulasan') P16.v = 'ulasan'; } catch (e) {}
 
 </script>
 </body>
