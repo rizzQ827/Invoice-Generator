@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Maker · v1.7.18</title>
-<!-- v1.7.18 -->
+<title>Invoice Maker · v1.7.19</title>
+<!-- v1.7.19 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2973,6 +2973,12 @@ body.ds-v2 .cost-modal .cp-checkline{background:#fff;border-color:var(--ds-line)
 .d16-sw[aria-checked=true] .bn-tg{background:#1f8a4c}.d16-sw[aria-checked=true] .bn-tg::after{transform:translateX(22px)}
 @media(min-width:640px){body.ds-v2 .cost-modal-box{border-radius:28px}}
 @media(prefers-reduced-motion:reduce){body.ds-v2 .cost-modal-box{animation:none}}
+/* 3 alat di panel melayang: ikon bulat (pilihan Reyhan 30 Des) */
+.p7-bar{gap:4px;margin:0 0 18px;padding:4px 0 2px}
+.p7-bar button,.p7-bar .ink{align-items:center;justify-content:flex-start;gap:8px;min-height:0;padding:4px 2px;border:0;border-radius:18px;background:none;color:var(--ds-ink);text-align:center}
+.p7-bar i{width:60px;height:60px;border-radius:50%;place-items:center;background:#fff;border:1px solid var(--ds-line)}
+.p7-bar .ink i{background:var(--ds-ink);border-color:var(--ds-ink);color:#fff}.p7-bar svg{width:25px;height:25px}
+.p7-bar button:focus-visible{outline:2px solid var(--ds-ink);outline-offset:2px}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -3059,7 +3065,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.18</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.19</div>
     </div>
   </div>
 
@@ -4204,7 +4210,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.18';
+const APP_VERSION = '1.7.19';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
