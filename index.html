@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>InvoiceKu · v1.7.27</title>
-<!-- v1.7.27 -->
+<title>InvoiceKu · v1.7.28</title>
+<!-- v1.7.28 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2929,6 +2929,18 @@ body:has(>.pw-sheet) .p10-snack,body.ds-v2:has(>.pw-sheet) .toast{top:calc(6px +
 @keyframes p15l{from{transform:translateY(0) scale(1.06,.94)}to{transform:translateY(-14px) scale(1)}}
 .p15-x:focus-visible,.p15-wb button:focus-visible{outline:3px solid rgba(var(--brand-rgb),.45);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.p15-an.on,.p15-mp>svg,.p15-mp>span,.p15-o.masuk .p15-r,.p15-o.masuk .p15-r>*{animation:none}.p15-mp>i{animation:none;opacity:.5;transform:scale(.5)}.p15-mp>i+i{display:none}}
+/* v1.7.28: hasilnya selebar isian lain, jawaban Maps satu baris yang bisa dibuka */
+.p15-r.p15-k{padding:0;border:0;border-radius:0;background:none}
+.p15-d{margin-top:10px;border:1px solid var(--ds-line);border-radius:16px;background:#fff}.p15-k .p15-d{margin-top:0}.p15-k .p15-w+.p15-d{margin-top:10px}.p15-k>.p15-w:first-child{margin-top:0}
+.p15-d summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:9px 16px 9px 14px;list-style:none;cursor:pointer;border-radius:16px}.p15-d summary::-webkit-details-marker{display:none}
+.p15-d summary span{flex:1;min-width:0}.p15-d summary b{display:block;font:600 14px/1.35 var(--ds-font);color:var(--ds-ink)}.p15-d summary small{display:block;font:400 13px/1.4 var(--ds-font);color:var(--ds-mute)}
+.p15-d summary::after{content:"";flex:none;width:8px;height:8px;margin-top:-4px;border:solid var(--ds-mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .18s}.p15-d[open] summary::after{transform:translateY(4px) rotate(225deg)}
+.p15-d.awas{border-color:#f0dc9a;background:#fff8e1}.p15-d.awas summary small{color:#5c4200}
+.p15-d summary:focus-visible{outline:3px solid rgba(var(--brand-rgb),.45);outline-offset:2px}
+.p15-dd{padding:0 14px 14px}.p15-dd dl{display:grid;grid-template-columns:auto 1fr;gap:5px 14px;margin:0;font:400 13.5px/1.45 var(--ds-font)}.p15-dd dt{color:var(--ds-mute)}.p15-d.awas dt,.p15-d.awas .p15-t,.p15-d.awas .p15-c{color:#6b5310}.p15-dd dd{margin:0;color:var(--ds-ink);overflow-wrap:anywhere}
+.p15-ck3{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font:500 13.5px var(--ds-font);color:var(--ds-ink);cursor:pointer}.p15-ck3 input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--ds-ink)}
+.p15-r .p15-dd .p15-c{margin-top:4px}
+@media(prefers-reduced-motion:reduce){.p15-d summary::after{transition:none}}
 
 /* ══ v16 · tab Data ══ */
 #cost-view .page-wrap.d16-on>*:not(#d16){display:none!important}
@@ -3107,7 +3119,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">InvoiceKu</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.27</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.28</div>
     </div>
   </div>
 
@@ -4252,7 +4264,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.27';
+const APP_VERSION = '1.7.28';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -17541,7 +17553,7 @@ function p15CatKartu(id) {
 // ── 2. CEK LOKASI ────────────────────────────────────────────────
 /** Elemen di lembaran yang sedang tampil, bukan lembaran lama yang masih beranimasi menutup. */
 const p15E = (i) => document.querySelector('.pw-sheet:not(.pw6-out) #' + i);
-const P15 = { dari: null, tmp: null, sibuk: '', galat: {}, butuh: {}, jalan: '', info: '', link: '', t: 0 };
+const P15 = { dari: null, tmp: null, sibuk: '', galat: {}, butuh: {}, buka: {}, jalan: '', info: '', link: '', t: 0 };
 const p15Sah = (a, b) => a >= -11.5 && a <= 6.5 && b >= 94.5 && b <= 141.5 ? { lat: +a.toFixed(6), lng: +b.toFixed(6), pas: true } : null;
 // Plus code (Open Location Code). Lengkap: 6P4JCHV4+FG. Pendek: CHV4+FG Banjartanggul, Mojokerto (butuh nama daerahnya).
 const P15_OLC = '23456789CFGHJMPQRVWX';
@@ -17624,7 +17636,7 @@ const P15_ISI = ['Desa', 'Kecamatan', 'Kabupaten', 'Jalan', 'Ketinggian', 'Menan
 const P15_KUNCI = { 'Lebar jalan': 'lebar', 'Kondisi jalan': 'kondisi', 'Truk masuk': 'truk', 'Rute dari pabrik': 'rute' };
 /** Pabrik Bricon Mojokerto (Banjartanggul, Pungging), dari link Maps yang dikirim Reyhan. */
 const P15_PABRIK = { lat: -7.556328, lng: 112.55627 };
-const p15TanyaAi = (l) => `Lokasi: ${l ? l.lat + ', ' + l.lng : '{L}'}. Jawab persis dengan format ini, satu baris tiap isian, tanpa tambahan lain:\nDesa: ...\nKecamatan: ...\nKabupaten: ... (awali dengan Kab. atau Kota)\nJalan: ...\nKetinggian: ... mdpl\nMenanjak: ya atau tidak, lalu alasannya\nLebar jalan: cukup untuk truk (3 meter atau lebih), kurang dari 3 meter, atau tidak diketahui, lalu alasannya\nKondisi jalan: aspal, beton, paving, tanah, atau tidak diketahui, lalu sebut kalau berlumpur saat hujan, berlubang, atau rawan banjir\nTruk masuk: bisa, sulit, tidak bisa, atau tidak diketahui untuk truk Hino Dutro 6 roda bak datar (panjang sekitar 7 m, lebar sekitar 2 m) bermuatan 11,52 m³ bata ringan sampai ke lokasi, lalu alasannya (tikungan, gang, jembatan, portal, kabel rendah)\nRute dari pabrik: dari pabrik Bricon di ${P15_PABRIK.lat}, ${P15_PABRIK.lng} ke lokasi, sebut jaraknya, jalan utama yang dilewati, dan bagian yang menyulitkan truk\nKalau datanya tidak ada, tulis tidak diketahui, jangan menebak.`;
+const p15TanyaAi = (l) => `Lokasi: ${l ? l.lat + ', ' + l.lng : '{L}'}. Jawab persis dengan format ini, satu baris tiap isian, tanpa tambahan lain. Mulai baris Menanjak, paling banyak 10 kata tiap baris. Kalau data di titiknya tidak ada, pakai jalan terdekat dan awali dengan kata "sekitarnya". Kalau tetap tidak ada, tulis tidak diketahui saja tanpa alasan. Jangan menebak.\nDesa: ...\nKecamatan: ...\nKabupaten: ... (awali dengan Kab. atau Kota)\nJalan: ...\nKetinggian: ... mdpl\nMenanjak: ya atau tidak\nLebar jalan: 3 meter atau lebih, atau kurang dari 3 meter\nKondisi jalan: aspal, beton, paving, atau tanah, dan apakah berlumpur saat hujan, berlubang, atau rawan banjir\nTruk masuk: bisa, sulit, atau tidak bisa untuk truk Hino Dutro 6 roda bak datar (panjang sekitar 7 m, lebar sekitar 2 m) bermuatan 11,52 m³ bata ringan, dan kendala utamanya\nRute dari pabrik: jarak dan jalan utama dari pabrik Bricon di ${P15_PABRIK.lat}, ${P15_PABRIK.lng} ke lokasi`;
 const p15TanyaUrl = (l) => `https://www.google.com/maps/@${l.lat},${l.lng},17z/data=!4m2!29m1!1b1`;
 /** Jawaban Tanya Maps → isian. null kalau bukan jawaban. */
 function p15Jawab(t) {
@@ -17773,24 +17785,36 @@ function p15Prospek(id, k) {
   const s = pwSapa(c), nm = c.name ? s : (c.sapaan || 'Kak');
   pwOpenWa(c.phone, k === 'loc' ? `${pwWaktu()}, ${nm}. Boleh minta share lokasi pengirimannya? Supaya kami cek dulu jalurnya untuk truk.` : `${pwWaktu()}, ${nm}. Untuk kirimannya, jalan masuk ke lokasi lebarnya kira-kira berapa meter ya? Truk butuh jalan minimal 3 meter. Jalannya aspal, paving, atau tanah, dan kalau hujan becek atau tidak? Kalau bisa, mohon dibantu foto jalannya juga.`);
 }
+/** Satu jawaban Tanya Maps → beberapa kata. '' = Maps tidak tahu. */
+function p15Ringkas(v) {
+  v = String(v || '').replace(/\s*\(.*$/, '').trim(); if (/^\W*(tidak|belum) (diketahui|ada data|tersedia)/i.test(v)) return '';
+  if (v.length <= 80) return v.replace(/[.,;]+$/, ''); const p = v.slice(0, 80), i = p.lastIndexOf(','); return i > 24 ? p.slice(0, i) : p.replace(/\s+\S*$/, '') + '…';
+}
+/** Isi baris "Jalan ke lokasi" selagi tertutup: hanya hal yang perlu ditindak. */
+function p15Status(l) {
+  const besar = (t) => t[0].toUpperCase() + t.slice(1), ai = l.ai || {}, w = [];
+  if (l.lebar !== 'sempit') { if (p15TrukSulit(l)) w.push('Truk mungkin sulit masuk'); if (/^\W*kurang dari/i.test(ai.lebar || '')) w.push('Jalan mungkin kurang dari 3 m'); }
+  if (p15Tinggi(l)) w.push(besar(p15Sebut(l)) + (l.mdpl == null ? '' : `, ±${l.mdpl} m`));
+  if (w.length) return [w.slice(0, 2).join('. '), true];
+  return [l.mdpl == null ? 'Ketinggian belum terbaca' : `${l.naik >= 25 ? 'Sedikit bergelombang' : 'Landai'}, ±${l.mdpl} m`, false];
+}
 function p15Hasil(id, l) {
-  const cid = id !== 'x', tg = p15Tinggi(l), B = (k, v, t) => `<button type="button" class="${(l[k] || '') === v ? 'on' : ''}" aria-pressed="${(l[k] || '') === v}" onclick="p15Set('${id}',{${k}:'${v}'})">${t}</button>`;
-  const ai = l.ai, besar = (t) => t[0].toUpperCase() + t.slice(1);
+  const cid = id !== 'x', ai = l.ai, [st, awas] = p15Status(l), buka = P15.buka[id] ?? !cid, B = (v, t) => `<button type="button" class="${l.langsir === v ? 'on' : ''}" aria-pressed="${l.langsir === v}" onclick="p15Set('${id}',{langsir:'${v}'})">${t}</button>`;
   const judul = [l.alamat, l.kec && 'Kec. ' + l.kec, l.kab].filter(Boolean).join(', ');
-  const naik = l.naik == null ? '' : l.naik >= 60 ? `tanahnya naik turun ±${l.naik} m dalam radius 1 km` : l.naik >= 25 ? `sedikit bergelombang` : 'sekitarnya landai';
-  return `<div class="p15-r">
-    <p class="p15-a">${judul ? pwE(judul) : l.luar ? 'Di luar Jawa Timur' : `Titik ${l.lat}, ${l.lng}`}</p>
-    ${l.pas === false ? '<p class="p15-w">Titiknya perkiraan, karena link ini tidak menyebut koordinat pasti. Cocokkan dulu di Maps.</p>' : ''}
-    ${l.luar ? '<p class="p15-w">Lokasi ini di luar Jawa Timur, jadi kab/kec tidak terisi.</p>' : !l.ada ? `<p class="p15-w">Alamatnya belum terbaca. Tekan Tanya Maps, atau pilih kab/kec sendiri${cid ? ' di bawah' : ''}.</p>` : !l.kec ? P15.jalan === id ? '' : '<p class="p15-w">Kecamatannya belum terbaca. Pilih sendiri di bawah.</p>' : l.beda ? `<p class="p15-w">OpenStreetMap menyebut Kec. ${pwE(l.beda)}, berbeda dengan Tanya Maps. Cocokkan dulu.</p>` : !l.yakin ? '<p class="p15-w">Kecamatannya disimpulkan dari nama desa. Cocokkan dulu.</p>' : ''}
-    ${tg ? `<p class="p15-w"><b>${besar(p15Sebut(l))}${l.mdpl == null ? '' : `, ±${l.mdpl} m`}.</b> ${naik && l.naik >= 25 ? besar(naik) + '. ' : ''}Tanyakan kesanggupan sopir ke Pak Bima.${cid ? ' Pesannya sudah disesuaikan.' : ''}</p>` : l.mdpl == null ? '<p class="p15-t">Ketinggian belum terbaca.</p>' : `<p class="p15-t">Ketinggian ±${l.mdpl} m, ${naik}.</p>`}
-    ${p15TrukSulit(l) ? '<p class="p15-w"><b>Truk mungkin sulit masuk.</b> Ini kata Tanya Maps. Pastikan lewat foto jalan dari prospek.</p>' : ''}
-    ${ai && (ai.menanjak || ai.lebar || ai.kondisi || ai.truk || ai.rute) ? `<div class="p15-ai"><b>Kata Tanya Maps</b>${ai.menanjak ? `<span>Menanjak: ${pwE(ai.menanjak)}</span>` : ''}<span>Lebar jalan: ${pwE(ai.lebar || 'tidak diketahui')}</span>${ai.rute !== undefined ? `<span>Kondisi jalan: ${pwE(ai.kondisi || 'tidak diketahui')}</span><span>Truk masuk: ${pwE(ai.truk || 'tidak diketahui')}</span><span>Rute dari pabrik: ${pwE(ai.rute || 'tidak diketahui')}</span>` : ''}</div>` : ''}
-    <div class="p15-g"><span>Lebar jalan masuk</span><div class="p15-s">${B('lebar', 'cukup', '3 m atau lebih')}${B('lebar', 'sempit', 'Kurang dari 3 m')}</div></div>
-    ${!l.lebar ? '<p class="p15-t">Peta jarang mencatat lebar jalan. Lihat dulu atau tanya prospek, lalu pilih.</p>' : ''}
-    ${l.lebar === 'sempit' ? `<div class="p15-g"><span>Mau bayar langsir?</span><div class="p15-s">${B('langsir', 'ya', 'Mau')}${B('langsir', 'tidak', 'Tidak')}</div></div>${l.langsir === 'ya' ? '<p class="p15-t">Bata diturunkan di jalan yang cukup lebar, lalu dilangsir.</p>' : '<p class="p15-w"><b>Truk tidak bisa masuk.</b> Hanya bisa lanjut kalau prospek mau bayar langsir.</p>'}` : ''}
-    <div class="p15-b"><button type="button" onclick="p15Lihat('${id}','sat')">Satelit</button><button type="button" onclick="p15Lihat('${id}','sv')">Street View</button><button type="button" onclick="p15Lihat('${id}','rute')">Rute dari pabrik</button>${cid ? `<button type="button" onclick="p15Prospek('${id}','lebar')">Tanya prospek</button>` : ''}<button type="button" onclick="p15Ai('${id}')">${ai ? 'Tanya Maps lagi' : 'Tanya Maps'}</button></div>
-    ${cid ? pwF('Alamat di invoice', `<textarea id="p15Al" rows="2" placeholder="Desa/dusun, RT/RW, patokan">${pwE((PWS.get('wa_contacts', id) || {}).alamat || '')}</textarea>`) : `<button type="button" class="pw-btn ink block" style="margin-top:12px" onclick="p15Jadi()">Jadikan kartu prospek</button>`}
-    <p class="p15-c">Alamat dari ${[ai && 'Tanya Maps (AI, bisa keliru)', l.osm && '© OpenStreetMap'].filter(Boolean).join(' dan ') || 'isianmu'}, ketinggian dari Terrain Tiles</p></div>`;
+  const W = [l.pas === false && 'Titiknya perkiraan. Cocokkan dulu di Maps.', l.luar ? 'Lokasi ini di luar Jawa Timur, jadi kab/kec tidak terisi.' : !l.ada ? `Alamatnya belum terbaca. Pilih kab/kec sendiri${cid ? ' di bawah' : ''}.` : !l.kec ? P15.jalan !== id && 'Kecamatannya belum terbaca. Pilih sendiri di bawah.' : l.beda ? `OpenStreetMap menyebut Kec. ${pwE(l.beda)}. Cocokkan dulu.` : !l.yakin && 'Kecamatannya disimpulkan dari nama desa. Cocokkan dulu.'].filter(Boolean);
+  const brs = ai ? [['Menanjak', ai.menanjak], ['Lebar', ai.lebar], ['Kondisi', ai.kondisi], ['Truk', ai.truk], ['Rute', ai.rute]].map(([n, v]) => [n, p15Ringkas(v)]) : [], tahu = brs.filter(x => x[1]), tdk = brs.filter(x => !x[1]).map(x => x[0].toLowerCase());
+  return `<div class="p15-r${cid ? ' p15-k' : ''}">
+    ${cid ? '' : `<p class="p15-a">${judul ? pwE(judul) : l.luar ? 'Di luar Jawa Timur' : `Titik ${l.lat}, ${l.lng}`}</p>`}
+    ${W.map(x => `<p class="p15-w">${x}</p>`).join('')}
+    <details class="p15-d${awas ? ' awas' : ''}"${buka ? ' open' : ''} ontoggle="P15.buka['${id}']=this.open"><summary><span><b>Jalan ke lokasi</b><small>${pwE(st)}</small></span></summary><div class="p15-dd">
+      ${tahu.length ? `<dl>${tahu.map(([n, v]) => `<dt>${n}</dt><dd>${pwE(v)}</dd>`).join('')}</dl>` : ''}
+      ${ai && tdk.length ? `<p class="p15-t">Maps tidak tahu: ${tdk.join(', ')}.${cid ? ' Tanyakan ke prospek.' : ''}</p>` : ''}
+      ${cid && p15Tinggi(l) ? '<p class="p15-t">Pesan ke Pak Bima sudah menanyakan kesanggupan sopir.</p>' : ''}
+      <div class="p15-b">${cid ? `<button type="button" onclick="p15Prospek('${id}','lebar')">Tanya prospek</button>` : ''}<button type="button" onclick="p15Lihat('${id}','rute')">Rute dari pabrik</button><button type="button" onclick="p15Lihat('${id}','sat')">Satelit</button><button type="button" onclick="p15Lihat('${id}','sv')">Street View</button><button type="button" onclick="p15Ai('${id}')">${ai ? 'Tanya Maps lagi' : 'Tanya Maps'}</button></div>
+      <label class="p15-ck3"><input type="checkbox"${l.lebar === 'sempit' ? ' checked' : ''} onchange="p15Set('${id}',{lebar:this.checked?'sempit':'',langsir:''})"><span>Jalan masuk kurang dari 3 m</span></label>
+      <p class="p15-c">Jawaban dari ${[ai && 'Tanya Maps (AI, bisa keliru)', l.osm && '© OpenStreetMap', 'Terrain Tiles'].filter(Boolean).join(', ')}</p></div></details>
+    ${l.lebar === 'sempit' ? `<div class="p15-g"><span>Jalan kurang dari 3 m. Mau bayar langsir?</span><div class="p15-s">${B('ya', 'Mau')}${B('tidak', 'Tidak')}</div></div>${l.langsir === 'ya' ? '' : '<p class="p15-w"><b>Truk tidak bisa masuk.</b> Hanya bisa lanjut kalau prospek mau bayar langsir.</p>'}` : ''}
+    ${cid ? pwF('Alamat di invoice', `<textarea id="p15Al" rows="2" placeholder="Desa/dusun, RT/RW, patokan">${pwE((PWS.get('wa_contacts', id) || {}).alamat || '')}</textarea>`) : `<button type="button" class="pw-btn ink block" style="margin-top:12px" onclick="p15Jadi()">Jadikan kartu prospek</button>`}</div>`;
 }
 function p15Paint(id, kabar) {
   const W = p15E('p15L'); if (!W || W.dataset.id !== id) return;
