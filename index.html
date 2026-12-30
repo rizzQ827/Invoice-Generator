@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>InvoiceKu · v1.7.28</title>
-<!-- v1.7.28 -->
+<title>InvoiceKu · v1.7.29</title>
+<!-- v1.7.29 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3119,7 +3119,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">InvoiceKu</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.28</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.29</div>
     </div>
   </div>
 
@@ -4264,7 +4264,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.28';
+const APP_VERSION = '1.7.29';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -17553,7 +17553,7 @@ function p15CatKartu(id) {
 // ── 2. CEK LOKASI ────────────────────────────────────────────────
 /** Elemen di lembaran yang sedang tampil, bukan lembaran lama yang masih beranimasi menutup. */
 const p15E = (i) => document.querySelector('.pw-sheet:not(.pw6-out) #' + i);
-const P15 = { dari: null, tmp: null, sibuk: '', galat: {}, butuh: {}, buka: {}, jalan: '', info: '', link: '', t: 0 };
+const P15 = { dari: null, tmp: null, sibuk: '', galat: {}, butuh: {}, buka: {}, ulang: {}, jeda: '', jalan: '', info: '', link: '', t: 0 };
 const p15Sah = (a, b) => a >= -11.5 && a <= 6.5 && b >= 94.5 && b <= 141.5 ? { lat: +a.toFixed(6), lng: +b.toFixed(6), pas: true } : null;
 // Plus code (Open Location Code). Lengkap: 6P4JCHV4+FG. Pendek: CHV4+FG Banjartanggul, Mojokerto (butuh nama daerahnya).
 const P15_OLC = '23456789CFGHJMPQRVWX';
@@ -17651,7 +17651,8 @@ function p15Jawab(t) {
 /** Dijalankan apk berulang di halaman Google Maps (bukan di halaman login). Mandiri, tidak memakai apa pun dari aplikasi ini. */
 const P15_JS = function (Q, S) {
   var M = {}, o = {}, W = window, D = document, u = location.href, N = '(-?\\d{1,3}\\.\\d+)'; try { M = JSON.parse(S) } catch (e) {}
-  var pul = function () { o.mem = JSON.stringify(M); return JSON.stringify(o) }, lihat = function (e) { return e.offsetWidth > 0 && !e.disabled };
+  // batas sabar dihitung per tahap, bukan dari awal: menunggu AI menulis jawaban memang bisa semenit lebih
+  var pul = function () { if (M.s !== o.info) { M.s = o.info; M.c = 0 } M.c = (M.c || 0) + 1; if (o.macet && M.c < (o.sabar || 28)) delete o.macet; delete o.sabar; o.mem = JSON.stringify(M); return JSON.stringify(o) }, lihat = function (e) { return e.offsetWidth > 0 && !e.disabled };
   if (M.link) { // link → titiknya dibaca dari alamat halaman
     try { u = decodeURIComponent(u) } catch (e) {}
     M.n = (M.n || 0) + 1; o.info = 'Membaca titik lokasi'; o.macet = 'Titiknya belum ketemu. Kalau tempatnya sudah tampil, tekan tempat itu di peta';
@@ -17661,16 +17662,19 @@ const P15_JS = function (Q, S) {
     M.k = { lat: +(+a[1]).toFixed(6), lng: +(+a[2]).toFixed(6), pas: pas }; M.link = 0; M.salin = Q.replace('{L}', M.k.lat + ', ' + M.k.lng);
     M.url = o.go = 'https://www.google.com/maps/@' + M.k.lat + ',' + M.k.lng + ',17z/data=!4m2!29m1!1b1'; return pul();
   }
+  var ak = D.querySelector('[aria-label^="Akun Google"],[aria-label^="Google Account"]'), lg = D.querySelector('a[href*="accounts.google.com/ServiceLogin"],a[href*="accounts.google.com/v3/signin"]'); if (ak) M.akun = 'sudah'; else if (lg) M.akun = 'belum';
   var tx = D.body ? D.body.innerText || '' : '', c = -1, r = /Desa(?:\/Kel(?:urahan|\.)?)?\s*:(?!\s*\.\.\.)/g, m; while ((m = r.exec(tx))) c = m.index;
   if (c >= 0) { // jawaban dianggap utuh kalau baris terakhirnya ada dan tulisannya sudah tidak berubah
     var j = tx.slice(c, c + 3600), p = j.match(/Rute dari pabrik\s*:\s*[^\n]{4,}/), l = j.match(/Lebar jalan\s*:\s*[^\n]{4,}/); if (p) j = j.slice(0, p.index + p[0].length); o.info = 'Membaca jawaban';
     // baris terakhir kadang tidak ditulis: kalau tulisannya sudah lama berhenti, yang ada tetap dipakai
     W.__imN = W.__imJ === j ? (W.__imN || 0) + 1 : 0; if (p && W.__imN > 0 || l && W.__imN > 5) { o.selesai = true; o.k = M.k; o.t = j; } W.__imJ = j; return pul();
   }
-  if (M.kirim) { o.info = 'Menunggu jawaban Tanya Maps'; o.macet = 'Jawabannya belum muncul. Tekan Coba lagi, atau Buka di Chrome'; return pul() }
   var T = [].filter.call(D.querySelectorAll('textarea'), function (e) { return lihat(e) && /pertanyaan|tanya|\bask|question/i.test((e.getAttribute('aria-label') || '') + ' ' + e.placeholder) })[0];
+  var q = M.k ? Q.replace('{L}', M.k.lat + ', ' + M.k.lng) : Q;
+  if (M.kirim && T && T.value === q && M.s === 'Menunggu jawaban Tanya Maps' && M.c > 7) M.kirim = 0; // tombolnya tadi tertekan tapi tidak terkirim
+  if (M.kirim) { o.info = 'Menunggu jawaban Tanya Maps'; o.sabar = 80; o.macet = 'Jawabannya belum muncul. Tekan Coba lagi, atau Buka di Chrome'; return pul() }
   if (!T) { o.info = 'Membuka Tanya Maps'; o.macet = 'Tanya Maps belum muncul. Coba Masuk akun, atau Buka di Chrome'; return pul() }
-  var q = M.k ? Q.replace('{L}', M.k.lat + ', ' + M.k.lng) : Q; o.info = 'Mengirim pertanyaan';
+  o.info = 'Mengirim pertanyaan';
   if (T.value !== q) { T.focus(); Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(T, q); T.dispatchEvent(new Event('input', { bubbles: true })); return pul() }
   var b = null, e = T; for (var i = 0; i < 6 && e && !b; i++) { e = e.parentElement; b = e && [].filter.call(e.querySelectorAll('button'), function (x) { return lihat(x) && /kirim|send|submit/i.test(x.getAttribute('aria-label') || '') })[0] }
   if (b) { M.kirim = 1; b.click() } else o.macet = 'Tekan tombol kirim di sebelah pertanyaannya';
@@ -17692,11 +17696,16 @@ function p15Pantau(id, link) {
   P15.t = setInterval(async () => {
     const o = p10J(p10B('mapsKeadaan'), {});
     if (o.s === 'jalan' || !o.s && Date.now() - t0 < 4000) { if (o.info && o.info !== P15.info) { P15.info = o.info; p15Paint(id, true); } return; }
-    clearInterval(P15.t); P15.jalan = ''; if (o.s !== 'usai') P15.butuh[id] = o.s || 'macet';
-    await p15MapsHasil(true); p15Paint(id);
+    clearInterval(P15.t); P15.jalan = ''; const lg = o.s === 'masuk' || o.info === 'belum';
+    await p15MapsHasil(true); if (o.s === 'usai' || P15.jalan) return p15Paint(id);
+    if (o.s === 'jeda') { P15.jeda = id; p15Paint(id); setTimeout(p15Lanjut, 1500); return; } // WhatsApp ditinggalkan: dilanjutkan begitu panel tampil lagi
+    if (!lg && !P15.ulang[id]) { P15.ulang[id] = 1; p15Ulang(id, 0, 1); P15.info = 'Maps lambat, mencoba sekali lagi'; return p15Paint(id); }
+    P15.butuh[id] = lg ? 'masuk' : o.info === 'sudah' ? 'sudah' : 'macet'; p15Paint(id);
   }, 500);
 }
-function p15Berhenti() { if (!P15.jalan) return; clearInterval(P15.t); const id = P15.jalan; P15.jalan = ''; p10B('mapsBatal'); p15Paint(id); }
+function p15Lanjut() { const id = P15.jeda; if (!id || document.visibilityState !== 'visible' || P15.jalan) return; P15.jeda = ''; if (id === 'x' || PWS.get('wa_contacts', id)) p15Ulang(id, 0, 1); }
+document.addEventListener('visibilitychange', () => setTimeout(p15Lanjut, 600));
+function p15Berhenti() { P15.jeda = ''; if (!P15.jalan) return; clearInterval(P15.t); const id = P15.jalan; P15.jalan = ''; p10B('mapsBatal'); p15Paint(id); }
 /** Status login di halaman Maps. Hanya melihat tombol akunnya, nama dan emailnya tidak dibaca. */
 const P15_JS_AKUN = function () {
   var a = document.querySelector('[aria-label^="Akun Google"],[aria-label^="Google Account"]'), b = document.querySelector('a[href*="accounts.google.com/ServiceLogin"],a[href*="accounts.google.com/v3/signin"]');
@@ -17744,7 +17753,7 @@ function p15Terap(id, l) {
   if (w.kec && !P15.jalan && (j || !p15Bisa())) toast('Alamat terisi dari Maps');
 }
 async function p15Cek(id) {
-  const I = p15E('p15In'), t = I ? (I._utuh || I.value).trim() : '', j = p15Jawab(t), l0 = p15Get(id); if (I) I._utuh = ''; if (P15.sibuk) return; p15Berhenti(); P15.butuh[id] = '';
+  const I = p15E('p15In'), t = I ? (I._utuh || I.value).trim() : '', j = p15Jawab(t), l0 = p15Get(id); if (I) I._utuh = ''; if (P15.sibuk) return; p15Berhenti(); P15.butuh[id] = ''; P15.ulang[id] = 0;
   P15.galat[id] = ''; if (!t) { toast('Tempel link, koordinat, atau plus code dulu', 'error'); if (I) I.focus(); return; }
   if (j) { // jawaban Tanya Maps yang disalin dari browser
     if (!l0 || l0.lat == null) { P15.galat[id] = 'Tempel link atau koordinatnya dulu, baru jawaban Tanya Maps.'; return p15Paint(id); }
@@ -17777,7 +17786,7 @@ function p15Lihat(id, k) {
   p15Buka(k === 'sat' ? `https://www.google.com/maps/@?api=1&map_action=map&center=${p}&zoom=19&basemap=satellite` : k === 'rute' ? `https://www.google.com/maps/dir/?api=1&origin=${P15_PABRIK.lat}%2C${P15_PABRIK.lng}&destination=${p}&travelmode=driving` : k === 'sv' ? `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${p}` : `https://www.google.com/maps/search/?api=1&query=${p}`);
 }
 function p15Ai(id) {
-  const l = p15Get(id); if (p15Bisa()) return p15Maps(id, l);
+  const l = p15Get(id); P15.ulang[id] = 0; if (p15Bisa()) return p15Maps(id, l);
   pwCopyText(p15TanyaAi(l)); toast('Pertanyaan disalin. Tempel di Tanya Maps, lalu salin jawabannya ke kolom lokasi'); setTimeout(() => p15Buka(p15TanyaUrl(l)), 900);
 }
 function p15Prospek(id, k) {
@@ -17824,12 +17833,12 @@ function p15Paint(id, kabar) {
   A.classList.toggle('on', cari || tanya); if (cari || tanya) { const b = A.querySelector('b'), s = A.querySelector('small'); if (b.textContent !== P15.info) b.textContent = P15.info; s.textContent = tanya ? 'Kamu bisa lanjut mengisi kartu' : ''; }
   if (kabar) return; // hanya tulisan kemajuannya, isian yang sedang diketik tidak disentuh
   const ada = l && l.lat != null, isi = cari ? '' : (g ? `<p class="p15-w" role="alert">${pwE(g)}</p>` : '')
-    + (bt && !tanya ? `<div class="p15-w" role="alert"><b>Tanya Maps belum menjawab.</b> ${bt === 'masuk' ? 'Google minta kamu masuk akun dulu.' : 'Mungkin kamu belum masuk akun Google, atau internetnya lambat.'}<div class="p15-wb"><button type="button" onclick="p15Akun()">Masuk akun</button><button type="button" onclick="p15Ulang('${id}')">Coba lagi</button><button type="button" onclick="p15Ulang('${id}', 1)">Lihat layarnya</button></div></div>` : '')
+    + (bt && !tanya ? `<div class="p15-w" role="alert"><b>Tanya Maps belum menjawab.</b> ${bt === 'masuk' ? 'Google minta kamu masuk akun dulu.' : bt === 'sudah' ? 'Akunmu sudah masuk, Maps-nya yang sedang lambat.' : 'Maps atau internetnya sedang lambat.'} Isian lain tetap bisa dilanjutkan.<div class="p15-wb">${bt === 'masuk' ? '<button type="button" onclick="p15Akun()">Masuk akun</button>' : ''}<button type="button" onclick="p15Ulang('${id}')">Coba lagi</button><button type="button" onclick="p15Ulang('${id}', 1)">Lihat layarnya</button></div></div>` : '')
     + (ada ? p15Hasil(id, l) : id !== 'x' && !g && !bt && !tanya ? `<button type="button" class="p15-m" onclick="p15Prospek('${id}','loc')">Belum punya? Minta shareloc ke prospek</button>` : '');
   if (H._isi !== isi) { const baru = P15.baru === id && ada; H._isi = isi; const f = document.activeElement, sel = f && f.id === 'p15Al' && H.contains(f) ? [f.value, f.selectionStart, f.selectionEnd] : null; H.innerHTML = isi; if (sel) { const n = p15E('p15Al'); if (n) { n.focus({ preventScroll: true }); if (n.value !== sel[0]) n.value = sel[0]; n.setSelectionRange(sel[1], sel[2]); } } if (baru) { P15.baru = ''; H.classList.remove('masuk'); void H.offsetWidth; H.classList.add('masuk'); } }
 }
 /** Tanya lagi di belakang kartu, atau di layar yang terlihat. */
-function p15Ulang(id, layar) { const l = p15Get(id), c = PWS.get('wa_contacts', id) || {}; p15Maps(id, l, (l && l.link) || P15.link || c.maps_url, !!layar); p15Paint(id); }
+function p15Ulang(id, layar, otomatis) { if (!otomatis) P15.ulang[id] = 0; const l = p15Get(id), c = PWS.get('wa_contacts', id) || {}; p15Maps(id, l, (l && l.link) || P15.link || c.maps_url, !!layar); p15Paint(id); }
 /** Kolom kosong = Tempel, terisi = Cek. */
 function p15Tombol(id) {
   const W = p15E('p15L'), I = p15E('p15In'); if (!W || !I) return; const b = W.querySelector('.p15-ck'), x = W.querySelector('.p15-x'), isi = !!I.value.trim(), t = P15.sibuk === id ? 'Mengecek' : isi ? 'Cek' : 'Tempel';

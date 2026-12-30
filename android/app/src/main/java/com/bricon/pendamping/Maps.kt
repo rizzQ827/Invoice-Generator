@@ -33,7 +33,7 @@ import org.json.JSONObject
  * jembatan AndroidBridge tidak dipasang di sini, dan mesin webnya tetap menyebut diri WebView.
  */
 @SuppressLint("SetJavaScriptEnabled")
-class MapsMesin(ctx: Context, private val cfg: JSONObject, memLama: String?, hemat: Boolean = false, private val kabar: (Kabar) -> Unit) {
+class MapsMesin(ctx: Context, private val cfg: JSONObject, memLama: String?, private val hemat: Boolean = false, private val kabar: (Kabar) -> Unit) {
     /** jenis: jalan, macet (sudah lama tidak maju), masuk (Google minta login), usai, gagal (tidak bisa memuat), mati (mesin web ditutup Android). */
     class Kabar(val jenis: String, val info: String, val hasil: String = "")
     val awal: String = cfg.optString("url")
@@ -41,7 +41,7 @@ class MapsMesin(ctx: Context, private val cfg: JSONObject, memLama: String?, hem
     @Volatile private var ringan = hemat
     private val js = cfg.optString("js"); private val tanya = cfg.optString("q")
     private val h = Handler(Looper.getMainLooper())
-    private var usai = false; private var gagal = false; private var tik = 0
+    private var usai = false; private var gagal = false; private var tik = 0; private var masukTik = 0; private var infoLama = ""
     val web = MapsProses.siap(ctx).let { WebView(ctx) }.apply {
         if (ringan) settings.blockNetworkImage = true
         settings.javaScriptEnabled = true; settings.domStorageEnabled = true
@@ -72,16 +72,20 @@ class MapsMesin(ctx: Context, private val cfg: JSONObject, memLama: String?, hem
     /** Titik yang sudah ketemu, tetap berguna walau pertanyaannya tidak terjawab. */
     fun titik(): String = try { JSONObject(mem).optJSONObject("k")?.let { JSONObject().put("id", cfg.optString("id")).put("k", it).toString() } } catch (_: Exception) { null } ?: ""
 
+    /** "sudah", "belum", atau kosong kalau tidak terlihat. */
+    fun akun(): String = try { JSONObject(mem).optString("akun") } catch (_: Exception) { "" }
+
     private val denyut = object : Runnable {
         override fun run() {
             if (usai) return
             if (web.isShown) tik++   // waktu saat panel ditutup atau layar mati tidak dihitung
             val u = Uri.parse(web.url ?: "")
             if (gagal) { gagal = false; kabar(Kabar("gagal", "Tidak bisa memuat Maps. Cek internet, lalu tekan Coba lagi")) }
-            else if (MapsActivity.masuk(u)) { tik = 0; kabar(Kabar("masuk", "Masuk dengan akun Google kamu. Kalau ditolak, tekan Buka di Chrome")) }
+            // akun yang sudah masuk kadang dilewatkan sebentar ke halaman login lalu kembali sendiri: ditunggu dulu 7 detik
+            else if (MapsActivity.masuk(u)) { tik = 0; if (!hemat || ++masukTik > 7) kabar(Kabar("masuk", "Masuk dengan akun Google kamu. Kalau ditolak, tekan Buka di Chrome")) }
             // kotak tanyanya tidak muncul juga: mungkin halamannya butuh gambar peta, jadi dimuat ulang secara penuh sekali
             else if (ringan && tik > 16 && !mem.contains("\"kirim\"")) { ringan = false; tik = 0; web.settings.blockNetworkImage = false; web.reload() }
-            else if (MapsActivity.peta(u)) web.evaluateJavascript("($js)(${JSONObject.quote(tanya)},${JSONObject.quote(mem)})") { terima(it) }
+            else if (MapsActivity.peta(u)) { masukTik = 0; web.evaluateJavascript("($js)(${JSONObject.quote(tanya)},${JSONObject.quote(mem)})") { terima(it) } }
             else if (tik > 27) kabar(Kabar("macet", "Google menampilkan halaman lain. Selesaikan dulu di sini"))
             if (!usai) h.postDelayed(this, 900)
         }
@@ -94,7 +98,7 @@ class MapsMesin(ctx: Context, private val cfg: JSONObject, memLama: String?, hem
         val go = o.optString("go")
         if (go.isNotEmpty() && MapsActivity.boleh(Uri.parse(go))) { web.loadUrl(go); return }
         if (o.optBoolean("selesai")) { usai = true; kabar(Kabar("usai", "", o.apply { remove("mem"); put("id", cfg.optString("id")) }.toString())); return }
-        val m = o.optString("macet")
+        val m = o.optString("macet"); val i = o.optString("info"); if (i != infoLama) { infoLama = i; tik = 0 }   // maju ke tahap berikutnya
         kabar(if (tik > 27 && m.isNotEmpty()) Kabar("macet", m) else Kabar("jalan", o.optString("info").ifEmpty { "Membuka Google Maps" }))
     }
 
@@ -137,11 +141,10 @@ class MapsService : android.app.Service() {
             val x = MapsMesin(this, JSONObject(isi), null, true) { k ->
                 when (k.jenis) {
                     "jalan" -> { tunggu = 0; kirim("jalan", k.info) }
-                    // sudah lama macet: diberi 15 detik lagi, karena jawabannya kadang datang terlambat
-                    "macet" -> if (++tunggu > 16) kirim("macet", "", m?.titik() ?: "")
+                    "macet" -> if (++tunggu > 4) kirim("macet", m?.akun() ?: "", m?.titik() ?: "")
                     "usai" -> kirim("usai", "", k.hasil)
                     "masuk" -> kirim("masuk", "", m?.titik() ?: "")
-                    else -> kirim("macet", "", m?.titik() ?: "")
+                    else -> kirim("macet", m?.akun() ?: "", m?.titik() ?: "")
                 }
             }
             m = x; x.web.isFocusable = false; x.web.isFocusableInTouchMode = false; x.web.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
@@ -172,7 +175,7 @@ object MapsDiam {
         val o = try { JSONObject(isi) } catch (_: Exception) { return }
         if (!MapsActivity.boleh(Uri.parse(o.optString("url")))) { tulis("macet", ""); return }
         MapsActivity.ambil(); tulis("jalan", "Membuka Google Maps")
-        app = ctx.applicationContext; hubung(isi); h.postDelayed(habis, 90_000)
+        app = ctx.applicationContext; hubung(isi); h.postDelayed(habis, 170_000)
     }
 
     private fun hubung(isi: String) {
@@ -193,12 +196,12 @@ object MapsDiam {
         if (!ok) selesai("macet", "")
     }
 
-    fun terima(s: String, info: String, hasil: String) { if (s == "jalan") tulis("jalan", info) else selesai(s, hasil) }
-    private fun selesai(s: String, hasil: String) { if (hasil.isNotEmpty()) MapsActivity.simpan(hasil); lepas(); tulis(s, "") }
+    fun terima(s: String, info: String, hasil: String) { if (s == "jalan") tulis("jalan", info) else selesai(s, hasil, info) }
+    private fun selesai(s: String, hasil: String, info: String = "") { if (hasil.isNotEmpty()) MapsActivity.simpan(hasil); lepas(); tulis(s, info) }
     private fun lepas() { h.removeCallbacks(habis); sambung?.let { k -> sambung = null; try { app?.unbindService(k) } catch (_: Exception) {} } }
     fun batal() { lepas(); keadaan = "" }
-    /** WhatsApp ditinggalkan: jendela Maps ikut dilepas saat itu juga. */
-    fun pergi() { if (sambung != null) selesai("macet", "") }
+    /** WhatsApp ditinggalkan: jendela Maps ikut dilepas saat itu juga, dilanjutkan web app saat panel tampil lagi. */
+    fun pergi() { if (sambung != null) selesai("jeda", "") }
 }
 
 /** Hasil dari layar Maps (proses :maps) diterima di proses aplikasi. */

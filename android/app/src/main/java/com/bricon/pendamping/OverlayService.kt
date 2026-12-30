@@ -211,14 +211,15 @@ class OverlayService : Service() {
         lp.y = batasY(Web.prefs(this).getInt("tab_y2", (resources.displayMetrics.heightPixels * 0.28f).toInt() - Web.dp(this, TAB_T / 2 + 1f)))
         val v = TabView(this, side == "kiri")
         tab = v; tabLp = lp
-        try { wm.addView(v, lp) } catch (_: Exception) { tab = null }
+        v.translationX = v.luar
+        try { wm.addView(v, lp) } catch (_: Exception) { tab = null; return }
+        v.animate().translationX(0f).setDuration(260).setInterpolator(android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f)).start()
     }
 
     /** Tab tidak bisa hilang ke bawah layar. */
     private fun batasY(y: Int): Int = y.coerceIn(0, maxOf(0, resources.displayMetrics.heightPixels - Web.dp(this, 150f)))
 
     private fun shouldShow(): Boolean = when {
-        panelShown -> true
         WaWatch.on -> WaWatch.ruang
         FgApp.granted(this) -> FgApp.ruang && Layar.boleh(FgApp.masukAt)
         // tanpa satu izin pun layar yang terbuka tidak bisa diketahui, jadi tab tidak ditampilkan di sembarang tempat
@@ -228,7 +229,8 @@ class OverlayService : Service() {
     /** Tab hanya ada di layar saat room chat WhatsApp / WA Bisnis terbuka. Di luar itu, tab benar-benar dilepas (aman untuk apk bank). */
     fun refreshVisibility() {
         handler.post {
-            if (shouldShow()) { if (tab == null) addTab() else tab?.invalidate() }
+            if (panelShown) removeTab(true)   // selama panel terbuka tabnya menepi
+            else if (shouldShow()) { if (tab == null) addTab() else tab?.invalidate() }
             else { hideBubbles(); removeTab(); lepasSaran() }
         }
     }
@@ -324,10 +326,22 @@ class OverlayService : Service() {
     /** Panel dimuat lebih dulu di belakang layar, supaya form langsung terbuka begitu tombolnya ditekan. */
     private fun siapkanPanel() { handler.postDelayed({ if (running && panelRoot == null && saranV != null) buildPanel("menu") }, 700) }
 
-    private fun removeTab() {
-        tab?.let { try { wm.removeView(it) } catch (_: Exception) {} }
-        tab = null
+    /** Tab yang sedang bergerak keluar layar. */
+    private var tabKeluar: TabView? = null
+    private fun removeTab(halus: Boolean = false) {
+        val v = tab; tab = null
+        if (halus) {
+            if (v == null) return
+            buangKeluar(); tabKeluar = v
+            v.animate().translationX(v.luar).setDuration(200).setInterpolator(android.view.animation.PathInterpolator(.4f, 0f, 1f, 1f))
+                .withEndAction { if (tabKeluar === v) buangKeluar() }.start()
+            return
+        }
+        // WhatsApp ditinggalkan: dilepas saat itu juga, tanpa menunggu animasi
+        buangKeluar()
+        v?.let { it.animate().cancel(); try { wm.removeView(it) } catch (_: Exception) {} }
     }
+    private fun buangKeluar() { val v = tabKeluar ?: return; tabKeluar = null; v.animate().cancel(); try { wm.removeView(v) } catch (_: Exception) {} }
 
     private fun buzz(ms: Long = 18) {
         try {
@@ -461,6 +475,8 @@ class OverlayService : Service() {
     @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
     inner class TabView(ctx: Context, private val left: Boolean) : View(ctx) {
         private val dp = ctx.resources.displayMetrics.density
+        /** Jarak geser sampai tab sepenuhnya di luar layar. */
+        val luar = (if (left) -26f else 26f) * dp
         private val pInk = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.INK; setShadowLayer(3 * dp, 0f, dp, 0x44000000) }
         private val pIkon = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); style = Paint.Style.STROKE; strokeWidth = 2.3f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
         private val pTitik = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -508,6 +524,7 @@ class OverlayService : Service() {
 
         override fun onTouchEvent(e: MotionEvent): Boolean {
             val lp = tabLp ?: return false
+            if (tab !== this) return false   // sedang keluar
             when (e.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     downX = e.rawX; downY = e.rawY; startY = lp.y; mode = 0
@@ -530,7 +547,7 @@ class OverlayService : Service() {
                     val dx = e.rawX - downX; val dy = e.rawY - downY
                     val inward = if (left) dx else -dx
                     when (mode) {
-                        0 -> { performClick(); if (panelShown) { buzz(); hidePanel() } else doAct("menu") }
+                        0 -> { performClick(); doAct("menu") }
                         1 -> Web.prefs(context).edit().putInt("tab_y2", lp.y).apply()
                         2 -> if (inward > Web.dp(context, 36f)) doAct(slideAct)
                         3 -> {
@@ -634,8 +651,7 @@ class OverlayService : Service() {
         lp.gravity = Gravity.BOTTOM
         try { wm.addView(panelRoot, lp) } catch (_: Exception) { return }
         panelShown = true
-        // tab dipasang ulang supaya berada DI ATAS panel: ketuk tab = tutup panel
-        removeTab(); addTab()
+        removeTab(true)
         panelCard?.let { c ->
             c.translationY = resources.displayMetrics.heightPixels.toFloat()
             c.animate().translationY(0f).setDuration(320).setInterpolator(android.view.animation.PathInterpolator(.2f, .8f, .2f, 1f)).start()
