@@ -12,7 +12,6 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.graphics.Canvas
 import android.graphics.Insets
-import android.graphics.CornerPathEffect
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.Rect
@@ -43,6 +42,12 @@ import kotlin.math.abs
  */
 class OverlayService : Service() {
     companion object {
+        // ukuran tab dalam dp, hasil penyetelan Reyhan
+        private const val TAB_L = 14f
+        private const val TAB_T = 95f
+        private const val TAB_MIRING = .33f
+        private const val TAB_CAIR = .65f
+        private const val TAB_IKON = 15f
         /** Nomor lawan chat yang sedang terbuka, kalau chat itu dibuka lewat tombol di aplikasi ini. */
         @Volatile var aktif = ""
         private var aktifTeks = false
@@ -197,12 +202,13 @@ class OverlayService : Service() {
     // ─── TAB GEPENG ───
     private fun addTab() {
         if (tab != null) return
-        val lp = WindowManager.LayoutParams(Web.dp(this, 24f), Web.dp(this, 84f), ovType,
+        val lp = WindowManager.LayoutParams(Web.dp(this, 24f), Web.dp(this, TAB_T + 2f), ovType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
             PixelFormat.TRANSLUCENT)
         lp.gravity = Gravity.TOP or (if (side == "kiri") Gravity.START else Gravity.END)
         lp.x = 0
-        lp.y = batasY(Web.prefs(this).getInt("tab_y", resources.displayMetrics.heightPixels / 3))
+        // tempat awal pilihan Reyhan: tengah tab di 28% tinggi layar. Setelah digeser, tempat barunya yang diingat.
+        lp.y = batasY(Web.prefs(this).getInt("tab_y2", (resources.displayMetrics.heightPixels * 0.28f).toInt() - Web.dp(this, TAB_T / 2 + 1f)))
         val v = TabView(this, side == "kiri")
         tab = v; tabLp = lp
         try { wm.addView(v, lp) } catch (_: Exception) { tab = null }
@@ -250,14 +256,25 @@ class OverlayService : Service() {
         val t = saranJudul; if (t.isEmpty()) return@Runnable
         Thread {
             val s = try { Saran.cari(this, t) } catch (_: Exception) { null }
-            handler.post { if (running && saranJudul == t && !panelShown) { if (s == null) lepasSaran() else tampilSaran(s) } }
+            handler.post { if (running && saranJudul == t) tandai(s != null); if (running && saranJudul == t && !panelShown) { if (s == null) lepasSaran() else tampilSaran(s) } }
+        }.start()
+    }
+    /** Orang di chat ini punya langkah berikutnya: titik hijau di tab. */
+    private var langkah = false
+    private fun tandai(v: Boolean) { if (langkah != v) { langkah = v; tab?.invalidate() } }
+    /** Setelah panel ditutup langkahnya bisa sudah beres. Hanya titiknya yang diperiksa ulang, kartu saran tidak dimunculkan lagi. */
+    private val cekLangkah = Runnable {
+        val t = saranJudul; if (t.isEmpty()) { tandai(false); return@Runnable }
+        Thread {
+            val ada = try { Saran.cari(this, t) != null } catch (_: Exception) { false }
+            handler.post { if (running && saranJudul == t) tandai(ada) }
         }.start()
     }
     private val saranHabis = Runnable { tutupSaran() }
 
     private fun jadwalSaran(judul: String) {
         handler.removeCallbacks(saranCari)
-        if (judul != saranJudul) lepasSaran()
+        if (judul != saranJudul) { lepasSaran(); tandai(false) }
         saranJudul = judul
         if (judul.isNotEmpty() && !panelShown) handler.postDelayed(saranCari, 300)
     }
@@ -279,7 +296,7 @@ class OverlayService : Service() {
         if (lama == null && s.kunci == saranTutup && System.currentTimeMillis() - saranTutupAt < 120_000) return
         lepasSaran()
         val v = SaranView(this, s, { a -> tutupSaran(); buzz(); showPanel(a) }, { keKiri ->
-            Saran.abaikan(this, s.kunci, keKiri && s.jenis == "baru"); tutupSaran()
+            Saran.abaikan(this, s.kunci, keKiri && s.jenis == "baru"); tutupSaran(); tandai(false)
             if (keKiri && s.jenis == "baru") try { android.widget.Toast.makeText(this, "Tidak akan ditanya lagi untuk orang ini", android.widget.Toast.LENGTH_SHORT).show() } catch (_: Exception) {}
         })
         val sb = resources.getIdentifier("status_bar_height", "dimen", "android").let { if (it > 0) resources.getDimensionPixelSize(it) else Web.dp(this, 24f) }
@@ -443,10 +460,11 @@ class OverlayService : Service() {
 
     @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
     inner class TabView(ctx: Context, private val left: Boolean) : View(ctx) {
-        private val pInk = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.INK; alpha = 215 }
-        private val pRed = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.RED }
-        private val pGreen = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF1F8A4C.toInt() }
-        private val r = RectF()
+        private val dp = ctx.resources.displayMetrics.density
+        private val pInk = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Web.INK; setShadowLayer(3 * dp, 0f, dp, 0x44000000) }
+        private val pIkon = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFFFFFFFF.toInt(); style = Paint.Style.STROKE; strokeWidth = 2.3f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND }
+        private val pTitik = Paint(Paint.ANTI_ALIAS_FLAG)
+        private val ikon = iconPath("invoice")
         private val path = Path()
         private val slop = ViewConfiguration.get(ctx).scaledTouchSlop
         private var downX = 0f; private var downY = 0f; private var startY = 0
@@ -459,24 +477,33 @@ class OverlayService : Service() {
                 showBubbles(l[0] + width / 2f, l[1] + height / 2f, left)
             }
         }
-        init { pInk.pathEffect = CornerPathEffect(Web.dp(ctx, 4f).toFloat()) }
+        init { setLayerType(LAYER_TYPE_SOFTWARE, null); contentDescription = "Floating Panel" }
 
-        /** Trapesium: alas panjang menempel di tepi layar, sisi pendek menghadap ke dalam. */
+        /**
+         * Trapesium cair pilihan Reyhan (30 Des 2026). Kedua sisi miringnya kurva S: rata di pinggir layar,
+         * lalu rata lagi di sisi dalam. Selalu hitam. Angkanya ada di TAB_*.
+         */
         override fun onDraw(c: Canvas) {
-            val w = width.toFloat(); val h = height.toFloat()
-            val depth = Web.dp(context, 11f).toFloat()
-            val base = h - Web.dp(context, 8f); val top = base * 0.62f
-            val y0 = (h - base) / 2; val y1 = (h + base) / 2; val t0 = (h - top) / 2; val t1 = (h + top) / 2
-            val edge = if (left) -2f else w + 2f
-            val inner = if (left) depth else w - depth
+            val w = TAB_L * dp; val h = TAB_T * dp; val y = (height - h) / 2
+            val a = h * TAB_MIRING; val k = a * TAB_CAIR
+            // digambar untuk sisi kanan, lalu dicerminkan kalau tabnya di kiri
+            fun x(v: Float) = if (left) w - v else width - w + v
             path.reset()
-            path.moveTo(edge, y0); path.lineTo(inner, t0); path.lineTo(inner, t1); path.lineTo(edge, y1); path.close()
+            path.moveTo(x(w + 2 * dp), y); path.lineTo(x(w), y)
+            path.cubicTo(x(w), y + k, x(0f), y + a - k, x(0f), y + a)
+            path.lineTo(x(0f), y + h - a)
+            path.cubicTo(x(0f), y + h - a + k, x(w), y + h - k, x(w), y + h)
+            path.lineTo(x(w + 2 * dp), y + h); path.close()
             c.drawPath(path, pInk)
-            val sw = Web.dp(context, 2.5f).toFloat(); val sh = top * 0.5f
-            val cx = if (left) depth * 0.5f else w - depth * 0.5f
-            r.set(cx - sw / 2, (h - sh) / 2, cx + sw / 2, (h + sh) / 2)
-            val fresh = WaWatch.chat.isNotEmpty() || aktif.isNotEmpty() || WaNotif.latest(context, 30) != null
-            c.drawRoundRect(r, sw, sw, if (fresh) pGreen else pRed)
+            val z = TAB_IKON * dp; val geser = minOf(1.5f * dp, w * .05f)
+            c.save()
+            c.translate(x(w / 2 + geser) - z / 2, (height - z) / 2); c.scale(z / 24f, z / 24f)
+            c.drawPath(ikon, pIkon)
+            c.restore()
+            if (langkah) {
+                pTitik.color = 0xFFFFFFFF.toInt(); c.drawCircle(x(3 * dp), y + a, 6 * dp, pTitik)
+                pTitik.color = 0xFF1F8A4C.toInt(); c.drawCircle(x(3 * dp), y + a, 4 * dp, pTitik)
+            }
         }
 
         override fun onTouchEvent(e: MotionEvent): Boolean {
@@ -504,7 +531,7 @@ class OverlayService : Service() {
                     val inward = if (left) dx else -dx
                     when (mode) {
                         0 -> { performClick(); if (panelShown) { buzz(); hidePanel() } else doAct("menu") }
-                        1 -> Web.prefs(context).edit().putInt("tab_y", lp.y).apply()
+                        1 -> Web.prefs(context).edit().putInt("tab_y2", lp.y).apply()
                         2 -> if (inward > Web.dp(context, 36f)) doAct(slideAct)
                         3 -> {
                             val bv = bubbleView
@@ -640,6 +667,7 @@ class OverlayService : Service() {
         panelShown = false
         keep = now
         imeIns = 0
+        handler.removeCallbacks(cekLangkah); handler.postDelayed(cekLangkah, 400)
         refreshVisibility()
         val card = panelCard
         if (now) { card?.animate()?.cancel(); try { wm.removeView(root) } catch (_: Exception) {}; return }
