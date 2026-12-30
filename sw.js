@@ -1,4 +1,4 @@
-/* Invoice Maker: supaya aplikasi terbuka cepat walau sinyal lambat.
+/* InvoiceKu: supaya aplikasi terbuka cepat walau sinyal lambat.
    Halaman: selalu cek versi terbaru dulu; kalau lebih dari 1,5 detik, pakai salinan di HP.
    Data Supabase tidak pernah disimpan di sini. */
 const C = 'im-v1';

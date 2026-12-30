@@ -82,9 +82,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: apk-latest
-          name: Apk Invoice Maker (terbaru)
+          name: Apk InvoiceKu (terbaru)
           body: |
-            Apk Invoice Maker + Floating Panel (versi 1.0.${{ github.run_number }}).
+            Apk InvoiceKu + Floating Panel (versi 1.0.${{ github.run_number }}).
             Di HP Android: unduh InvoiceMaker.apk di bawah, buka, lalu izinkan pasang dari sumber ini.
           files: InvoiceMaker.apk
           make_latest: true

@@ -1,6 +1,6 @@
 {
-  "name": "Invoice Maker",
-  "short_name": "Invoice Maker",
+  "name": "InvoiceKu",
+  "short_name": "InvoiceKu",
   "icons": [
     {
       "src": "web-app-manifest-192x192.png",

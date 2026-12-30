@@ -71,18 +71,18 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
                     val v = ContentValues().apply {
                         put(MediaStore.MediaColumns.DISPLAY_NAME, safe)
                         put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Invoice Maker")
+                        put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/InvoiceKu")
                     }
                     val uri: Uri? = ctx.contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v)
                     uri?.let { u -> ctx.contentResolver.openOutputStream(u)?.use { it.write(bytes) } } != null
                 } else {
                     @Suppress("DEPRECATION")
-                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Invoice Maker")
+                    val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "InvoiceKu")
                     dir.mkdirs(); File(dir, safe).writeBytes(bytes); true
                 }
             } catch (e: Exception) { false }
             main.post {
-                Toast.makeText(ctx, if (ok) "Tersimpan di folder Download/Invoice Maker" else "Gagal menyimpan file", Toast.LENGTH_LONG).show()
+                Toast.makeText(ctx, if (ok) "Tersimpan di folder Download/InvoiceKu" else "Gagal menyimpan file", Toast.LENGTH_LONG).show()
             }
         }.start()
     }
@@ -237,7 +237,7 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     @JavascriptInterface fun openNotif() {
         main.post {
             try { ctx.startActivity(Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
-            Toast.makeText(ctx, "Cari \"Invoice Maker\" lalu izinkan akses notifikasi", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "Cari \"InvoiceKu\" lalu izinkan akses notifikasi", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -246,7 +246,7 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     @JavascriptInterface fun openUsage() {
         main.post {
             try { ctx.startActivity(Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Exception) {}
-            Toast.makeText(ctx, "Cari \"Invoice Maker\" lalu nyalakan \"Izinkan akses penggunaan\"", Toast.LENGTH_LONG).show()
+            Toast.makeText(ctx, "Cari \"InvoiceKu\" lalu nyalakan \"Izinkan akses penggunaan\"", Toast.LENGTH_LONG).show()
         }
     }
 
@@ -257,13 +257,13 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
             val ok = listOf(Settings.ACTION_VOICE_INPUT_SETTINGS, "android.settings.MANAGE_DEFAULT_APPS_SETTINGS", Settings.ACTION_SETTINGS).any { a ->
                 try { ctx.startActivity(Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: Exception) { false }
             }
-            if (ok) Toast.makeText(ctx, "Tekan \"Aplikasi asisten digital\", lalu pilih Invoice Maker", Toast.LENGTH_LONG).show()
+            if (ok) Toast.makeText(ctx, "Tekan \"Aplikasi asisten digital\", lalu pilih InvoiceKu", Toast.LENGTH_LONG).show()
         }
     }
 
     @JavascriptInterface fun chatNow(): String = if (WaWatch.inWa) WaWatch.chat else ""
 
-    /** Cadangan database ke Download/Invoice Maker/Cadangan (file per hari, ditimpa). */
+    /** Cadangan database ke Download/InvoiceKu/Cadangan (file per hari, ditimpa). */
     @JavascriptInterface fun backupWrite(name: String, json: String) {
         Thread { try { Backup.write(ctx, name, json) } catch (_: Exception) {} }.start()
     }
