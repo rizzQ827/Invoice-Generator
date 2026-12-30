@@ -24,8 +24,6 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
     companion object { const val LABEL = "teks" }
 
     private val main = Handler(Looper.getMainLooper())
-    /** Halaman pemilik jembatan ini, diisi Web.make. */
-    var halaman: android.webkit.WebView? = null
 
     @JavascriptInterface fun isApk(): Boolean = true
 
@@ -217,8 +215,12 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
         }
     }
     /** Tanya Maps di belakang kartu. Kemajuannya dibaca lewat mapsKeadaan(): {s: jalan | usai | macet | masuk, info}. */
-    @JavascriptInterface fun mapsDiam(cfg: String) { main.post { MapsDiam.mulai(ctx, halaman?.parent as? android.view.ViewGroup, cfg) } }
+    @JavascriptInterface fun mapsDiam(cfg: String) { main.post { MapsDiam.mulai(ctx, cfg) } }
     @JavascriptInterface fun mapsKeadaan(): String = MapsDiam.baca()
+    /** Maps jalan di proses sendiri (mulai apk 1.0.27). */
+    @JavascriptInterface fun mapsTerpisah(): Boolean = MapsDiam.bisa(ctx)
+    /** Kapan dan kenapa Android terakhir menutup aplikasi ini. */
+    @JavascriptInterface fun riwayatMati(): String = Mati.baca(ctx)
     @JavascriptInterface fun mapsBatal() { main.post { MapsDiam.batal() } }
     @JavascriptInterface fun mapsHasil(): String = MapsActivity.ambil()
 

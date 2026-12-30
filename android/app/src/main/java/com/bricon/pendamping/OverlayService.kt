@@ -78,6 +78,7 @@ class OverlayService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        Mati.pasang(this)
         running = true
         instance = this
         wm = getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -100,7 +101,7 @@ class OverlayService : Service() {
     }
 
     /** WhatsApp ditinggalkan: panel dan tab dilepas saat itu juga. */
-    fun leftWa() { handler.post { lepasSaran(); hidePanel(true); refreshVisibility() } }
+    fun leftWa() { handler.post { MapsDiam.pergi(); lepasSaran(); hidePanel(true); refreshVisibility() } }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {

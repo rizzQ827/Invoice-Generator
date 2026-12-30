@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>InvoiceKu · v1.7.24</title>
-<!-- v1.7.24 -->
+<title>InvoiceKu · v1.7.25</title>
+<!-- v1.7.25 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3107,7 +3107,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">InvoiceKu</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.24</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.25</div>
     </div>
   </div>
 
@@ -4252,7 +4252,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.24';
+const APP_VERSION = '1.7.25';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -17632,7 +17632,8 @@ const P15_JS = function (Q, S) {
   if (b) { M.kirim = 1; b.click() } else o.macet = 'Tekan tombol kirim di sebelah pertanyaannya';
   return pul();
 };
-const p15Senyap = () => !!(PW_BR && typeof PW_BR.mapsDiam === 'function');
+/** Di belakang layar hanya di apk 1.0.27 ke atas: di sana Maps punya proses sendiri. Di 1.0.25 dan 1.0.26 Maps satu proses dengan panel, dan panelnya ikut hilang kalau Maps mati. */
+const p15Senyap = () => p10B('mapsTerpisah') === true;
 const p15Bisa = () => !!(PW_BR && typeof PW_BR.tanyaMaps === 'function');
 /** Buka layar Maps di apk. l = titik yang sudah ada, atau link kalau titiknya belum diketahui. */
 function p15Maps(id, l, link, layar) {
@@ -17717,7 +17718,7 @@ async function p15Cek(id) {
   if (e && b.link && e !== 'bukan-maps' && p15Bisa()) { p15Paint(id); p15Maps(id, null, b.link); return; }
   if (e && b.lat == null) { P15.galat[id] = { 'bukan-maps': 'Itu bukan link Google Maps.', titik: 'Link ini tidak memuat titik lokasi. Buka di Maps, tahan di lokasinya, salin koordinatnya, lalu tempel di sini.', link: 'Link tidak bisa dibuka. Salin koordinatnya dari Maps, lalu tempel di sini.' }[e] || 'Cek lokasi gagal. Link sudah disimpan, coba tekan Cek lagi.'; return p15Paint(id); }
   const l = await p15Titik(id, e ? b : r, b.link);
-  if (p15Bisa() && !l.ai) p15Maps(id, l);
+  if (p15Senyap() && !l.ai) p15Maps(id, l);
 }
 /** Halaman Maps. Di apk dibuka di layar Maps milik aplikasi, bukan di aplikasi lain. */
 const p15Buka = (u) => p15Bisa() ? PW_BR.tanyaMaps(JSON.stringify({ id: 'lihat', url: u, q: '', js: "function(){return '{\"info\":\"Google Maps\"}'}", mem: '', lihat: true })) : window.open(u, '_blank', 'noopener');
@@ -17872,6 +17873,16 @@ pwVMore = function () {
   const h = _p15More.apply(this, arguments), i = h.indexOf(`<button type="button" class="bn-t bn-e" onclick="pwTool('atur')"`); if (i < 0) return h;
   return h.slice(0, i) + `<button type="button" class="bn-t p15-bn" onclick="pwTool('ceklok',null)"><i class="bn-ic">${PW_IC.pin}</i><span><b>Cek lokasi</b><small>Alamat dan ketinggian dari link Maps</small></span></button><button type="button" class="bn-t p15-bn" onclick="p15CatBuka('',null)"><i class="bn-ic">${PW_IC.note}</i><span><b>Catatanku</b><small>${p15Cat().length} pengingat pribadi</small></span></button>${PW_BR ? `<button type="button" class="bn-t bn-e p15-ak" onclick="p15Akun()"><i class="bn-ic">${PW_IC.pin}</i><span><b>Akun Google Maps</b><small>Masuk sekali untuk Tanya Maps</small></span></button>` : ''}` + h.slice(i);
 };
+
+// ── 5. CATATAN APLIKASI TERTUTUP SENDIRI ─────────────────────────
+/** Alasan teknis dari Android (tanpa data pelanggan) disimpan di pengaturan akun, supaya penyebabnya bisa dicari. */
+setTimeout(() => {
+  try {
+    const r = p10J(p10B('riwayatMati'), null); if (!r || !pwOn()) return;
+    const a = (r.mati || []).slice(0, 12), t = Math.max(0, ...a.map(x => x.t), (p10J(r.galat, {}) || {}).t || 0), l = PW.settings.mati || {};
+    if (t > (l.t || 0) || l.apk !== r.apk) { PW.settings.mati = { t, apk: r.apk, a, galat: r.galat || '' }; pwSaveSettings(); }
+  } catch (e) { console.warn('mati', e); }
+}, 12000);
 
 // ════════════════════════════════════════════════════════════════
 //  TAB DATA (rombak, 30 Des): dua bagian saja, Modal dan Ulasan.

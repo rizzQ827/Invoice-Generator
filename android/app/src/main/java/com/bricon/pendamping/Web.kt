@@ -55,7 +55,7 @@ object Web {
         s.setSupportMultipleWindows(false)
         s.javaScriptCanOpenWindowsAutomatically = true
         s.userAgentString = s.userAgentString + " InvoiceMakerApk/1"
-        w.addJavascriptInterface(bridge, "AndroidBridge"); bridge.halaman = w
+        w.addJavascriptInterface(bridge, "AndroidBridge")
         w.setBackgroundColor(PAPER)
         w.webViewClient = object : WebViewClient() {
             // halaman mulai tergambar → kerangka bawaan apk dilepas
