@@ -8,7 +8,7 @@
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Invoice Maker · v1.7.11</title>
-<!-- v1.7.14 -->
+<!-- v1.7.15 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2869,6 +2869,17 @@ body:has(>.pw-sheet) .p10-snack,body.ds-v2:has(>.pw-sheet) .toast{top:calc(6px +
 .p12-t small{margin-top:1px;font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.p12-t .pw-btn{min-height:44px;padding:0 14px;font-size:13px}
 .p13-l{list-style:decimal;margin:12px 0;padding-left:22px;font:400 14px/1.6 var(--ds-font);color:var(--ds-ink)}
 @media(max-width:345px){.p9t .cd-step{padding-left:8px;padding-right:6px}.p9t .cd-step>span{font-size:11px;letter-spacing:-.02em}.p9c-a button{padding:0 6px;gap:5px;font-size:12.5px}}
+.p14m{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 8px 8px 14px;background:#fff;border:1px solid rgba(23,23,26,.14);border-radius:18px}
+.p14m>span:first-child{min-width:0}.p14m>span:first-child b{display:block;font:600 14px/1.3 var(--ds-font);color:var(--ds-ink)}
+.p14m small{display:block;font:400 12.5px/1.35 var(--ds-font);color:var(--ds-mute);margin-top:1px}
+.p14m-s{display:grid;grid-template-columns:40px 34px 40px;align-items:center;flex:none}
+.p14m-s b{text-align:center;font:700 18px var(--ds-font);font-variant-numeric:tabular-nums;color:var(--ds-ink)}
+.p14m-s button{width:40px;height:40px;border-radius:50%;border:0;background:#F0EDE6;color:var(--ds-ink);display:grid;place-items:center;cursor:pointer;touch-action:manipulation}
+.p14m-s button:active{transform:scale(.9);background:#E2DDD2}.p14m-s button:disabled{opacity:.35}.p14m-s button svg{width:17px;height:17px}
+.mortar-box .p14m{margin-top:10px}.cost-ro .p14m button{opacity:.4;pointer-events:none}
+.p14-n{display:block;margin-top:5px;font:600 13px var(--ds-font);color:var(--ds-ink)}.p14-b{white-space:nowrap}
+.cd-sh.p11-th::after{background:rgba(23,23,26,.09)}
+.cd-sh{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2955,7 +2966,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.14</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.15</div>
     </div>
   </div>
 
@@ -4100,7 +4111,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.14';
+const APP_VERSION = '1.7.15';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -12517,17 +12528,19 @@ const PWS = {
   async flush() {
     if (this.busy || !this.db.outbox.length || !navigator.onLine || !currentUser) { pwSyncUI(); return; }
     this.busy = true; pwSyncUI();
-    const left = [];
+    // v1.7.15: yang disimpan SELAGI pengiriman berjalan tetap antre (dulu ikut terhapus dari antrean, jadi tidak pernah sampai ke cloud)
+    const K = (o) => o.t + '|' + o.id, coba = new Set(), beres = new Set(); let ulang = false;
     for (const o of this.db.outbox.slice()) {
-      const r = this.get(o.t, o.id); if (!r) continue;
+      coba.add(K(o)); const r = this.get(o.t, o.id); if (!r) { beres.add(K(o)); continue; }
       try {
         const { error } = await _sb.from(o.t).upsert(this.clean(r), { onConflict: 'id' });
         if (error) throw error;
         const cur = this.get(o.t, o.id);
-        if (cur && cur.updated_at === r.updated_at) cur._s = 'awan'; else left.push(o);
-      } catch (e) { console.warn('pw flush', o.t, e); left.push(o); }
+        if (cur && cur.updated_at === r.updated_at) { cur._s = 'awan'; beres.add(K(o)); } else ulang = true;
+      } catch (e) { console.warn('pw flush', o.t, e); }
     }
-    this.db.outbox = left; if (!left.length) this.db.syncedAt = pwNow();
+    this.db.outbox = this.db.outbox.filter(o => !beres.has(K(o))); if (!this.db.outbox.length) this.db.syncedAt = pwNow();
+    if (ulang || this.db.outbox.some(o => !coba.has(K(o)))) { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 400); }
     this.busy = false; this.persist(); pwSyncUI(); pwRender(true);
   },
   async pull() {
@@ -12536,11 +12549,12 @@ const PWS = {
     for (const t of PW_TABLES) {
       try {
         let q = _sb.from(t).select('*').order('updated_at', { ascending: true }).limit(1000);
-        if (this.db.last[t]) q = q.gt('updated_at', this.db.last[t]);
+        // mundur sedikit: perubahan yang dibuat saat internet putus di perangkat lain sampai ke cloud belakangan, dengan jam yang lebih lama
+        if (this.db.last[t]) q = q.gt('updated_at', new Date(new Date(this.db.last[t]).getTime() - (PW.pulled ? 6e5 : 3 * 864e5)).toISOString());
         const { data, error } = await q; if (error) throw error;
         for (const r of data || []) {
           const loc = this.get(t, r.id);
-          if (loc && loc._s === 'lokal' && loc.updated_at > r.updated_at) continue;
+          const a = loc ? Date.parse(loc.updated_at) : 0, b = Date.parse(r.updated_at); if (loc && a > b) continue; if (loc && a === b && loc._s === 'awan') { if (!this.db.last[t] || r.updated_at > this.db.last[t]) this.db.last[t] = r.updated_at; continue; }
           this.db.rows[t][r.id] = Object.assign(r, { _s: 'awan' }); changed = true;
           if (!this.db.last[t] || r.updated_at > this.db.last[t]) this.db.last[t] = r.updated_at;
         }
@@ -12828,7 +12842,7 @@ function pwOrderPick(c, oid) {
 }
 function pwOrdTxt(o, c) {
   const k = [c.kecamatan && 'Kec. ' + c.kecamatan, pwKabOf(c)].filter(Boolean).join(', ');
-  const isi = o.product === 'panel' ? `Panel lantai ${PW_BRAND_LBL[o.brand] || ''} ±${pwNum(o.volume)} m²` : `Bata ringan ${PW_BRAND_LBL[o.brand] || ''} ${o.tebal || '10'} cm · ${pwQtyLbl(o.truk || 1)} (${pwNum((o.truk || 1) * PW_TRUK)} m³)${p7Free(o.truk || 1) ? '\nBonus ' + p7Free(o.truk || 1) + ' sak Maju Mortar' : ''}`;
+  const isi = o.product === 'panel' ? `Panel lantai ${PW_BRAND_LBL[o.brand] || ''} ±${pwNum(o.volume)} m²` : `Bata ringan ${PW_BRAND_LBL[o.brand] || ''} ${o.tebal || '10'} cm · ${pwQtyLbl(o.truk || 1)} (${pwNum((o.truk || 1) * PW_TRUK)} m³)${p7Free(o.truk || 1, c) ? '\nBonus ' + p7Free(o.truk || 1, c) + ' sak Maju Mortar' : ''}`;
   return `${isi}\nPenerima: ${pwSapa(c)}, ${pwFmtPhone(c.phone) || '(HP menyusul)'}${c.phone2 ? ' / cadangan ' + pwFmtPhone(c.phone2) : ''}\nAlamat: ${c.alamat || k || '(menyusul)'}${c.patokan ? ', patokan ' + c.patokan : ''}${c.maps_url ? '\n📍 ' + c.maps_url : ''}\nCatatan: ${c.akses || '-'}`;
 }
 const pwTeam = (role) => pwC().filter(x => x.role === role);
@@ -12875,7 +12889,7 @@ const PWT = {
       `<h3 class="pw-h" style="font-size:16px">Tambah</h3>${pwF('Judul', '<input id="mT" placeholder="contoh: Video bongkar di jalan kampung">')}<div class="pw-row">${pwF('Topik', pwSel('mTp', topics, 'truk'))}${pwF('Jenis', pwSel('mK', ['foto', 'video', 'PDF', 'link'], 'video'))}</div>${pwF('Link', '<input id="mU" type="url" placeholder="https://…">')}<button class="pw-btn ink block" style="margin-top:12px" onclick="pwMediaAdd()">Simpan ke galeri</button>`];
   },
   banding(c) {
-    const P = ['Presisi, plesteran lebih tipis dan ongkos tukang lebih hemat', 'Bonus 8 sak Maju Mortar per truk', 'Ongkir dan bongkar sudah termasuk', 'Bisa bayar setelah barang datang (syarat tertentu)', 'Kirim langsung dari pabrik di Jawa Timur'];
+    const P = ['Presisi, plesteran lebih tipis dan ongkos tukang lebih hemat', `Bonus ${p14Mor(c) || 8} sak Maju Mortar per truk`, 'Ongkir dan bongkar sudah termasuk', 'Bisa bayar setelah barang datang (syarat tertentu)', 'Kirim langsung dari pabrik di Jawa Timur'];
     return ['Jawaban banding merek', `<p class="pw-note" style="margin-top:0">Pilih poin yang cocok. Tidak menjelekkan merek lain.</p>${P.map((p, i) => `<label class="pw-ck"><input type="checkbox" id="bd${i}"${i < 3 ? ' checked' : ''}>${p}</label>`).join('')}<div id="pwLive"></div>`, pwLive(() => {
       const pts = P.filter((p, i) => (document.getElementById('bd' + i) || {}).checked);
       return pwOutActs(`Betul, ${pwSapa(c)}, harganya memang bisa beda. Tapi di kami sudah termasuk:\n${pts.map(p => '✅ ' + p).join('\n')}\n\nMau kami bantu hitungkan untuk lokasinya?`, c && c.phone);
@@ -13036,11 +13050,11 @@ function pwTemplates(c) {
   const nm = pwSapa(c), k = c ? [c.kecamatan && 'Kec. ' + c.kecamatan, pwKabOf(c)].filter(Boolean).join(', ') : '';
   const br = ((c && PW_BRAND_LBL[c.brand]) || 'Bricon').toUpperCase(), n = (c && c.truk) || 1, tb = (c && c.tebal) || '10', h = c && (c._price || pwPrice(c));
   return {
-    '/harga': () => `Halo ${nm}, ini harga untuk pesanannya:\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\nKirim ke ${k || '…'}\n\n*${h ? pwRp(h) : 'Rp…'}/m³*\n${pwQtyLbl(n)} = ${pwNum(n * PW_TRUK)} m³ (±${Math.round(n * PW_TRUK * (PW_PCS[tb] || PW_PCS['10'])).toLocaleString('id-ID')} pcs) = *${h ? pwRp(h * n * PW_TRUK) : 'Rp…'}*\n\nSudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n✅ Bonus ${n * 8} sak Maju Mortar\n✅ Bisa bayar setelah barang datang (syarat tertentu)\n\nIni harga untuk saat ini ya, ${nm}, sewaktu-waktu bisa berubah mengikuti harga pabrik.\nKalau sudah cocok, mau kami bantu proses pesanannya?`,
+    '/harga': () => `Halo ${nm}, ini harga untuk pesanannya:\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\nKirim ke ${k || '…'}\n\n*${h ? pwRp(h) : 'Rp…'}/m³*\n${pwQtyLbl(n)} = ${pwNum(n * PW_TRUK)} m³ (±${Math.round(n * PW_TRUK * (PW_PCS[tb] || PW_PCS['10'])).toLocaleString('id-ID')} pcs) = *${h ? pwRp(h * n * PW_TRUK) : 'Rp…'}*\n\nSudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n${p7BonusLn(n, c)}✅ Bisa bayar setelah barang datang (syarat tertentu)\n\nIni harga untuk saat ini ya, ${nm}, sewaktu-waktu bisa berubah mengikuti harga pabrik.\nKalau sudah cocok, mau kami bantu proses pesanannya?`,
     '/panel': () => `Halo ${nm}, ini perkiraan panel lantainya:\n\nPanel lantai ${br} terpasang, ±${c && c.luas_panel ? pwNum(c.luas_panel, 1) : '…'} m²\nLokasi ${k || '…'}\n\n*Rp…/m²* × ${c && c.luas_panel ? pwNum(c.luas_panel, 1) : '…'} m² = *Rp…*\n\nSudah termasuk:\n✅ Panel, besi pengikat, grouting\n✅ Jasa pasang\n✅ Survey gratis\n\nAngka pasti setelah survey. Boleh tahu, balok rangkanya sudah jadi (sudah dicor dan kering), ${nm}?`,
     '/invoice': () => { const m = []; if (!c || !c.name) m.push('Nama lengkap penerima (Pak/Bu)'); if (!c || !c.alamat) m.push('Alamat pengiriman: desa/kelurahan, kecamatan, kabupaten, beserta patokan'); if (!c || !c.phone) m.push('No. HP penerima di lokasi'); m.push('No. HP cadangan untuk sopir (kalau ada)'); return `Siap, kami proses ya, ${nm}. Sebelum invoice dibuat, mohon info:\n${m.map((x, i) => (i + 1) + '. ' + x).join('\n')}\n\nSekalian share lokasi 📍 titik bongkarnya ya. Untuk hari pengirimannya akan segera kami konfirmasi. Pembayaran transfer BCA, bisa setelah barang datang dengan syarat tertentu (kami jelaskan bersama invoice).`; },
     '/logistik': () => `Siap, ${nm}, kami cek dulu ke bagian logistik ya 🙏 Begitu ada kabar langsung kami info di sini.`,
-    '/nego': () => `Harganya sudah nett, ${nm}. Tapi sudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n✅ Bonus 8 sak Maju Mortar per truk\n✅ Bisa bayar setelah barang datang (syarat tertentu)\n\nBata ${br} juga presisi, jadi plesteran lebih tipis dan ongkos tukang lebih hemat. Mau kami catat pesanannya?`,
+    '/nego': () => `Harganya sudah nett, ${nm}. Tapi sudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n${p14Mor(c) ? `✅ Bonus ${p14Mor(c)} sak Maju Mortar per truk\n` : ''}✅ Bisa bayar setelah barang datang (syarat tertentu)\n\nBata ${br} juga presisi, jadi plesteran lebih tipis dan ongkos tukang lebih hemat. Mau kami catat pesanannya?`,
     '/patah': () => `Mohon maaf, ${nm} 🙏 Boleh difotokan yang patah?\n\nKalau truk masih di lokasi, yang patah dinaikkan lagi dan dicatat di surat jalan, nanti tagihannya dipotong. Kami tindak lanjuti sekarang.`,
     '/makasih': () => `Terima kasih banyak, ${nm} 🙏 Bukti transfernya kami cek.\n\nSemoga lancar bangunnya dan jadi rumah yang barokah. Kalau ada saudara atau kenalan yang sedang bangun, boleh dikenalkan ke kami ya.`,
   };
@@ -13672,8 +13686,8 @@ function pwHargaOut(c) {
     res = `<div class="pw-res"><small>Loco · ${pwRp(h)}/m³ × ${pwNum(m3)} m³</small><b>${pwRp(h * m3)}</b><small>±${pcs.toLocaleString('id-ID')} pcs · link map pabrik ikut terkirim</small></div>`;
   } else {
     const n = +pwV('hgN') || 1, m3 = n * PW_TRUK, kec = pwV('hgKec'), kab = pwV('hgKab');
-    txt = `Halo ${nm}, ini harga untuk pesanannya:\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\nKirim ke ${pwLok(kec, kab) || '…'}\n\n*${pwRp(h)}/m³*\n${pwQtyLbl(n)} = ${pwNum(m3)} m³ (±${Math.round(m3 * (PW_PCS[tb] || PW_PCS['10'])).toLocaleString('id-ID')} pcs) = *${pwRp(h * m3)}*\n\nSudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n${p7BonusLn(n)}✅ Bisa bayar setelah barang datang (syarat tertentu)\n\nIni harga untuk saat ini ya, ${nm}, sewaktu-waktu bisa berubah mengikuti harga pabrik.\nKalau sudah cocok, mau kami bantu proses pesanannya?`;
-    res = `<div class="pw-res"><small>${pwRp(h)}/m³ × ${pwNum(m3)} m³</small><b>${pwRp(h * m3)}</b><small>${p7Free(n) ? 'Bonus ' + p7Free(n) + ' sak Maju Mortar' : 'Di bawah 1 truk, belum dapat mortar gratis'}</small></div>`;
+    txt = `Halo ${nm}, ini harga untuk pesanannya:\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\nKirim ke ${pwLok(kec, kab) || '…'}\n\n*${pwRp(h)}/m³*\n${pwQtyLbl(n)} = ${pwNum(m3)} m³ (±${Math.round(m3 * (PW_PCS[tb] || PW_PCS['10'])).toLocaleString('id-ID')} pcs) = *${pwRp(h * m3)}*\n\nSudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n${p7BonusLn(n, c)}✅ Bisa bayar setelah barang datang (syarat tertentu)\n\nIni harga untuk saat ini ya, ${nm}, sewaktu-waktu bisa berubah mengikuti harga pabrik.\nKalau sudah cocok, mau kami bantu proses pesanannya?`;
+    res = `<div class="pw-res"><small>${pwRp(h)}/m³ × ${pwNum(m3)} m³</small><b>${pwRp(h * m3)}</b><small>${p7Free(n, c) ? 'Bonus ' + p7Free(n, c) + ' sak Maju Mortar' : 'Di bawah 1 truk, belum dapat mortar gratis'}</small></div>`;
   }
   return res + pwOutActs(txt, c && c.phone, pwSaveBtn(c, `pwHgSave('${c && c.id}')`));
 }
@@ -13813,7 +13827,7 @@ PWT.bima = function (c) {
   }];
 };
 function pwBimaDeal(c) {
-  const o = pwOrdersOf(c.id)[0];
+  const o = p14Ini(c.id);
   const e = o && o.invoice_id && (getHistory() || []).find(x => x.id === o.invoice_id);
   const txt = e ? pwPO(e) : pwPOFromContact(c), b = pwBima();
   return `<h3 class="pw-h" style="font-size:16px">Pembeli deal → PO ke Pak Bima</h3><p class="pw-note" style="margin-top:-6px">${e ? 'Dari invoice ' + pwE(e.docNo) + ' (sama dengan tombol Salin untuk Sales).' : 'Dari data pembeli. Buat invoice dulu supaya isinya sama persis dengan invoice.'}</p>${pwOutActs(txt, b && b.phone)}`;
@@ -14173,7 +14187,7 @@ function pwKabarText(c, o, h) {
     return `Halo ${nm}, ini harga ambil sendiri di pabrik (loco):\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\n\n*${pwRp(h)}/m³*\n${pwNum(m3)} m³ (±${pcs.toLocaleString('id-ID')} pcs) = *${pwRp(h * m3)}*\n\nLokasi muat: Pabrik ${br}, Landep, Banjartanggul, Kec. Pungging, Kab. Mojokerto\n📍 ${PW.settings.locoMap || PW_LOCO_MAP}\n\nMuat pakai truk sendiri (pabrik tidak menyediakan armada). Jadwal muat kami atur setelah pesanan dikonfirmasi.` + tail;
   }
   const n = o.truk, m3 = n * PW_TRUK;
-  return `Halo ${nm}, ini harga untuk pesanannya:\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\nKirim ke ${pwLok(o.kec, o.kab) || '…'}\n\n*${pwRp(h)}/m³*\n${pwQtyLbl(n)} = ${pwNum(m3)} m³ (±${Math.round(m3 * (PW_PCS[tb] || PW_PCS['10'])).toLocaleString('id-ID')} pcs) = *${pwRp(h * m3)}*\n\nSudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n${p7BonusLn(n)}✅ Bisa bayar setelah barang datang (syarat tertentu)` + tail;
+  return `Halo ${nm}, ini harga untuk pesanannya:\n\nBata ringan ${br} ${tb} cm, 60 × 20 cm\nKirim ke ${pwLok(o.kec, o.kab) || '…'}\n\n*${pwRp(h)}/m³*\n${pwQtyLbl(n)} = ${pwNum(m3)} m³ (±${Math.round(m3 * (PW_PCS[tb] || PW_PCS['10'])).toLocaleString('id-ID')} pcs) = *${pwRp(h * m3)}*\n\nSudah termasuk:\n✅ Ongkir + bongkar sampai lokasi\n${p7BonusLn(n, c)}✅ Bisa bayar setelah barang datang (syarat tertentu)` + tail;
 }
 function pwCardLive(id, o, r) {
   const c = PWS.get('wa_contacts', id) || {}, bima = pwBima();
@@ -14312,7 +14326,7 @@ function pwActKabar(id) {
   PWS.save('wa_contacts', up); pwOpenWa(c.phone, pwKabarText(c, o, h));
 }
 function pwActInvoice(id) { PWS.save('wa_contacts', { id, stage: 'deal' }); PW_MINI ? pwMiniFull('invoice:' + id) : pwInvoiceGo(id); }
-function pwActPO(id) { const c = PWS.get('wa_contacts', id), o = pwOrdersOf(id)[0], e = o && o.invoice_id && (getHistory() || []).find(x => x.id === o.invoice_id), b = pwBima(); pwOpenWa(b && b.phone, e ? pwPO(e) : pwPOFromContact(c)); }
+function pwActPO(id) { const c = PWS.get('wa_contacts', id), o = p14Ini(id), e = o && o.invoice_id && (getHistory() || []).find(x => x.id === o.invoice_id), b = pwBima(); pwOpenWa(b && b.phone, e ? pwPO(e) : pwPOFromContact(c)); }
 function pwActNext(id) {
   const c = PWS.get('wa_contacts', id); if (!c) return; const k = pwNext(c)[1];
   if (k === 'bima') return pwActBima(id);
@@ -14954,7 +14968,7 @@ function psnOpen(id) {
     ${row('Nama', (r.sapaan ? r.sapaan + ' ' : '') + r.nama)}${row('HP', pwFmtPhone(r.hp1) + (r.hp2 ? ' / cadangan ' + pwFmtPhone(r.hp2) : ''))}
     ${row('Pesanan', psnItemsTxt(r, '\n'))}${row(r.cara === 'loco' ? 'Pengambilan' : 'Kirim ke', alamat)}${row('Patokan', r.patokan)}${row('Catatan', r.catatan)}
     ${row('Masuk', new Date(r.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) + (r.sumber ? ' · ' + r.sumber : ''))}
-    ${ex ? `<p class="pw-note">Nomor ini sudah ada di kartu prospek <b>${pwE(pwSapa(ex))}</b>. Konfirmasi akan memperbarui kartu itu.</p>` : '<p class="pw-note">Konfirmasi membuat kartu prospek baru berstatus Deal.</p>'}
+    ${ex ? `<p class="pw-note">Nomor ini sudah ada di kartu prospek <b>${pwE(pwSapa(ex))}</b>. Konfirmasi akan memperbarui kartu itu.${['dikirim', 'belum_lunas'].includes(ex.stage) ? ` Pesanan sebelumnya masih <b>${pwE(PW_STAGE_LBL[ex.stage])}</b>, jadi catat dulu pelunasannya: kartunya pindah ke Deal untuk pesanan ini.` : ''}</p>` : '<p class="pw-note">Konfirmasi membuat kartu prospek baru berstatus Deal.</p>'}
     ${r.status === 'ditolak' && r.alasan ? `<p class="pw-note">Ditolak: ${pwE(r.alasan)}</p>` : ''}
     ${acts}`, { back: true });
   pwStack.push(psnListOpen);
@@ -15355,8 +15369,8 @@ const P7_PAL = 1.92;
 function p7Pal(truk) { return Math.max(1, Math.round((Number(truk) || 0) * 6)); }
 function pwTrukOf(m3) { return Math.max(1, Math.round((Number(m3) || 0) / P7_PAL)) / 6; }
 function pwQtyLbl(truk) { const p = p7Pal(truk), t = Math.floor(p / 6), s = p % 6; return [t ? t + ' truk' : '', s ? s + ' palet' : ''].filter(Boolean).join(' + '); }
-function p7Free(truk, brand) { return Math.floor((Number(truk) || 0) + 0.0005) * ((MORTAR_FREE || {})[brand || 'bricon'] || 8); }
-function p7BonusLn(truk) { const f = p7Free(truk); return f ? `✅ Bonus ${f} sak Maju Mortar\n` : ''; }
+function p7Free(truk, c) { return Math.floor((Number(truk) || 0) + 0.0005) * p14Mor(c); }
+function p7BonusLn(truk, c) { const f = p7Free(truk, c); return f ? `✅ Bonus ${f} sak Maju Mortar\n` : ''; }
 /** Harga kiriman palet dicatat terpisah dari harga per truk, karena Pak Bima bisa memberi harga berbeda. */
 function pwCaraH(o) { return o && o.product !== 'panel' && (o.cara || 'kirim') === 'kirim' && Number(o.truk) > 0 && Number(o.truk) < 0.999 ? 'palet' : (o && o.cara) || 'kirim'; }
 const p7M3Txt = (p) => pwNum(p * P7_PAL) + ' m³';
@@ -15420,23 +15434,30 @@ pwLoadRefLocal = function () {
 };
 // Pengaturan dipakai dua jendela (aplikasi & panel melayang). Pricelist dan tanda Diam
 // digabung per isian (yang terbaru menang), jadi tidak saling menimpa.
-const P7_MERGE = ['pricelist', 'diam'];
+const P7_MERGE = ['pricelist', 'diam', 'lewat', 'mortar'];
+let p7Base = null, p7N = 0;   // isi pengaturan terakhir yang sama dengan cloud: dipakai untuk tahu mana yang benar-benar diubah di jendela ini
+const P7_BK = () => 'pw_set_base_' + currentUser.id;
+function p7BaseSet(s) { const o = {}; Object.keys(s || {}).forEach(k => { if (!P7_MERGE.includes(k)) o[k] = s[k]; }); p7Base = JSON.parse(JSON.stringify(o)); try { localStorage.setItem(P7_BK(), JSON.stringify(o)); } catch (e) {} }
+const p7At = (x) => (x && (x.u || x.at)) || '';
 const p7DirtyKey = () => 'pw_set_dirty_' + currentUser.id;
 function p7MergeSet(remote, local) {
-  const out = Object.assign({}, remote, local);
-  P7_MERGE.forEach(k => { const a = (remote || {})[k] || {}, b = (local || {})[k] || {}, m = Object.assign({}, a); Object.keys(b).forEach(i => { if (!m[i] || (b[i].at || '') >= (m[i].at || '')) m[i] = b[i]; }); if (Object.keys(m).length) out[k] = m; });
+  const out = Object.assign({}, remote), R = remote || {}, L = local || {};
+  if (!p7Base) try { p7Base = JSON.parse(localStorage.getItem(P7_BK()) || 'null'); } catch (e) {}
+  // yang tidak diubah di jendela ini ikut isi terbaru, jadi jendela lama tidak mengembalikan pengaturan yang sudah diganti
+  Object.keys(L).forEach(k => { if (P7_MERGE.includes(k)) return; if (!p7Base || !(k in R) || JSON.stringify(L[k]) !== JSON.stringify(p7Base[k])) out[k] = L[k]; });
+  P7_MERGE.forEach(k => { const a = (remote || {})[k] || {}, b = (local || {})[k] || {}, m = Object.assign({}, a); Object.keys(b).forEach(i => { if (!m[i] || p7At(b[i]) >= p7At(m[i])) m[i] = b[i]; }); if (Object.keys(m).length) out[k] = m; });
   return out;
 }
 const p7RefStore = () => { try { localStorage.setItem('pw_ref_' + currentUser.id, JSON.stringify({ prices: PW.prices, factory: PW.factory, settings: PW.settings })); } catch (e) {} };
 let _p7SetQ = Promise.resolve();
 pwSaveSettings = function () {
-  p7RefStore(); try { localStorage.setItem(p7DirtyKey(), '1'); } catch (e) {}
+  const n = ++p7N; p7RefStore(); try { localStorage.setItem(p7DirtyKey(), '1'); } catch (e) {}
   _p7SetQ = _p7SetQ.then(async () => {
     try {
       const { data, error } = await _sb.from('wa_user_settings').select('data').maybeSingle(); if (error) throw error;
-      PW.settings = p7MergeSet(data && data.data, PW.settings); p7RefStore();
-      const up = await _sb.from('wa_user_settings').upsert({ user_id: currentUser.id, data: PW.settings, updated_at: pwNow() }); if (up.error) throw up.error;
-      localStorage.removeItem(p7DirtyKey());
+      PW.settings = p7MergeSet(data && data.data, PW.settings); p7RefStore(); const kirim = JSON.parse(JSON.stringify(PW.settings));
+      const up = await _sb.from('wa_user_settings').upsert({ user_id: currentUser.id, data: kirim, updated_at: pwNow() }); if (up.error) throw up.error;
+      p7BaseSet(kirim); if (n === p7N) localStorage.removeItem(p7DirtyKey());
     } catch (e) { console.warn('pw settings', e); }
     pwBrSync();
   });
@@ -15444,11 +15465,11 @@ pwSaveSettings = function () {
 };
 const _p7LoadRef = pwLoadRef;
 pwLoadRef = async function () {
-  let dirty = false; try { dirty = !!localStorage.getItem(p7DirtyKey()); } catch (e) {}
+  p7Base = null; let dirty = false; try { dirty = !!localStorage.getItem(p7DirtyKey()); } catch (e) {}
   const loc = JSON.parse(JSON.stringify(PW.settings || {}));
   await _p7LoadRef.apply(this, arguments);
-  PW.settings = dirty ? p7MergeSet(PW.settings, loc) : p7MergeSet(Object.assign({}, loc, PW.settings), Object.assign({}, PW.settings, { pricelist: loc.pricelist, diam: loc.diam }));
-  p7RefStore(); if (dirty) pwSaveSettings();
+  PW.settings = dirty ? p7MergeSet(PW.settings, loc) : p7MergeSet(Object.assign({}, loc, PW.settings), Object.assign({}, PW.settings, { pricelist: loc.pricelist, diam: loc.diam, lewat: loc.lewat, mortar: loc.mortar }));
+  p7RefStore(); if (dirty) pwSaveSettings(); else p7BaseSet(PW.settings);
   if (PW_MINI && pwOn()) pwMiniRender();
 };
 window.addEventListener('online', () => { try { if (currentUser && localStorage.getItem(p7DirtyKey())) pwSaveSettings(); } catch (e) {} });
@@ -15594,7 +15615,7 @@ function p7Calc() {
     add({ g: 'bata', n: `Bata ringan ${PW_BRAND_LBL[br] || 'Bricon'} ${tb} cm`, d: `${pwQtyLbl(truk)}, ±${B.pcs.toLocaleString('id-ID')} pcs`, qty: m3, u: 'm³', price: B.h });
     const mo = p7Get('mo');
     if (mo !== 'tidak') {
-      const pl = mortarPlan(m3, br), free = cara === 'loco' ? 0 : pl.free, paid = mo === 'semua' ? pl.need - free : 0, nm = br === 'bricon' ? 'Maju Mortar 40 kg' : `${PW_BRAND_LBL[br]} Mortar 40 kg`;
+      const pl = mortarPlan(m3, br, c ? p14Mor(c) : S.mor), free = cara === 'loco' ? 0 : pl.free, paid = mo === 'semua' ? pl.need - free : 0, nm = br === 'bricon' ? 'Maju Mortar 40 kg' : `${PW_BRAND_LBL[br]} Mortar 40 kg`;
       B.need = pl.need; B.free = free; B.paid = paid;
       if (free) add({ g: 'mortar', n: nm, d: 'Gratis', qty: free, u: 'sak', free: true });
       if (paid) add({ g: 'mortar', n: nm + (free ? ' tambahan' : ''), d: free ? '' : '', qty: paid, u: 'sak', price: pwParse(pwV('k7Mo')) });
@@ -16349,6 +16370,7 @@ function p10Info() {
   if (!o.phone) { const l = (o.phones && o.phones.length ? o.phones : p10Phones(o.title)).filter(pw6PhOk); if (l.length === 1) o.phone = l[0]; o.phones = l; }
   if (!o.phone) o.phone = (o.phones || []).find(p => pwByPhone(p)) || '';
   o.c = (o.phone && pwByPhone(o.phone)) || pwChatContact({ title: o.title, phone: o.phone });
+  if (o.c && pw6PhOk(o.phone) && pw6PhOk(o.c.phone) && pwTail(o.c.phone) !== pwTail(o.phone)) o.c = null;   // namanya sama, orangnya beda
   if (o.c && o.c.role !== 'pembeli') return null;   // chat dengan Pak Bima dan tim bukan prospek
   if (o.c && !pw6PhOk(o.c.phone) && o.phone) o.c = PWS.save('wa_contacts', { id: o.c.id, phone: pwPhone62(o.phone), phone_tail: pwTail(o.phone) });
   return o;
@@ -16884,7 +16906,7 @@ function p11Kunci(b) {
   ['pointerup', 'pointercancel'].forEach(t => document.addEventListener(t, () => { if (t === 'pointerup' && diam) diam = Date.now(); lepas(); }, true));
   // lepas jari setelah tahan tidak ikut menekan tombol yang sekarang ada di bawahnya
   document.addEventListener('click', e => { if (diam && Date.now() - diam < 350) { e.stopPropagation(); e.preventDefault(); } diam = 0; }, true);
-  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.p9c-go,.pw-sheet .pw-btn,.p10-chat')) e.preventDefault(); }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('.p9c-go,.pw-sheet .pw-btn,.cd-sh,.p10-chat')) e.preventDefault(); }, true);
 }
 const _p11Act = pwRowAct;
 pwRowAct = function (c) {
@@ -16916,7 +16938,7 @@ pwCardSteps = function (c, o) {
     s.classList.add('done'); s.querySelector('em').innerHTML = P11_CK; if (n === 3 && Number(c.modal)) return; s.querySelector('.cd-sum').textContent = sum[n] + (n === 4 && Number(c.harga) ? ' · ' + pwRp(c.harga) : '');
   });
   // langkah pertama yang belum beres yang terbuka
-  if (!el.dataset.man && Object.keys(f).length) { const b = [1, 2, 3, 4, 5].find(n => S(n) && !S(n).classList.contains('done')) || 5; el.dataset.act = String(b); el.querySelectorAll('.cd-st').forEach(s => s.classList.toggle('open', s.dataset.s === String(b))); }
+  if (!el.dataset.man && [1, 2, 3, 4].some(n => f[n])) { const b = [1, 2, 3, 4, 5].find(n => S(n) && !S(n).classList.contains('done')) || 5; el.dataset.act = String(b); el.querySelectorAll('.cd-st').forEach(s => s.classList.toggle('open', s.dataset.s === String(b))); }
 };
 const _p11Live = pwCardLive;
 pwCardLive = function (id, o) {
@@ -16924,7 +16946,7 @@ pwCardLive = function (id, o) {
   // harga belum diisi → tidak ada tombol kirim, tapi tahapnya tetap bisa dilewati
   if (K && !K.querySelector('.pw-btn')) K.insertAdjacentHTML('beforeend', `<button type="button" class="pw-btn block" style="margin-top:10px" onclick="p11Lewat('${id}','4')">Sudah kukabari sendiri</button>`);
   if (B && !B.querySelector('.pw-btn')) B.insertAdjacentHTML('beforeend', `<button type="button" class="pw-btn block" style="margin-top:10px" onclick="p11Lewat('${id}','2')">Sudah kutanya sendiri</button>`);
-  const H = document.getElementById('cdHead'); if (H && !H.querySelector('.p11-t')) H.insertAdjacentHTML('beforeend', '<p class="p11-t">Sudah kamu urus sendiri? Tahan tombolnya, langkah sebelumnya ikut tercentang.</p>');
+  const H = document.getElementById('cdHead'); if (H && !H.querySelector('.p11-t')) H.insertAdjacentHTML('beforeend', '<p class="p11-t">Tahan tombol atau judul langkah: sampai situ tercentang, sesudahnya batal.</p>');
   return r;
 };
 
@@ -17024,6 +17046,308 @@ p11Tanya = function () {
 function p13Row(row) {
   const s = p13(); if (!s) return '';
   return row('Kenali chat otomatis', s === 'buta' ? 'Layar belum terbaca. Di halaman asisten, nyalakan "Gunakan teks dari layar" dan "Gunakan screenshot".' : 'Membaca nama di atas room chat. Kartu saran muncul sendiri dan tab tidak ikut muncul di grup.', s === 'aktif', `<button class="pw-btn sm acc" onclick="${s === 'buta' ? 'p13Buka()' : 'p13Sheet()'}">${s === 'buta' ? 'Buka' : 'Nyalakan'}</button>`);
+}
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.15 (Reyhan 2026-12-30): tahan langkah N = hanya langkah 1 sampai N yang tercentang,
+//  yang sesudahnya batal. Sekalian membereskan fitur yang saling menimpa:
+//  1. Tanda langkah, tahap, dan status pesanan selalu bergerak bersama (tahan, Pindah tahap, Urungkan)
+//  2. Tiap pesanan punya putaran sendiri: invoice pesanan lama tidak dianggap milik pesanan baru
+//  3. Daerah/produk berubah: harga Pak Bima yang lama tidak diam-diam dipakai
+//  4. Invoice selalu nyambung ke kartu yang benar, isian yang tertimpa bisa dikembalikan
+//  5. Jumlah kirim menyebut berapa biji, mortar gratis per truk bisa diganti (bawaannya tetap 8)
+// ════════════════════════════════════════════════════════════════
+const p14Ms = (t) => t ? Date.parse(t) || 0 : 0;
+
+// ── 1. TANDA LANGKAH (tersimpan di akun, tidak saling menimpa antara aplikasi dan panel) ──
+/** Dicatat dengan waktunya. Tanda yang dibatalkan ditulis kosong, bukan dihapus, supaya tidak hidup lagi dari cloud. */
+function p14Tanda(id, up, ganti) {
+  const L = PW.settings.lewat = PW.settings.lewat || {}, f = Object.assign({}, ganti ? {} : L[id], up);
+  Object.keys(f).forEach(k => { if (!f[k]) delete f[k]; }); f.u = pwNow(); L[id] = f; pwSaveSettings();
+}
+p11Set = function (id, k, v) { p14Tanda(id, { [k]: v ? 1 : 0 }); };
+/** Potret lengkap sebelum diubah: tahap, langkah, tanda, Diam, dan pesanannya. Mengembalikan cara mengurungkan. */
+p11Foto = function (id) {
+  const c = PWS.get('wa_contacts', id), a = { id }, S0 = PW.settings, l0 = Object.assign({}, (S0.lewat || {})[id]), d0 = Object.assign({ on: false, at: '' }, (S0.diam || {})[id]), m0 = Object.assign({ n: null }, (S0.mortar || {})[id]);
+  ['stage', 'modal', 'modal_at', 'harga', 'untung', 'bima_at', 'kabar_at', 'po_at', 'bye_at'].forEach(k => { a[k] = c[k] ?? null; }); a.stage = a.stage || 'tanya'; if (a.untung == null) delete a.untung;
+  const ord = pwOrdersOf(id).map(o => ({ id: o.id, paid_at: o.paid_at || null, ship_status: o.ship_status || 'menunggu' }));
+  return () => {
+    PWS.save('wa_contacts', Object.assign({}, a));
+    ord.forEach(o => { const n = PWS.get('wa_orders', o.id); if (n && ((n.paid_at || null) !== o.paid_at || (n.ship_status || 'menunggu') !== o.ship_status)) PWS.save('wa_orders', Object.assign({}, o)); });
+    const S = PW.settings, u = pwNow(); (S.diam = S.diam || {})[id] = Object.assign({}, d0, { u }); (S.lewat = S.lewat || {})[id] = Object.assign({}, l0, { u }); (S.mortar = S.mortar || {})[id] = Object.assign({}, m0, { u }); pwSaveSettings();
+  };
+};
+const P14_URUT = { tanya: 0, rundingan: 1, diam: 1, deal: 2, dikirim: 3, belum_lunas: 4, lunas: 5 };
+
+// ── 2. PUTARAN PESANAN ───────────────────────────────────────────
+/** Pesanan baru dari orang lama: hitungan dan tanda mulai dari awal, invoice sebelumnya tidak ikut dihitung. */
+p10Round = function (id, mulai) {
+  PWS.save('wa_contacts', { id, stage: 'tanya', modal: null, modal_at: null, harga: null, bima_at: null, kabar_at: null, po_at: null, bye_at: null });
+  p14Tanda(id, { mulai: mulai || pwNow() }, true); if (!mulai) p14MorSet(id, null);
+};
+const p14Putaran = (id) => { const m = p14Ms(p11Flag(id).mulai); return pwOrdersOf(id).filter(o => p14Ms(o.created_at) >= m); };
+/** Invoice yang sedang berjalan untuk kartu ini. */
+const p14Ini = (id) => p14Putaran(id).find(o => o.invoice_id && !o.paid_at) || null;
+pwHasInv = function (c) { return !!p11Flag(c.id).inv || !!p14Ini(c.id); };
+/** Status pesanan ikut tahap kartunya. */
+function p14Pesanan(id, lama, st) {
+  const kirim = { deal: 'menunggu', tanya: 'menunggu', rundingan: 'menunggu', diam: 'menunggu', dikirim: 'jalan', belum_lunas: 'sampai', lunas: 'sampai' }[st]; if (!kirim) return;
+  p14Putaran(id).forEach(o => {
+    const up = {};
+    if (st === 'lunas' && !o.paid_at) up.paid_at = pwNow();
+    if (lama === 'lunas' && st !== 'lunas' && o.paid_at && Date.now() - p14Ms(o.paid_at) < 14 * 864e5) up.paid_at = null;
+    if (o.paid_at && up.paid_at === undefined) return;
+    const s = o.ship_status || 'menunggu'; if (s !== kirim && !(kirim === 'menunggu' && s === 'muat')) up.ship_status = kirim;
+    if (Object.keys(up).length) PWS.save('wa_orders', Object.assign({ id: o.id }, up));
+  });
+}
+/** Langkah 2 sampai 4 yang belum beres dianggap sudah diurus sendiri. */
+function p14Isi(id) {
+  const c = PWS.get('wa_contacts', id), n = pwNow(), up = {}, f = {};
+  if (!c.bima_at) { up.bima_at = n; f[2] = 1; } if (!c.modal_at && !p11Flag(id)[3]) f[3] = 1; if (!c.kabar_at) { up.kabar_at = n; f[4] = 1; }
+  if (Object.keys(up).length) PWS.save('wa_contacts', Object.assign({ id }, up)); if (Object.keys(f).length) p14Tanda(id, f);
+}
+p10Stage = function (id, st) {
+  if (P7_DIAM.includes(st)) st = 'diam';
+  const c = PWS.get('wa_contacts', id); if (!c) return null;
+  const undo = p11Foto(id), lama = c.stage || 'tanya', up = { id, stage: st };
+  const lunasBaru = p14Putaran(id).some(o => o.paid_at && Date.now() - p14Ms(o.paid_at) < 14 * 864e5);
+  // dari Selesai kembali ke awal = pesanan baru. Dari Lunas ke Deal/Dikirim dalam 14 hari = membetulkan salah tekan
+  if (PW_DONE.includes(lama) && (st === 'tanya' || (lama === 'lunas' && (P14_URUT[st] === 1 || (st === 'deal' && !lunasBaru))))) p10Round(id);
+  else if (st !== 'batal' && lama !== 'batal') p14Pesanan(id, lama, st);
+  else if (lama === 'batal' && st !== 'batal') p14Pesanan(id, 'batal', st);
+  if (st === 'tanya') { Object.assign(up, { kabar_at: null, po_at: null, bye_at: null }); p14Tanda(id, { 4: 0, inv: 0 }); }
+  else if (st !== 'batal') {
+    p14Isi(id); if (P14_URUT[st] === 1) { up.po_at = null; p14Tanda(id, { inv: 0 }); }
+    if (st !== 'lunas') up.bye_at = null;
+  }
+  PWS.save('wa_contacts', up);
+  (PW.settings.diam = PW.settings.diam || {})[id] = { on: st === 'diam', at: pwNow(), m: 1 }; pwSaveSettings();
+  return undo;
+};
+
+// ── 3. TAHAN LANGKAH N ───────────────────────────────────────────
+/** Langkah yang sudah tercentang (2 sampai 5). */
+function p14Beres(c) {
+  const f = p11Flag(c.id), r = []; if (c.bima_at) r.push(2); if (c.modal_at || f[3]) r.push(3); if (c.kabar_at) r.push(4); if (P14_URUT[c.stage] >= 2) r.push(5); return r;
+}
+const p14Sebut = (l) => l.length === 1 ? 'langkah ' + l[0] : l.length === 2 ? `langkah ${l[0]} dan ${l[1]}` : `langkah ${l[0]} sampai ${l[l.length - 1]}`;
+p11Lewat = function (id, k) {
+  const c0 = PWS.get('wa_contacts', id); if (!c0 || !P11_T[k]) return;
+  const kartu = PW.ctx === id && !!document.getElementById('cdHead'), N = { 1: 1, 2: 2, 3: 3, 4: 4, deal: 5 }[k] || 0;
+  if (kartu) { P14.diam = 1; try { pwCardSaveData(id, pwCardForm()); } finally { P14.diam = 0; } } if (pwIsDraft(PWS.get('wa_contacts', id))) PWS.save('wa_contacts', { id });
+  if (kartu && N > 1) {   // syarat: data di langkah 1 sudah terisi
+    const s1 = document.querySelector('.pw-sheet:not(.pw6-out) .cd-st[data-s="1"]');
+    if (s1 && !s1.classList.contains('done')) { p10Open(1); toast('Isi data prospek di langkah 1 dulu', 'error'); return; }
+  }
+  const undo = p11Foto(id), n = pwNow(), tab = PW.mst, st0 = pwStg(c0); let c = PWS.get('wa_contacts', id), teks = P11_T[k];
+  const batal = N ? p14Beres(c).filter(x => x > N) : [], punyaInv = batal.includes(5) && !!p14Ini(id);
+  if (N && N < 5 && PW_DONE.includes(c.stage)) { p10Round(id); c = PWS.get('wa_contacts', id); }   // kartu yang sudah selesai: ini pesanan baru
+  if (N) {
+    const o = kartu ? pwCardForm() : pwFormFromC(c), lama = c.stage || 'tanya', up = { id }, f = {};
+    if (N === 1) f[1] = 1;
+    if (N >= 2 && !c.bima_at) { up.bima_at = n; f[2] = 1; }
+    if (N >= 3 && !c.modal_at) {   // angka yang tampil di kartu ikut dicatat, bukan dibuang
+      if (kartu && o.product === 'bata' && o.modal && !p10Janggal(o.modal)) { up.modal = o.modal; up.modal_at = n; f[3] = 0; if (N === 3) teks = `Harga Pak Bima ${pwRp(o.modal)} dicatat`; } else f[3] = 1;
+    }
+    if (N >= 4 && (!c.kabar_at || (N === 4 && !batal.length))) {
+      const h = o.product === 'panel' ? o.hm2 : (o.modal ? o.modal + o.untung : 0); if (h) { up.harga = h; if (o.product === 'bata') up.untung = o.untung; }
+      up.kabar_at = n; f[4] = 1;
+    }
+    if (N < 2) { up.bima_at = null; f[2] = 0; }
+    if (N < 3) { up.modal = null; up.modal_at = null; f[3] = 0; }
+    if (N < 4) { up.kabar_at = null; up.harga = null; f[4] = 0; }
+    if (N < 5) {
+      up.po_at = null; up.bye_at = null; f.inv = 0; up.stage = N === 4 ? 'rundingan' : 'tanya';
+      p14Pesanan(id, lama, up.stage);
+    }
+    p14Tanda(id, f); PWS.save('wa_contacts', up);
+    if (N === 5) p10Stage(id, 'deal'); else if (N === 4 || batal.length) { (PW.settings.diam = PW.settings.diam || {})[id] = { on: false, at: n, m: 1 }; pwSaveSettings(); }
+    if (batal.length) teks = `${N === 1 ? 'Hanya langkah 1' : N === 2 ? 'Langkah 1 dan 2' : 'Langkah 1 sampai ' + N} yang tercentang, ${p14Sebut(batal)} batal${punyaInv ? '. Invoicenya tetap ada di History' : ''}`;
+  }
+  if (k === 'inv') p11Set(id, 'inv', 1);
+  if (k === 'po') PWS.save('wa_contacts', { id, po_at: n });
+  if (k === 'bye') PWS.save('wa_contacts', { id, bye_at: n });
+  const st = pwStg(PWS.get('wa_contacts', id)); if (st !== st0 && (!kartu || N)) PW.mst = PW_DONE.includes(st) ? 'selesai' : st; PW._flash = id;
+  try { navigator.vibrate && navigator.vibrate(20); } catch (e) {}
+  if (kartu) { if (PW._new && PW._new.id === id) PW._new.ok = 1; if (batal.length) pwCard(id); else pwCardRefresh(id); if (N) p10Open(Math.min(5, N + 1)); }
+  pwRefreshList();
+  p10Snack(teks, 'Urungkan', () => { undo(); PW.mst = tab; PW._flash = id; if (kartu && document.getElementById('cdHead')) pwCard(id); pwRefreshList(); });
+};
+// judul langkah juga bisa ditahan, jadi langkah yang sudah beres tidak perlu dibuka dulu
+const _p14Kunci = p11Kunci;
+p11Kunci = function (b) {
+  if (b.matches('.cd-sh') && document.getElementById('cdHead')) {
+    const c = PWS.get('wa_contacts', PW.ctx), n = +b.closest('.cd-st').dataset.s; if (!c) return null;
+    return n < 5 ? [PW.ctx, String(n)] : P14_URUT[c.stage] >= 2 ? null : [PW.ctx, 'deal'];
+  }
+  return _p14Kunci(b);
+};
+// benar-benar dikirim lewat aplikasi → tanda "diurus sendiri" di langkah itu tidak berlaku lagi
+const p14Asli = (fn, k) => function (id) { const a = (PWS.get('wa_contacts', id) || {})[k[1]], r = fn.apply(this, arguments), b = (PWS.get('wa_contacts', id) || {})[k[1]]; if (b && a !== b && p11Flag(id)[k[0]]) p14Tanda(id, { [k[0]]: 0 }); return r; };
+pwActBima = p14Asli(pwActBima, [2, 'bima_at']); pwCardToBima = p14Asli(pwCardToBima, [2, 'bima_at']); pwCardModal = p14Asli(pwCardModal, [3, 'modal_at']); pwCardToBuyer = p14Asli(pwCardToBuyer, [4, 'kabar_at']); pwKabarSend = p14Asli(pwKabarSend, [4, 'kabar_at']);
+
+// ── 4. DATA LANGKAH 1 BERUBAH SETELAH HARGA DIDAPAT ──────────────
+const P14 = { diam: 0 };
+const p14Beda = (a, b) => {
+  const x = (k, d) => String(a[k] || d || '') !== String(b[k] || d || ''), y = (k, f) => a[k] && b[k] && f(a[k]) !== f(b[k]), low = (t) => String(t).toLowerCase();
+  if (x('product', 'bata')) return 'Produknya'; if (x('cara', 'kirim')) return 'Cara kirimnya'; if (pwCaraH(a) !== pwCaraH(b)) return 'Jumlahnya';   // harga kiriman palet beda dengan harga per truk
+  if (b.product !== 'panel' && x('tebal', '10')) return 'Tebalnya';
+  return b.cara !== 'loco' && (y('kabupaten', pwKabKey) || y('kecamatan', low)) ? 'Daerahnya' : '';
+};
+const _p14Data = pwCardSaveData;
+pwCardSaveData = function (id, o) {
+  const a = Object.assign({}, PWS.get('wa_contacts', id)), r = _p14Data.apply(this, arguments), b = PWS.get('wa_contacts', id); if (!a.id || !b) return r;
+  const apa = p14Beda(a, b), st = b.stage || 'tanya'; if (!apa || !(b.modal_at || b.bima_at) || P14_URUT[st] > 1 || PW_DONE.includes(st)) return r;
+  const hrg = Number(b.modal) ? pwRp(b.modal) : '', tampil = PW.ctx === id && !!document.getElementById('cdHead');
+  if (st === 'tanya') {   // belum dikabari ke prospek → harga lama dilepas, supaya tidak terkirim harga daerah lain
+    const undo = p11Foto(id), M = document.getElementById('cdModal');
+    PWS.save('wa_contacts', { id, bima_at: null, modal: null, modal_at: null }); p14Tanda(id, { 2: 0, 3: 0 });
+    if (tampil && M) { const f = pwCardForm(), h = pwHargaFor({ kab: f.kab, kec: f.kec, product: f.product, tebal: f.tebal, cara: pwCaraH(f) }); M.dataset.man = ''; M.value = h.exact && h.row ? h.row.price : ''; p10Soft(id); }
+    if (!P14.diam) p10Snack(`${apa} berubah${hrg ? `, harga ${hrg} dilepas` : ''}. Tanya Pak Bima lagi`, hrg ? 'Pakai harga lama' : 'Tidak perlu', () => { undo(); if (tampil && document.getElementById('cdHead')) { pwCard(id); p10Open(hrg ? 4 : 3); } pwRefreshList(); });
+  } else if (hrg && !P14.diam) p10Snack(`${apa} berubah, harga ${hrg} itu untuk yang sebelumnya`, 'Tanya ulang', () => p11Lewat(id, '1'));
+  return r;
+};
+['pwCardModal', 'pwCardToBima'].forEach(k => { const f = window[k]; window[k] = function () { P14.diam = 1; try { return f.apply(this, arguments); } finally { P14.diam = 0; } }; });
+const _p14Sub = p9Sub;
+p9Sub = function (c) {
+  const r = _p14Sub(c); if (pwStg(c) === 'tanya' && Number(c.modal) && p14Ms(c.bima_at) > p14Ms(c.modal_at) && c.modal_at) r[1] = `Tunggu konfirmasi, harga lama ${pwRp(c.modal)}`;
+  return r;
+};
+
+// ── 5. INVOICE ⇄ KARTU ───────────────────────────────────────────
+// form dikosongkan → tidak lagi menempel ke kartu yang tadi
+const _p14Reset = resetToFreshInvoice;
+resetToFreshInvoice = function () { PW.invCtx = null; PW.morPer = null; return _p14Reset.apply(this, arguments); };
+const _p14Snap = p9Snap, _p14Put = p9Put;
+p9Snap = function () { const s = _p14Snap(); s.ctx = PW.invCtx || null; s.mor = PW.morPer ?? null; return s; };
+p9Put = function (s) { if ('ctx' in s) { PW.invCtx = s.ctx; PW.morPer = s.mor ?? null; } return _p14Put(s); };
+/** Isian invoice yang belum disimpan dan akan tertimpa data kartu. */
+function p14Draf() {
+  if (PW_MINI) return null;
+  const d = p10J(localStorage.getItem(INV_DRAF()), null), s = P9.draft || (d && Date.now() - d.t < 3 * 864e5 ? d.s : null);
+  return s && s.f && (s.f.custName || '').trim() ? s : null;
+}
+const p14Isikan = (fn) => function () {
+  const s = p14Draf(); P9.draft = null; const r = fn.apply(this, arguments);
+  if (s && (document.getElementById('custName').value || '').trim() && s.f.custName.trim() !== document.getElementById('custName').value.trim())
+    p10Snack(`Isian invoice ${s.f.custName.trim()} yang belum disimpan diganti`, 'Kembalikan', () => { resetToFreshInvoice(); p9Put(s); invDrafSimpan(); });
+  return r;
+};
+pwInvoiceGo = p14Isikan(pwInvoiceGo); psnFill = p14Isikan(psnFill);
+/** Isi pesanan di kartu dari invoicenya. */
+function p14Catat(e, c, o) {
+  const b = (e.bataRows || [])[0] || {}, qty = e.mode === 'bata' ? pwParse(b.qty) : 0, vol = e.mode === 'panel' ? (e.panelRows || []).reduce((s, r) => s + pwParse(r.panjang) * 60 * pwParse(r.qty) / 10000, 0) : qty;
+  const up = { id: o ? o.id : undefined, contact_id: c.id, invoice_id: e.id, invoice_no: e.docNo, brand: e.brand || 'bricon', product: e.mode, tebal: c.tebal || '10', truk: e.mode === 'bata' ? pwTrukOf(qty) : null, volume: vol, price: e.mode === 'bata' ? pwParse(b.price) : null, total: e.total || 0, ship_status: o ? o.ship_status : 'menunggu' };
+  if (o && ['invoice_no', 'product', 'volume', 'price', 'total'].every(k => String(o[k] ?? '') === String(up[k] ?? ''))) return o;
+  return PWS.save('wa_orders', up);
+}
+const _p14Simpan = saveToHistory;
+saveToHistory = async function () {
+  const dulu = new Set((getHistory() || []).map(x => x.id)), r = await _p14Simpan.apply(this, arguments);
+  if (r === null || !pwOn()) return r;
+  try {
+    const e = getHistory().find(x => x.id === _currentEntryId); if (!e) return r;
+    const baru = !dulu.has(e.id); let o = pwO().find(x => x.invoice_id === e.id);
+    if (!o && baru) {   // invoice diketik sendiri tapi orangnya punya kartu → tetap tercatat di kartunya
+      const c = pwByPhone(e.custPhone); if (!c || c.role !== 'pembeli') return r;
+      PW.invCtx = { cid: c.id, at: Date.now(), inv: e.id }; o = p14Catat(e, c); toast(`Tercatat juga di kartu ${p10Nm(c)}`);
+    } else if (o) o = p14Catat(e, PWS.get('wa_contacts', o.contact_id) || { id: o.contact_id }, o);
+    if (!o || !baru) return r;
+    let c = PWS.get('wa_contacts', o.contact_id); if (!c) return r;
+    if (PW_DONE.includes(c.stage)) { p10Round(c.id, o.created_at); c = PWS.get('wa_contacts', c.id); }   // pembeli lama, pesanan baru
+    if (['tanya', 'rundingan'].includes(c.stage || 'tanya')) p10Stage(c.id, 'deal'); else if (c.stage === 'deal') p14Isi(c.id);
+  } catch (x) { console.warn('p14 invoice', x); }
+  return r;
+};
+/** Invoice dihapus → pesanan yang belum dibayar ikut dilepas dari kartunya, jadi kartu kembali menawarkan "Buat invoice". */
+const p14Lepas = (fn) => async function () {
+  const dulu = (getHistory() || []).map(x => x.id), r = await fn.apply(this, arguments);
+  if (pwOn()) { const kini = new Set((getHistory() || []).map(x => x.id)), hilang = new Set(dulu.filter(x => !kini.has(x)).map(String)); pwO().filter(o => o.invoice_id && !o.paid_at && hilang.has(String(o.invoice_id))).forEach(o => { PWS.remove('wa_orders', o.id); const c = PWS.get('wa_contacts', o.contact_id); if (c && c.stage === 'deal' && c.po_at) PWS.save('wa_contacts', { id: c.id, po_at: null }); }); }
+  return r;
+};
+deleteHistory = p14Lepas(deleteHistory); clearHistory = p14Lepas(clearHistory);
+// form pesanan dari web untuk orang yang kartunya sudah ada: mulai putaran baru, PO dan invoice lama tidak terbawa
+const _p14Psn = psnContact;
+psnContact = function (r) {
+  const ex = pwC().find(c => c.phone_tail && c.phone_tail === pwTail(r.hp1)), st = ex && (ex.stage || 'tanya');
+  if (ex && (PW_DONE.includes(st) || p14Ini(ex.id) || P14_URUT[st] > 2)) p10Round(ex.id);
+  const c = _p14Psn(r); p14Isi(c.id); return PWS.get('wa_contacts', c.id);
+};
+const _p14Live = pwCardLive;
+pwCardLive = function (id) {
+  const r = _p14Live.apply(this, arguments), D = document.getElementById('cdDeal'), o = p14Ini(id), b = D && o && [...D.querySelectorAll('.pw-btn')].find(x => /nvoice/.test(x.getAttribute('onclick') || ''));
+  if (b) { b.classList.remove('ink'); b.lastChild.textContent = 'Buat invoice lain'; if (!D.querySelector('.p14-inv')) D.insertAdjacentHTML('afterbegin', `<p class="pw-note p14-inv" style="margin-top:0">Invoice <b>${pwE(o.invoice_no || '')}</b> sudah dibuat, tinggal kirim PO.</p>`); }
+  p14Mortar(); return r;
+};
+
+// ── 6. APLIKASI DAN PANEL MEMAKAI PENGATURAN YANG SAMA ───────────
+window.addEventListener('storage', e => {
+  if (!currentUser || !pwOn() || e.key !== 'pw_ref_' + currentUser.id || !e.newValue) return;
+  const s = (p10J(e.newValue, {}) || {}).settings; if (!s) return;
+  PW.settings = p7MergeSet(s, PW.settings); p7BaseSet(s);
+  if (document.querySelector('.pw-sheet')) return p11Soon(); PW_MINI ? pwMiniRender() : pwRender(true); p11Soon();
+});
+
+// ── 7. BERAPA BIJI + MORTAR GRATIS YANG BISA DIGANTI ─────────────
+const p14Baku = (brand) => MORTAR_FREE[brand || 'bricon'] ?? 8;
+/** Mortar gratis per truk untuk orang ini. */
+function p14Mor(c) { const x = c && (PW.settings.mortar || {})[c.id]; return x && x.n != null ? x.n : p14Baku(c && c.brand); }
+function p14MorSet(id, n) { const M = PW.settings.mortar = PW.settings.mortar || {}; if (n == null && !(M[id] && M[id].n != null)) return; M[id] = { n, u: pwNow() }; pwSaveSettings(); }
+/** Untuk form invoice: angka yang diubah di sana, lalu angka di kartunya, lalu bawaan merek. */
+function p14MorInv() { if (PW.morPer != null) return PW.morPer; const x = PW.invCtx && (PW.settings.mortar || {})[PW.invCtx.cid]; return x && x.n != null ? x.n : p14Baku(currentBrand); }
+mortarPlan = function (m3, brand, per) {
+  const t = (Number(m3) || 0) / 11.52; if (per == null) per = brand ? p14Baku(brand) : p14MorInv();
+  const free = Math.floor(t + 0.0005) * per, need = Math.ceil(t * MORTAR_NEED - 0.01); return { free, paid: Math.max(0, need - free), need };
+};
+const p14MorF = (m) => `<div class="p14m" data-m="${m}"><span><b>Mortar gratis</b><small></small></span><span class="p14m-s"><button type="button" aria-label="Kurangi mortar gratis" onclick="p14MorGo(this,-1)">${PWI('<path d="M6 12h12"/>')}</button><b></b><button type="button" aria-label="Tambah mortar gratis" onclick="p14MorGo(this,1)">${PWI('<path d="M12 6v12M6 12h12"/>')}</button></span></div>`;
+const p14MorNow = (m) => m === 'cd' ? [p14Mor(PWS.get('wa_contacts', PW.ctx)), +pwV('cdN') || 1] : m === 'k7' ? [PW.p7.cid ? p14Mor(PWS.get('wa_contacts', PW.p7.cid)) : PW.p7.mor ?? p14Baku(PW.settings.brand), +pwV('k7N') || 1] : [p14MorInv(), bataM3Total() / 11.52];
+function p14MorPaint(e) {
+  const [n, truk] = p14MorNow(e.dataset.m), t = Math.floor(truk + 0.0005);
+  e.querySelector('.p14m-s b').textContent = n; e.querySelector('.p14m-s button').disabled = n <= 0;
+  e.querySelector('small').textContent = t < 1 ? 'Belum 1 truk, belum dapat' : t === 1 ? 'Sak untuk 1 truk' : `Per truk, total ${n * t} sak`;
+}
+function p14MorGo(b, d) {
+  const e = b.closest('.p14m'), m = e.dataset.m, n = Math.max(0, Math.min(40, p14MorNow(m)[0] + d));
+  if (m === 'inv') {
+    if (isReadOnly) return; PW.morPer = n;
+    const bayar = bataRows.some(r => r.unit === 'SAK' && parseNum(r.price) > 0 && parseNum(r.qty) > 0), pl = mortarPlan(bataM3Total());
+    if (pl.free || (bayar && pl.paid)) applyMortarPromo(!bayar, true);
+    else { bataRows = bataRows.filter(r => r.unit !== 'SAK'); renderBataRows(); updatePreview(); }
+    syncMortarBox(); return;
+  }
+  if (m === 'cd') p14MorSet(PW.ctx, n); else if (PW.p7.cid) p14MorSet(PW.p7.cid, n); else PW.p7.mor = n;
+  p14MorPaint(e); if (m === 'cd') p10Soft(PW.ctx); else p7Live();
+}
+/** Keterangan biji di setiap isian jumlah (kartu, Hitung & jawab, invoice). */
+function p14Biji() {
+  document.querySelectorAll('.p7q').forEach(q => {
+    const P = q.querySelector('p[data-k="i"]'), i = q.dataset.row; if (!P) return;
+    const r = i != null && bataRows[+i], tb = String(r ? r.size : q.dataset.for === 'k7N' ? p7Get('tb') : pwV(q.dataset.for === 'cdN' ? 'cdTb' : q.dataset.for === 'hgN' ? 'hgTb' : 'eTb') || '10').replace(/\s*cm$/, '').replace('.', ',');
+    const m3 = r ? parseNum(r.qty) : (+pwV(q.dataset.for) || 1) * PW_TRUK, t = m3 > 0 ? `±${Math.round(m3 * (PW_PCS[tb] || PW_PCS['10'])).toLocaleString('id-ID')} biji` : '';
+    let s = P.querySelector('.p14-b'); if (!t) { if (s) s.remove(); return; }
+    if (!s) { s = document.createElement('span'); s.className = 'p14-b'; P.append(s); } if (s.dataset.t !== t) { s.dataset.t = t; s.innerHTML = ` · <b>${t}</b>`; }
+  });
+  const L = document.getElementById('cdM3'); if (L) { let n = document.getElementById('cdM3B'); if (!n) { L.closest('label,.pw-field').insertAdjacentHTML('beforeend', '<small id="cdM3B" class="p14-n"></small>'); n = document.getElementById('cdM3B'); } const v = Number(String(L.value).replace(',', '.')) || 0; n.textContent = v ? `±${Math.round(v * (PW_PCS[pwV('cdTb')] || PW_PCS['10'])).toLocaleString('id-ID')} biji` : ''; }
+}
+function p14Mortar() {
+  const pas = (id, m) => { const e = document.getElementById(id), w = e && (m === 'cd' ? document.getElementById('cdTrukW') : e); if (w && !document.querySelector(`.p14m[data-m="${m}"]`)) m === 'cd' ? w.insertAdjacentHTML('beforeend', p14MorF(m)) : w.insertAdjacentHTML('beforebegin', p14MorF(m)); };
+  pas('cdN', 'cd'); if (PW.p7 && document.getElementById('k7MoW')) { pas('k7MoW', 'k7'); const e = document.querySelector('.p14m[data-m="k7"]'); if (e) e.style.display = p7Get('mo') === 'tidak' || p7Get('cara') === 'loco' ? 'none' : ''; }
+  document.querySelectorAll('.pw-sheet .p14m').forEach(p14MorPaint); p14Biji();
+}
+{ const a = p7Paint, b = p7Live, c = renderBataRows, d = syncMortarBox, e = loadFromHistory, f = p7ToCard;
+  p7Paint = function () { const r = a.apply(this, arguments); p14Biji(); return r; };
+  p7Live = function () { const r = b.apply(this, arguments); p14Mortar(); return r; };
+  renderBataRows = function () { const r = c.apply(this, arguments); if (pwOn()) p14Biji(); return r; };
+  syncMortarBox = function () {
+    const r = d.apply(this, arguments); if (!pwOn()) return r;
+    const T = document.querySelector('#mortarBox .mb-t'); if (T && !document.querySelector('.p14m[data-m="inv"]')) T.insertAdjacentHTML('afterend', p14MorF('inv'));
+    const m = document.querySelector('.p14m[data-m="inv"]'); if (m) p14MorPaint(m); p14Biji(); return r;
+  };
+  // invoice lama dibuka lagi → angka gratisnya mengikuti yang tersimpan, bukan kembali ke 8
+  loadFromHistory = function () { const r = e.apply(this, arguments); const t = Math.floor(bataM3Total() / 11.52 + 0.0005), g = bataRows.find(x => x.unit === 'SAK' && parseNum(x.price) === 0), n = g && t ? parseNum(g.qty) / t : null; PW.morPer = n != null && Number.isInteger(n) ? n : null; if (pwOn()) syncMortarBox(); return r; };
+  p7ToCard = function () { const n = PW.p7 && !PW.p7.cid ? PW.p7.mor : null, l = new Set(pwC().map(x => x.id)), r = f.apply(this, arguments); if (n != null) { const k = pwC().find(x => !l.has(x.id)); if (k) { p14MorSet(k.id, n); if (document.getElementById('cdHead')) p10Soft(k.id); } } return r; };
 }
 
 </script>
