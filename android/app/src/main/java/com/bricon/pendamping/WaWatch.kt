@@ -173,7 +173,7 @@ class WaWatch : AccessibilityService() {
     }
 
     /** Orang ini pernah terbukti chat pribadi: ada di kartu prospek, notifikasi, atau kontak HP. */
-    private fun dikenal(t: String) = Saran.punya(this, t) || WaNotif.adaJudul(this, t) || Kontak.nomor(this, t).isNotEmpty()
+    private fun dikenal(t: String) = Ruang.dikenal(this, t)
 
     private fun setRuang(r: Boolean, t: String) {
         val ganti = r != ruang; ruang = r

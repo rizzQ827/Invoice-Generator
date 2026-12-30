@@ -233,6 +233,17 @@ class Bridge(private val ctx: Context, private val panel: OverlayService?) {
         }
     }
 
+    /** Pengenal chat lewat peran Asisten digital: "" tidak didukung, "mati", "aktif", atau "buta" (aktif tapi layarnya tidak terbaca). */
+    @JavascriptInterface fun layar(): String = if (Build.VERSION.SDK_INT < 26) "" else if (!Layar.on) "mati" else if (Layar.buta) "buta" else "aktif"
+    @JavascriptInterface fun openLayar() {
+        main.post {
+            val ok = listOf(Settings.ACTION_VOICE_INPUT_SETTINGS, "android.settings.MANAGE_DEFAULT_APPS_SETTINGS", Settings.ACTION_SETTINGS).any { a ->
+                try { ctx.startActivity(Intent(a).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: Exception) { false }
+            }
+            if (ok) Toast.makeText(ctx, "Tekan \"Aplikasi asisten digital\", lalu pilih Invoice Maker", Toast.LENGTH_LONG).show()
+        }
+    }
+
     @JavascriptInterface fun chatNow(): String = if (WaWatch.inWa) WaWatch.chat else ""
 
     /** Cadangan database ke Download/Invoice Maker/Cadangan (file per hari, ditimpa). */

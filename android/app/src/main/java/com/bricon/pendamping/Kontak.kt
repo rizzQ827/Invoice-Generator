@@ -100,7 +100,9 @@ object Kontak {
         if (WaWatch.on && WaWatch.inWa && WaWatch.chat.isNotEmpty()) o.put("title", WaWatch.chat).put("src", "layar").put("at", now)
         else if (!WaWatch.on && OverlayService.aktif.isNotEmpty()) o.put("title", OverlayService.aktif).put("src", "layar").put("at", now)
         else if (WaWatch.on && WaWatch.inWa && n == null) return ""
-        else if (WaWatch.lastChat.isNotEmpty() && now - WaWatch.lastAt < 600_000 && WaWatch.lastAt >= (n?.optLong("at") ?: 0L)) o.put("title", WaWatch.lastChat).put("src", "tadi").put("at", WaWatch.lastAt)
+        else if (Layar.on && FgApp.ruang && !Layar.boleh(FgApp.masukAt)) return ""
+        // room chat terbuka tapi namanya tidak terbaca: jangan menebak dari chat sebelumnya, bisa salah orang
+        else if (!(!WaWatch.on && FgApp.ruang) && WaWatch.lastChat.isNotEmpty() && now - WaWatch.lastAt < 600_000 && WaWatch.lastAt >= (n?.optLong("at") ?: 0L)) o.put("title", WaWatch.lastChat).put("src", "tadi").put("at", WaWatch.lastAt)
         else if (n != null) o.put("title", n.optString("title")).put("src", "notif").put("at", n.optLong("at"))
         else return ""
         val t = o.optString("title")

@@ -8,7 +8,7 @@
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Invoice Maker · v1.7.11</title>
-<!-- v1.7.13 -->
+<!-- v1.7.14 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2858,6 +2858,17 @@ body:has(>.pw-sheet) .p10-snack,body.ds-v2:has(>.pw-sheet) .toast{top:calc(6px +
 .p12-t span{flex:1;min-width:0}.p12-t b{display:block;font-size:14.5px;font-weight:600;line-height:1.35}.p12-t small{display:block;margin-top:2px;font-size:12px;line-height:1.4;color:var(--ds-mute)}.p12-t .pw-btn{flex:none;min-height:46px;padding:0 16px;border-radius:99px}
 .p12-lain{margin:4px 0 14px}.p12-lain summary{display:flex;align-items:center;min-height:44px;font:600 13.5px/1.3 var(--ds-font);color:var(--ds-mute);cursor:pointer}
 .p12-lain summary{list-style:none;gap:8px}.p12-lain summary::-webkit-details-marker{display:none}.p12-lain summary::after{content:'';width:7px;height:7px;margin-top:-4px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}.p12-lain[open] summary::after{margin-top:4px;transform:rotate(225deg)}
+/* v1.7.14 · kartu atas: maksimal 3 baris tulisan, lebih ringkas */
+.p11-f{gap:8px;padding:8px 10px;border-radius:18px}.p11-b{gap:10px}.p10-chat.p11{border-radius:18px}
+.p10-chat.p11 i{width:34px;height:34px;font-size:14px}
+.p10-chat.p11 em{font-size:11.5px;line-height:1.3}.p10-chat.p11 b{font-size:14px;line-height:1.3}
+.p10-chat.p11 small{display:block;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p10-chat.p11 .pw-btn{min-height:44px;padding:0 14px;font-size:13px}
+.p11>u{inset:0;height:auto;border-radius:18px}
+.p12-t{gap:10px;padding:8px 10px 8px 14px;border-radius:18px}.p12-t b{font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p12-t small{margin-top:1px;font-size:11.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.p12-t .pw-btn{min-height:44px;padding:0 14px;font-size:13px}
+.p13-l{list-style:decimal;margin:12px 0;padding-left:22px;font:400 14px/1.6 var(--ds-font);color:var(--ds-ink)}
+@media(max-width:345px){.p9t .cd-step{padding-left:8px;padding-right:6px}.p9t .cd-step>span{font-size:11px;letter-spacing:-.02em}.p9c-a button{padding:0 6px;gap:5px;font-size:12.5px}}
 
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
@@ -2944,7 +2955,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.13</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.14</div>
     </div>
   </div>
 
@@ -4089,7 +4100,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.13';
+const APP_VERSION = '1.7.14';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -13903,7 +13914,8 @@ PWT.atur = function () {
     const on = PW_BR.overlayOn(), nt = PW_BR.notifOn ? PW_BR.notifOn() : false, us = PW_BR.usageOn ? PW_BR.usageOn() : false, ax = PW_BR.a11yOn();
     const row = (t, d, ok, btn) => `<div class="pw-perm"><span><b>${t}</b><small>${d}</small></span>${ok ? '<em class="ok">Aktif</em>' : btn}</div>`;
     apk = `<div class="pw-res" style="margin-bottom:12px"><small>Tab melayang di atas WhatsApp</small><b>${on ? 'Aktif' : 'Belum aktif'}</b><button class="pw-btn ${on ? '' : 'acc'} block" style="margin-top:10px" onclick="pwOverlayToggle(${on ? 0 : 1})">${on ? 'Matikan tab melayang' : 'Nyalakan tab melayang'}</button></div>
-      ${row('Akses penggunaan', 'Satu-satunya izin yang dipakai untuk memunculkan tab di room chat. Tidak membaca isi layar dan aman untuk apk bank.', us, `<button class="pw-btn sm acc" onclick="PW_BR.openUsage()">Izinkan</button>`)}
+      ${row('Akses penggunaan', 'Memunculkan tab di room chat. Tidak membaca isi layar dan aman untuk apk bank.', us, `<button class="pw-btn sm acc" onclick="PW_BR.openUsage()">Izinkan</button>`)}
+      ${p13Row(row)}
       <details class="p12-lain"><summary>Izin tambahan, boleh dibiarkan mati</summary>
       ${row('Baca notifikasi WA', 'Saran muncul sendiri saat ada pesan masuk. Disimpan hanya di HP ini.', nt, `<button class="pw-btn sm acc" onclick="PW_BR.openNotif()">Izinkan</button>`)}
       ${PW_BR.contactsOn ? row('Kontak HP', 'Tanpa ini kamu tinggal menekan "Pilih kontak".', PW_BR.contactsOn(), `<button class="pw-btn sm acc" onclick="PW_BR.askContacts()">Izinkan</button>`) : ''}
@@ -16758,7 +16770,6 @@ p10Strip = function () {
   const s = p11Saran(i); if (p11Pas(i) || P11.tutup === (s.id || i.title)) return;
   T.insertAdjacentHTML('afterend', `<div class="p10-chat p11 st-${s.st}" data-k="${pwE(s.id || i.title)}"><u class="p11-r">Nanti saja</u><u class="p11-l">${s.jenis === 'baru' ? 'Jangan tanya lagi' : 'Nanti saja'}</u>
     <div class="p11-f"><div class="p11-b" role="button" tabindex="0" onclick="${s.buka}"><i>${pwE((s.nama.replace(/^(Pak|Bu|Kak)\s+/, '').match(/[a-z]/i) || ['?'])[0].toUpperCase())}</i><span><em>${pwE(s.judul)}</em><b>${pwE(s.nama)}</b><small>${pwE(s.sub)}</small></span></div><button type="button" class="pw-btn sm"${s.jenis === 'jalan' ? ` data-lw="${s.id}"` : ''} onclick="${s.go}">${pwE(s.aksi)}</button></div></div>`);
-  if (s.jenis === 'baru') T.nextElementSibling.insertAdjacentHTML('beforeend', '<p class="p11-h">Geser kanan: nanti saja. Geser kiri: jangan tanya lagi</p>');
   p11Geser(T.nextElementSibling, i, s);
 };
 function p11Geser(el, i, s) {
@@ -16979,13 +16990,41 @@ const _p12Src = p10Src;
 p10Src = function (i) { return i.src === 'pilih' ? 'Dari kontak HP' : i.src === 'salin' ? 'Nomor yang baru disalin' : _p12Src(i); };
 function p12Tanya(T) {
   if (!p12Bisa()) return;
-  T.insertAdjacentHTML('afterend', `<div class="p12-t"><span><b>Sedang chat dengan siapa?</b><small>Belum disimpan? Salin nomornya di info kontak, nanti muncul di sini.</small></span><button type="button" class="pw-btn sm ink" onclick="p12Pilih('')">Pilih kontak</button></div>`);
+  T.insertAdjacentHTML('afterend', `<div class="p12-t"><span><b>Chat dengan siapa?</b><small>Atau salin nomornya di info kontak</small></span><button type="button" class="pw-btn sm ink" onclick="p12Pilih('')">Pilih kontak</button></div>`);
 }
 const _p12Chat = pwMiniChat;
 pwMiniChat = function () { P12.chat = null; const r = _p12Chat.apply(this, arguments); p12Salin(0); return r; };
 const _p12Init = pwMiniInit;
 pwMiniInit = function () { const r = _p12Init.apply(this, arguments); p12Salin(0); return r; };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && document.getElementById('cdPh')) p12Salin(0); });
+
+// ════════════════════════════════════════════════════════════════
+//  v1.7.14 (Reyhan 2026-12-30): nama di room chat dibaca langsung dari layar, tanpa Aksesibilitas
+//  Lewat peran "Asisten digital" di HP. Dipilih sekali, lalu kartu saran muncul sendiri dan tab tidak ikut ke grup.
+// ════════════════════════════════════════════════════════════════
+const p13 = () => String((PW_BR && PW_BR.layar && p10B('layar')) || '');
+const P13_NANTI = 'pw_layar_nanti';
+function p13Lewat() { try { localStorage.setItem(P13_NANTI, '1'); } catch (e) {} pwClose(); }
+function p13Buka() { pwClose(); p10B('openLayar'); }
+function p13Sheet() {
+  pwOpen('Kenali chat otomatis', `<p class="pw-note" style="margin-top:0">Jadikan <b>Invoice Maker</b> sebagai <b>asisten digital</b> di HP. Begitu room chat dibuka, nama di atas chat dibaca, kartu saran muncul, dan tab tidak ikut muncul di grup.</p>
+    <ol class="p13-l"><li>Tekan tombol di bawah.</li><li>Tekan <b>Aplikasi asisten digital</b>.</li><li>Pilih <b>Invoice Maker</b>, lalu OK.</li></ol>
+    <p class="pw-note">Gemini atau Google Assistant tidak lagi terbuka dari tombol daya selama ini dipakai. Bisa dikembalikan kapan saja di halaman yang sama. Isi pesan tidak disimpan dan tidak dikirim.</p>
+    <button type="button" class="pw-btn ink block" style="margin-top:14px" onclick="p13Buka()">Buka pengaturan asisten</button>
+    <button type="button" class="pw-btn block" style="margin-top:8px" onclick="p13Lewat()">Nanti saja</button>`);
+}
+const _p13Tanya = p11Tanya; let p13Sudah = 0;
+p11Tanya = function () {
+  if (p11Buta()) return _p13Tanya();
+  let nanti = ''; try { nanti = localStorage.getItem(P13_NANTI) || ''; } catch (e) {}
+  if (p13Sudah || nanti || p13() !== 'mati' || !p10B('overlayOn') || p10B('a11yOn') || document.querySelector('.pw-sheet')) return;
+  p13Sudah = 1; p13Sheet();
+};
+/** Baris di Pengaturan. */
+function p13Row(row) {
+  const s = p13(); if (!s) return '';
+  return row('Kenali chat otomatis', s === 'buta' ? 'Layar belum terbaca. Di halaman asisten, nyalakan "Gunakan teks dari layar" dan "Gunakan screenshot".' : 'Membaca nama di atas room chat. Kartu saran muncul sendiri dan tab tidak ikut muncul di grup.', s === 'aktif', `<button class="pw-btn sm acc" onclick="${s === 'buta' ? 'p13Buka()' : 'p13Sheet()'}">${s === 'buta' ? 'Buka' : 'Nyalakan'}</button>`);
+}
 
 </script>
 </body>

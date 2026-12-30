@@ -46,6 +46,7 @@ class OverlayService : Service() {
         /** Nomor lawan chat yang sedang terbuka, kalau chat itu dibuka lewat tombol di aplikasi ini. */
         @Volatile var aktif = ""
         private var aktifTeks = false
+        private var aktifAt = 0L
         private var tuju = ""; private var tujuTeks = false; private var tujuAt = 0L
         fun menuju(url: String) {
             val p = Regex("^https://wa\\.me/(\\d{9,15})").find(url)?.groupValues?.get(1) ?: return
@@ -167,22 +168,30 @@ class OverlayService : Service() {
             if (!running) return
             if (!WaWatch.on && FgApp.granted(this@OverlayService)) {
                 val ganti = FgApp.poll(this@OverlayService); val baru = cekAktif()
+                if (Layar.on && FgApp.info && FgApp.infoAt != infoAt) { infoAt = FgApp.infoAt; val n = WaWatch.lastChat; if (n.isNotEmpty() && Kontak.nomor(this@OverlayService, n).isEmpty()) Layar.info(this@OverlayService, n) }
                 if (ganti || baru) { if (FgApp.inWa) { refreshVisibility(); saranNotif() } else leftWa() }
             }
-            handler.postDelayed(this, if (panelShown) 350L else if (tab != null) 900L else 1300L)
+            handler.postDelayed(this, if (panelShown) 350L else if (FgApp.inWa) 500L else 1300L)
         }
     }
 
     /** Chat yang dibuka dari tombol di aplikasi ini diingat selama room chat itu masih terbuka. */
     private fun cekAktif(): Boolean {
-        val lama = aktif
-        if (!FgApp.ruang) aktif = ""
-        else if (tuju.isNotEmpty()) {
-            if (System.currentTimeMillis() - tujuAt > 25_000) tuju = ""
-            else if (FgApp.masukAt >= tujuAt - 300) { aktif = tuju; aktifTeks = tujuTeks; tuju = "" }
+        val lama = aktif; val at = FgApp.masukAt
+        if (tuju.isNotEmpty() && System.currentTimeMillis() - tujuAt > 25_000) tuju = ""
+        when {
+            !FgApp.ruang -> { aktif = ""; Layar.keluar() }
+            tuju.isNotEmpty() && at >= tujuAt - 300 -> { aktif = tuju; aktifTeks = tujuTeks; aktifAt = at; tuju = ""; Layar.tentu(at, aktif) }
+            aktif.isNotEmpty() && aktifAt == at -> {}
+            Layar.on -> if (Layar.untuk != at) { aktif = ""; Layar.mulai(this, at) } else if (Layar.selesai) { aktif = Layar.judul; aktifTeks = false; aktifAt = at }
+            else -> aktif = ""
         }
         return lama != aktif
     }
+    private var infoAt = 0L
+
+    /** Nama di atas room chat sudah terbaca, atau ternyata grup. */
+    fun layarSiap() { handler.post { if (running) { cekAktif(); refreshVisibility(); saranNotif() } } }
 
     // ─── TAB GEPENG ───
     private fun addTab() {
@@ -204,7 +213,7 @@ class OverlayService : Service() {
     private fun shouldShow(): Boolean = when {
         panelShown -> true
         WaWatch.on -> WaWatch.ruang
-        FgApp.granted(this) -> FgApp.ruang
+        FgApp.granted(this) -> FgApp.ruang && Layar.boleh(FgApp.masukAt)
         // tanpa satu izin pun layar yang terbuka tidak bisa diketahui, jadi tab tidak ditampilkan di sembarang tempat
         else -> false
     }
@@ -226,7 +235,7 @@ class OverlayService : Service() {
     fun onNotif() {
         handler.post {
             tab?.invalidate()
-            if (saranV?.s?.kunci?.startsWith("n:") == true) jadwalSaran(WaWatch.chat)
+            if (WaWatch.on) { if (saranV?.s?.kunci?.startsWith("n:") == true) jadwalSaran(WaWatch.chat) } else if (saranV?.s?.kunci?.startsWith("n:") == true) saranNotif()
             if (panelShown) panelWeb?.evaluateJavascript("try{pwMiniRecent()}catch(e){}", null)
         }
     }
@@ -255,6 +264,7 @@ class OverlayService : Service() {
     /** Tanpa aksesibilitas nama di chat tidak terbaca. Yang dipakai: pengirim notifikasi yang baru saja masuk. */
     private fun saranNotif() {
         if (WaWatch.on) return
+        if (!FgApp.ruang || !Layar.boleh(FgApp.masukAt)) { jadwalSaran(""); return }
         // chat yang dibuka lewat tombol di aplikasi ini: nomornya sudah pasti. Kalau sambil membawa teks, jangan diganggu kartu.
         if (aktif.isNotEmpty()) { jadwalSaran(if (aktifTeks) "" else aktif); return }
         val n = if (FgApp.ruang) WaNotif.latest(this, 3) else null
@@ -464,7 +474,7 @@ class OverlayService : Service() {
             val sw = Web.dp(context, 2.5f).toFloat(); val sh = top * 0.5f
             val cx = if (left) depth * 0.5f else w - depth * 0.5f
             r.set(cx - sw / 2, (h - sh) / 2, cx + sw / 2, (h + sh) / 2)
-            val fresh = WaWatch.chat.isNotEmpty() || WaNotif.latest(context, 30) != null
+            val fresh = WaWatch.chat.isNotEmpty() || aktif.isNotEmpty() || WaNotif.latest(context, 30) != null
             c.drawRoundRect(r, sw, sw, if (fresh) pGreen else pRed)
         }
 

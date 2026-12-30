@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.bricon.pendamping.LayarSesiService"
+    android:recognitionService="com.bricon.pendamping.LayarKenal"
+    android:settingsActivity="com.bricon.pendamping.MainActivity"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false" />

@@ -17,7 +17,15 @@ object FgApp {
     @Volatile var ruang = false
     /** Kapan room chat terakhir kali dibuka. */
     @Volatile var masukAt = 0L
+    /** Info kontak WhatsApp sedang terbuka, dan kapan dibukanya. */
+    @Volatile var info = false
+    @Volatile var infoAt = 0L
     private var last = 0L
+    private var lihatAt = 0L
+    private var kelasLalu = ""
+    /** Membuka foto atau kamera lalu kembali: masih di chat yang sama, tidak perlu dibaca ulang. */
+    private val selingan = Regex("MediaView|Camera|Gallery|MediaComposer|MediaPicker")
+    private fun percakapan(p: String, k: String) = p in WaWatch.WA && (k.endsWith(".Conversation") || k.endsWith("ConversationActivity"))
     private val skip = setOf("com.android.systemui", "android")
 
     fun granted(ctx: Context): Boolean = try {
@@ -46,11 +54,16 @@ object FgApp {
                 val k = e.className ?: ""
                 if (p == ctx.packageName && (k.endsWith("IzinActivity") || k.endsWith("PilihActivity"))) continue
                 top = p; kelas = k; at = e.timeStamp
+                if (at <= lihatAt) continue
+                lihatAt = at
+                if (percakapan(p, k)) { if (!(masukAt > 0 && kelasLalu.isNotEmpty() && selingan.containsMatchIn(kelasLalu))) masukAt = at }
+                else if (p in WaWatch.WA && k.contains("ContactInfo")) infoAt = at
+                kelasLalu = if (p in WaWatch.WA) k.substringAfterLast('.') else ""
             }
         }
         if (top.isEmpty()) return false
-        val r = top in WaWatch.WA && (kelas.endsWith(".Conversation") || kelas.endsWith("ConversationActivity"))
-        if (r) masukAt = maxOf(masukAt, at)
+        val r = percakapan(top, kelas)
+        info = top in WaWatch.WA && kelas.contains("ContactInfo")
         if (top == pkg && r == ruang) return false
         pkg = top; ruang = r
         return true

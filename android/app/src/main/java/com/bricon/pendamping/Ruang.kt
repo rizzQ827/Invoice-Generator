@@ -17,7 +17,7 @@ object Ruang {
     private val ketikGrupRe = Regex("^.+?(:| sedang| is) ?(sedang )?(mengetik|merekam|typing|recording).*", RegexOption.IGNORE_CASE)
     private val idJudul = listOf("conversation_contact_name", "conversation_contact")
     private val idKet = listOf("conversation_contact_status", "conversation_contact_status_holder")
-    private val idPengirim = listOf("name_in_group_tv", "name_in_group")
+    val idPengirim = listOf("name_in_group_tv", "name_in_group")
 
     enum class Jenis { PRIBADI, GRUP, BELUM_PASTI }
     /** judul kosong + chat=false: bukan room chat. judul kosong + chat=true: room chat, tapi namanya tidak terbaca. */
@@ -61,6 +61,35 @@ object Ruang {
         if (j == Jenis.GRUP) catat(ctx, judul) else if (j == Jenis.PRIBADI) lupakan(ctx, judul)
         return Hasil(true, judul, j)
     }
+
+    /** Satu tulisan di layar beserta tempatnya. */
+    class Baris(val id: String, val teks: String, val kiri: Int, val atas: Int, val bawah: Int)
+
+    fun barStatus(ctx: Context): Int = ctx.resources.getIdentifier("status_bar_height", "dimen", "android").let { if (it > 0) ctx.resources.getDimensionPixelSize(it) else Web.dp(ctx, 24f) }
+
+    /** Sama seperti baca(), dari daftar tulisan di layar. Layarnya sudah pasti room chat. */
+    fun dariBaris(ctx: Context, l: List<Baris>): Hasil {
+        fun cari(ids: List<String>) = ids.firstNotNullOfOrNull { id -> l.firstOrNull { it.id == id && it.teks.isNotBlank() } }?.teks ?: ""
+        var judul = cari(idJudul); var ket = cari(idKet)
+        if (judul.isEmpty()) {
+            val sb = barStatus(ctx); val batas = sb + Web.dp(ctx, 68f)
+            val a = l.filter { it.teks.length > 1 && it.bawah <= batas && it.bawah > sb && it.atas >= sb / 2 }.sortedWith(compareBy({ it.atas }, { it.kiri }))
+            // angka kecil di sebelah tombol kembali dan jam bukan nama
+            val j = a.firstOrNull { b -> b.teks.any { it.isLetter() } || nomor(b.teks) } ?: return Hasil(true, "", Jenis.BELUM_PASTI)
+            judul = j.teks
+            ket = a.firstOrNull { it !== j && it.atas > j.atas && it.atas >= j.bawah - (j.bawah - j.atas) / 2 && kotlin.math.abs(it.kiri - j.kiri) <= Web.dp(ctx, 28f) }?.teks ?: ""
+        }
+        val j = nilai(ctx, judul, ket, l.any { it.id in idPengirim })
+        if (j == Jenis.GRUP) catat(ctx, judul) else if (j == Jenis.PRIBADI) lupakan(ctx, judul)
+        return Hasil(true, judul, j)
+    }
+
+    private val infoRe = Regex("^\\+\\d[\\d\\s()-]{8,18}$")
+    /** Nomor di layar info kontak, hanya kalau nama orangnya memang ada di layar itu. */
+    fun nomorInfo(l: List<Baris>, nama: String): String = if (l.none { it.teks.equals(nama, true) }) "" else l.firstOrNull { infoRe.matches(it.teks) }?.teks ?: ""
+
+    /** Orang ini pernah terbukti chat pribadi: ada di kartu prospek, notifikasi, atau kontak HP. */
+    fun dikenal(ctx: Context, t: String) = Saran.punya(ctx, t) || WaNotif.adaJudul(ctx, t) || Kontak.nomor(ctx, t).isNotEmpty()
 
     private fun atas(ctx: Context, root: AccessibilityNodeInfo): List<String> {
         val batas = Web.dp(ctx, 112f); val out = ArrayList<Pair<Rect, String>>(); var sisa = 160

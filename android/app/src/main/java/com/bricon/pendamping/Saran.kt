@@ -72,7 +72,7 @@ object Saran {
         if (banyak.isNotEmpty()) telp = banyak.firstOrNull { cocokNomor(ctx, it) != null } ?: banyak.singleOrNull() ?: ""
         val k = kunci(judul, telp); if (diabaikan(ctx, k)) return null
         val o = cocok(ctx, judul, telp)
-        if (o == null) return Isi(k, "baru", "", judul, "Prospek baru?", when { Ruang.nomor(judul) -> "Nomor belum tersimpan"; telp.isNotEmpty() -> tampil(telp); banyak.size > 1 -> "${banyak.size} nomor di kontak, pilih nanti"; !Kontak.on(ctx) -> "Izinkan Kontak supaya nomornya terisi"; else -> "Nomor belum ditemukan" }, "Iya", 0xFF1F8A4C.toInt(), 0xFFE6F3EA.toInt())
+        if (o == null) return Isi(k, "baru", "", judul, "Prospek baru?", when { Ruang.nomor(judul) -> "Nomor belum tersimpan"; telp.isNotEmpty() -> tampil(telp); banyak.size > 1 -> "${banyak.size} nomor di kontak, pilih nanti"; else -> "Nomornya dipilih dari kontak" }, "Iya", 0xFF1F8A4C.toInt(), 0xFFE6F3EA.toInt())
         if (o.optInt("r") != 1) return null
         val lagi = o.optInt("d") == 1
         return Isi(k, if (lagi) "lagi" else "jalan", o.optString("i"), o.optString("n").ifEmpty { judul }, if (lagi) o.optString("o").ifEmpty { "Pernah pesan" } else o.optString("s"),
@@ -116,21 +116,20 @@ class SaranView(ctx: Context, val s: Saran.Isi, private val jalan: (String) -> U
         kanan = teks("Nanti saja", 13f, 0xFFFFFFFF.toInt(), true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.START; setPadding(d(20f), 0, 0, 0); background = kotak(0xFF55524B.toInt(), 22f); alpha = 0f }
         kiri = teks(if (baru) "Jangan tanya lagi" else "Nanti saja", 13f, 0xFFFFFFFF.toInt(), true).apply { gravity = Gravity.CENTER_VERTICAL or Gravity.END; setPadding(0, 0, d(20f), 0); background = kotak(if (baru) Web.RED else 0xFF55524B.toInt(), 22f); alpha = 0f }
         addView(kanan, LayoutParams(-1, -1)); addView(kiri, LayoutParams(-1, -1))
-        muka = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = kotak(0xFFFFFFFF.toInt(), 22f, 0x1F17171A); elevation = d(8f).toFloat(); setPadding(d(12f), d(11f), d(12f), d(11f)) }
+        muka = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; background = kotak(0xFFFFFFFF.toInt(), 22f, 0x1F17171A); elevation = d(8f).toFloat(); setPadding(d(10f), d(8f), d(10f), d(8f)) }
         val baris = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
         val huruf = s.nama.replace(Regex("^(Pak|Bu|Kak)\\s+"), "").firstOrNull { it.isLetter() }?.uppercase() ?: "?"
-        baris.addView(teks(huruf, 16f, s.warna, true).apply { gravity = Gravity.CENTER; background = kotak(s.muda, 99f) }, LinearLayout.LayoutParams(d(42f), d(42f)))
-        val isi = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(d(11f), 0, d(10f), 0) }
-        isi.addView(teks(s.label, 12f, s.warna, true))
-        isi.addView(teks(s.nama, 15.5f, Web.INK, true).apply { setPadding(0, d(2f), 0, d(2f)) })
-        isi.addView(teks(s.sub, 12f, 0xFF6B675F.toInt(), false, 2))
+        baris.addView(teks(huruf, 14f, s.warna, true).apply { gravity = Gravity.CENTER; background = kotak(s.muda, 99f) }, LinearLayout.LayoutParams(d(34f), d(34f)))
+        val isi = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL; setPadding(d(10f), 0, d(8f), 0) }
+        isi.addView(teks(s.label, 11f, s.warna, true))
+        isi.addView(teks(s.nama, 14f, Web.INK, true).apply { setPadding(0, d(1f), 0, d(1f)) })
+        isi.addView(teks(s.sub, 11f, 0xFF6B675F.toInt(), false))
         isi.setOnClickListener { pilih(if (baru) "baru" else if (s.jenis == "lagi") "lagi:" + s.id else "kartu:" + s.id) }
         baris.addView(isi, LinearLayout.LayoutParams(0, -2, 1f))
-        val tombol = teks(s.aksi, 14f, 0xFFFFFFFF.toInt(), true).apply { gravity = Gravity.CENTER; background = kotak(if (baru) 0xFF1F8A4C.toInt() else Web.INK, 99f); setPadding(d(16f), 0, d(16f), 0); minWidth = d(76f); maxWidth = d(150f); contentDescription = s.aksi }
+        val tombol = teks(s.aksi, 13f, 0xFFFFFFFF.toInt(), true).apply { gravity = Gravity.CENTER; background = kotak(if (baru) 0xFF1F8A4C.toInt() else Web.INK, 99f); setPadding(d(14f), 0, d(14f), 0); minWidth = d(64f); maxWidth = d(140f); contentDescription = s.aksi }
         tombol.setOnClickListener { pilih(if (baru) "baru" else if (s.jenis == "lagi") "lagi:" + s.id else "aksi:" + s.id) }
-        baris.addView(tombol, LinearLayout.LayoutParams(-2, d(46f)))
+        baris.addView(tombol, LinearLayout.LayoutParams(-2, d(44f)))
         muka.addView(baris)
-        if (baru) muka.addView(teks("Geser kanan: nanti saja. Geser kiri: jangan tanya lagi", 11f, 0xFF6B675F.toInt(), false).apply { gravity = Gravity.CENTER; setPadding(0, d(9f), 0, 0) }, LinearLayout.LayoutParams(-1, -2))
         addView(muka, LayoutParams(-1, -2))
         contentDescription = "Saran prospek"
     }
