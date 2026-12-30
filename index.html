@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Invoice Maker · v1.7.20</title>
-<!-- v1.7.20 -->
+<title>Invoice Maker · v1.7.21</title>
+<!-- v1.7.21 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3078,7 +3078,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">Invoice Maker</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.20</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.21</div>
     </div>
   </div>
 
@@ -4223,7 +4223,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.20';
+const APP_VERSION = '1.7.21';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -17617,9 +17617,19 @@ function p15Maps(id, l, link) {
   const I = p15E('p15In'), mem = ada ? { k: { lat: l.lat, lng: l.lng, pas: l.pas !== false }, url } : { link: 1 };
   PW_BR.tanyaMaps(JSON.stringify({ id, url, q: ada ? p15TanyaAi(l) : p15TanyaAi(), js: String(P15_JS), mem: JSON.stringify(mem), salin: ada ? p15TanyaAi(l) : p15TanyaAi().replace(/^Lokasi: \{L\}\. /, 'Tempat yang sedang dibuka ini. ') })); if (I) I.blur(); return true;
 }
+/** Status login di halaman Maps. Hanya melihat tombol akunnya, nama dan emailnya tidak dibaca. */
+const P15_JS_AKUN = function () {
+  var a = document.querySelector('[aria-label^="Akun Google"],[aria-label^="Google Account"]'), b = document.querySelector('a[href*="accounts.google.com/ServiceLogin"],a[href*="accounts.google.com/v3/signin"]');
+  return JSON.stringify({ info: a ? 'Sudah masuk. Tekan Tutup, lalu pakai Cek lokasi seperti biasa' : b ? 'Belum masuk. Tekan Masuk akun di bawah' : 'Google Maps terbuka' });
+};
+/** Layar login Google di dalam apk. Diketik sendiri di halaman Google, loginnya tersimpan untuk Tanya Maps. */
+function p15Akun() {
+  if (!p15Bisa()) { toast('Perbarui apk dulu lewat Profile, minimal 1.0.24', 'error'); return; }
+  PW_BR.tanyaMaps(JSON.stringify({ id: 'akun', url: 'https://accounts.google.com/ServiceLogin?hl=id&continue=' + encodeURIComponent('https://www.google.com/maps?hl=id'), q: '', js: String(P15_JS_AKUN), mem: '', salin: p15TanyaAi().replace(/^Lokasi: \{L\}\. /, 'Tempat yang sedang dibuka ini. ') }));
+}
 /** Hasil layar Maps, diambil begitu halaman ini tampil lagi. */
 async function p15MapsHasil() {
-  if (!PW_BR || typeof PW_BR.mapsHasil !== 'function') return; const r = p10J(p10B('mapsHasil'), null); if (!r || !r.id) return;
+  if (!PW_BR || typeof PW_BR.mapsHasil !== 'function') return; const r = p10J(p10B('mapsHasil'), null); if (!r || !r.id || r.id === 'akun') return;
   const id = r.id, k = r.k, j = p15Jawab(r.t); if (id !== 'x' && !PWS.get('wa_contacts', id)) return;
   if (!p15E('p15L')) { if (id === 'x') pwTool('ceklok', null); else pwCard(id); }
   let l = p15Get(id); if (!l && !k) return;
@@ -17738,7 +17748,7 @@ function p15Jadi() {
 }
 const _p15Izin = p10Izin; p10Izin = function () { p15MapsHasil(); return _p15Izin.apply(this, arguments); };
 PW_TOOLS.ceklok = ['Cek lokasi', 'pin'];
-PWT.ceklok = function () { P15.tmp = null; P15.galat.x = ''; return ['Cek lokasi', `<p class="pw-note" style="margin-top:0">Untuk mengecek alamat, ketinggian, dan jalan sebelum ada kartunya.</p>${p15Blok('x')}`, () => p15Ikat('x')]; };
+PWT.ceklok = function () { P15.tmp = null; P15.galat.x = ''; return ['Cek lokasi', `<p class="pw-note" style="margin-top:0">Untuk mengecek alamat, ketinggian, dan jalan sebelum ada kartunya.</p>${p15Blok('x')}${PW_BR ? '<button type="button" class="p15-m" onclick="p15Akun()">Masuk akun Google untuk Tanya Maps</button>' : ''}`, () => p15Ikat('x')]; };
 // halaman pembeli: "Lokasi & akses truk" memakai pengecekan yang sama
 PWT.lokasi = function (c) {
   if (!c) return PWT.ceklok(); P15.lok = c.id;
@@ -17799,7 +17809,7 @@ pwCardLive = function (id) {
 const _p15More = pwVMore;
 pwVMore = function () {
   const h = _p15More.apply(this, arguments), i = h.indexOf(`<button type="button" class="bn-t bn-e" onclick="pwTool('atur')"`); if (i < 0) return h;
-  return h.slice(0, i) + `<button type="button" class="bn-t p15-bn" onclick="pwTool('ceklok',null)"><i class="bn-ic">${PW_IC.pin}</i><span><b>Cek lokasi</b><small>Alamat dan ketinggian dari link Maps</small></span></button><button type="button" class="bn-t p15-bn" onclick="p15CatBuka('',null)"><i class="bn-ic">${PW_IC.note}</i><span><b>Catatanku</b><small>${p15Cat().length} pengingat pribadi</small></span></button>` + h.slice(i);
+  return h.slice(0, i) + `<button type="button" class="bn-t p15-bn" onclick="pwTool('ceklok',null)"><i class="bn-ic">${PW_IC.pin}</i><span><b>Cek lokasi</b><small>Alamat dan ketinggian dari link Maps</small></span></button><button type="button" class="bn-t p15-bn" onclick="p15CatBuka('',null)"><i class="bn-ic">${PW_IC.note}</i><span><b>Catatanku</b><small>${p15Cat().length} pengingat pribadi</small></span></button>${PW_BR ? `<button type="button" class="bn-t bn-e p15-ak" onclick="p15Akun()"><i class="bn-ic">${PW_IC.pin}</i><span><b>Akun Google Maps</b><small>Masuk sekali untuk Tanya Maps</small></span></button>` : ''}` + h.slice(i);
 };
 
 // ════════════════════════════════════════════════════════════════
