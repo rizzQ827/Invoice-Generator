@@ -7,8 +7,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* Anti clickjacking: aplikasi tidak boleh dibuka di dalam frame situs lain */ if (window.top !== window.self) { try { window.top.location = window.self.location; } catch (e) { document.documentElement.style.display = "none"; } }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>InvoiceKu · v1.7.29</title>
-<!-- v1.7.29 -->
+<title>InvoiceKu · v1.8.0</title>
+<!-- v1.8.0 -->
 <meta name="description" content="Aplikasi pembuat invoice bata ringan & panel lantai multi-brand">
 <meta name="theme-color" content="#0e9e4a">
 <meta name="mobile-web-app-capable" content="yes">
@@ -3034,6 +3034,24 @@ body.ds-v2 .hc3 .hc-bd>.hc-wm{position:absolute;top:auto;right:18px;bottom:16px;
 .g17-r{opacity:.28}
 @media(prefers-reduced-motion:reduce){.g17-s,.g17-k{transition:none!important}}
 
+/* v18: akun ayah */
+body.ds-v2.u18 #invoice-preview,body.ds-v2.u18 #invoice-preview *{font-family:inherit}
+#u18Dl{display:grid;grid-template-columns:1fr 1fr;gap:8px}#u18Dl button{width:100%;white-space:nowrap}
+#u18Sales{margin-top:8px}#u18Sales svg{width:18px;height:18px;flex:none}
+#u18Sales p{margin:4px 0 0;font:400 13px/1.4 var(--ds-font);color:var(--ds-mute);text-align:center}#u18Sales p:empty{display:none}
+#u18Sales p button{min-height:44px;padding:0 8px;border:0;background:none;color:var(--ds-ink);font:600 13px var(--ds-font);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#u18Bar{margin-bottom:10px}#u18Bar .stat-filters{grid-template-columns:1fr 1fr;margin-bottom:8px}#u18Bar select{height:48px;border-radius:999px;font-size:14px;padding-left:18px}#u18Bar .pw-btn{width:100%;min-height:48px}
+.u18-bln{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:14px;font-family:var(--ds-font)}.u18-bln:first-child{margin-top:4px}
+.u18-bln h3{margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--ds-ink)}.u18-bln span{font-size:13px;color:var(--ds-mute);white-space:nowrap}
+.u18-bln::after{content:"";order:2;flex:1;height:1px;background:var(--ds-line)}
+.u18-bln button{order:3;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--ds-ink);font:600 13px var(--ds-font);cursor:pointer}.u18-bln button svg{width:16px;height:16px}
+.u18-bln button:focus-visible,#u18Sales p button:focus-visible{outline:3px solid rgba(var(--brand-rgb),.45);outline-offset:2px;border-radius:10px}
+.u18-2{display:flex;gap:8px}.u18-2>*{flex:1;min-width:0}
+#u18F .pw-seg{margin:0}
+.u18-j{padding:6px 0;font-family:var(--ds-font)}.u18-j b{font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}.u18-j>div{height:8px;margin-top:12px;border-radius:99px;background:var(--ds-sand);overflow:hidden}.u18-j i{display:block;width:0;height:100%;border-radius:99px;background:var(--ds-ink);transition:width .25s var(--ds-out)}
+@media(min-width:900px){#u18Bar{display:flex;gap:10px;align-items:center}#u18Bar .stat-filters{flex:1;margin:0}#u18Bar .pw-btn{width:auto}}
+@media(prefers-reduced-motion:reduce){.u18-j i{transition:none}}
+
 .pw-btn svg{width:18px;height:18px}
 @media(max-width:520px){.pw-hide-s{display:none}}
 </style>
@@ -3057,13 +3075,13 @@ function skel(kind) {
   return (page[kind] || page.invoice)();
 }
 (function () {
-  const D = document.documentElement; let ses = false, tab = 'invoice';
-  try { ses = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); tab = localStorage.getItem('citicon_last_main_tab') || tab; if (localStorage.getItem('im_ui') === 'v1') D.classList.add('ui1'); } catch (e) {}
+  const D = document.documentElement; let ses = false, tab = 'invoice', ui = '';
+  try { ses = Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); tab = localStorage.getItem('citicon_last_main_tab') || tab; ui = localStorage.getItem('im_ui'); if (ui === 'v1') D.classList.add('ui1'); } catch (e) {}
   const mini = /[?&]mini=1/.test(location.search);
   window.bootDone = function () { const b = document.getElementById('boot'); if (!b) return; b.classList.add('bye'); setTimeout(() => b.remove(), 260); };
   if (!ses) return;
   D.classList.add('has-ses');
-  const nav = mini ? '' : `<div class="sk-nav">${'<span><i class="sk" style="width:22px;height:22px;border-radius:8px"></i><i class="sk" style="width:34px;height:8px;border-radius:4px"></i></span>'.repeat(D.classList.contains('ui1') ? 3 : 5)}</div>`;
+  const nav = mini ? '' : `<div class="sk-nav">${'<span><i class="sk" style="width:22px;height:22px;border-radius:8px"></i><i class="sk" style="width:34px;height:8px;border-radius:4px"></i></span>'.repeat(ui === 'v1' || ui === 'v3' ? 3 : 5)}</div>`;
   document.write(`<div id="boot" aria-busy="true" aria-label="Memuat"><div class="sk-top"><i class="sk" style="width:${mini ? 150 : 130}px;height:16px;border-radius:8px"></i><i class="sk" style="width:40px;height:40px;border-radius:20px;margin-left:auto"></i></div><div class="sk-page">${skel(mini ? 'mini' : tab)}</div>${nav}</div>`);
   setTimeout(() => { if (window.bootDone) bootDone(); }, 15000);
 })();
@@ -3119,7 +3137,7 @@ function skel(kind) {
     </div>
     <div class="min-w-0">
       <div class="text-[14px] font-bold text-slate-900 truncate leading-tight">InvoiceKu</div>
-      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.7.29</div>
+      <div class="text-[10px] text-slate-400 truncate leading-tight" id="appVersionLabel">v1.8.0</div>
     </div>
   </div>
 
@@ -4264,7 +4282,7 @@ const USER_PP_MAP = {
 // ════════════════════════════════════════════════════════════════
 //  CONSTANTS
 // ════════════════════════════════════════════════════════════════
-const APP_VERSION = '1.7.29';
+const APP_VERSION = '1.8.0';
 
 // v1.0.77: SATU-SATUNYA tempat domain website. Domain lama sudah disuspend
 // (11 Nov 2026) dan tidak boleh muncul lagi; kalau ganti domain lagi,
@@ -11395,14 +11413,14 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Shared download routine — used by doExport()
-async function downloadInvoicePNG() {
+async function downloadInvoicePNG(fmt) {
   const canvas = await captureCanvas();
   const docNo = document.getElementById('docNo').value.trim() || 'invoice';
   const bersih = (t) => t.replace(/[\/\\:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '');
-  const filename = bersih(`invoice-${docNo}-${document.getElementById('custName').value.trim().slice(0, 30)}`) + '.png';
+  const filename = bersih(`invoice-${docNo}-${document.getElementById('custName').value.trim().slice(0, 30)}`) + '.' + (fmt || 'png');
 
   // toBlob gives us a clean object URL which is friendlier on mobile than dataURL
-  const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+  const blob = fmt ? await u18Berkas(canvas, fmt) : await new Promise(res => canvas.toBlob(res, 'image/png'));
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -11417,18 +11435,18 @@ async function downloadInvoicePNG() {
 // v1.0.40: Tombol utama berperan ganda —
 //  - Invoice baru: "Download Invoice" (download PNG + saveToHistory + buka gate salin)
 //  - Invoice dari history yang sedang di-Edit: "Simpan Perubahan" (saveToHistory saja, tanpa download)
-async function doExport() {
+async function doExport(fmt, tombol) {
   if (_viewingHistoryDetail && !isReadOnly) {
     await doSaveChanges();
     return;
   }
-  const btn = document.getElementById('exportBtn');
+  const btn = tombol || document.getElementById('exportBtn');
   const orig = btn.innerHTML;
   btn.disabled = true;
   try {
     const siap = await siapkanSimpan(); if (!siap) return;   // isian dan nomor beres dulu, baru gambarnya dibuat
     btn.innerHTML = '⏳ Memproses...';
-    await downloadInvoicePNG();
+    await downloadInvoicePNG(fmt);
     const ok = isReadOnly ? true : await saveToHistory(siap);   // v1.0.57: ditunggu — dulu tidak, jadi error simpan tidak pernah kelihatan
     setCopyGate(true);   // download sukses → tombol salin boleh ditekan
     if (typeof invDrafHapus === 'function' && ok !== null) invDrafHapus();
@@ -11474,7 +11492,7 @@ function updateActionButtonMode(editingHistory) {
   const icon  = document.getElementById('exportBtnIcon');
   const label = document.getElementById('exportBtnLabel');
   const recalc = document.getElementById('recalcProfitBtn');
-  if (recalc) recalc.style.display = editingHistory ? '' : 'none';
+  if (recalc) recalc.style.display = editingHistory && costEnabled() ? '' : 'none';
   if (!btn || !icon || !label) return;
   if (editingHistory) {
     btn.classList.remove('btn-green');
@@ -11719,10 +11737,11 @@ function renderHistory() {
   document.querySelectorAll('.history-count').forEach(el => el.textContent = `History (${hist.length})`);
 
   // v1.0.40: Apply brand + jenis filter via checklist (Set) — dicentang = ditampilkan
-  const filtered = hist
+  let filtered = hist
     .filter(e => historyFilter.has(e.brand || 'citicon'))
     .filter(e => historyModeFilter.has(e.mode))
     .filter(cocokCari());
+  if (typeof u18Saring === 'function') filtered = u18Saring(filtered);
 
   const sub = document.getElementById('history-subtitle');
   if (sub) sub.textContent = hist.length === 0
@@ -11768,7 +11787,7 @@ function renderHistory() {
     </div>`;
   };
 
-  const tunda = new Set(typeof pwInvPending === 'function' && !(typeof pwOn === 'function' && pwOn()) ? pwInvPending().map(e => e.id) : []);
+  const tunda = new Set(typeof pwInvPending === 'function' && !(typeof pwUi === 'function' && pwUi()) ? pwInvPending().map(e => e.id) : []);
   grid.innerHTML = filtered.map(e => {
     const date = e.docDate ? fmtDateID(e.docDate) : '';
     const modeIcon = e.mode === 'bata' ? SVG_ICON_BATA : SVG_ICON_PANEL;
@@ -12361,6 +12380,9 @@ function loadFromHistory(id) {
   panelRows    = e.panelRows    || [];
   bataRows     = e.bataRows     || [];
   groutingRows = e.groutingRows || [];
+  // v1.8.0: langkah di atas sempat menghitung memakai isi panel yang lama, jadi ongkir yang tersimpan bisa terhapus. Dipasang lagi.
+  ongkir = e.ongkir || ''; ongkirKeepOverThreshold = parseNum(ongkir) > 0;
+  if (document.getElementById('ongkirInput')) document.getElementById('ongkirInput').value = formatRibuanDisplay(ongkir);
   renderBataRows(); renderPanelRows(); renderGroutingRows();
   updatePhonePreview();
   updatePreview();
@@ -12433,7 +12455,7 @@ function resetToFreshInvoice() {
     { qty: '',      unit: 'SAK', size: '',      price: '80000'  },
   ];
   // v1.7.0: akun Procon lite mulai tanpa baris mortar kosong (diisi lewat kotak Mortar)
-  if (document.body.classList.contains('ds-v2')) bataRows.pop();
+  if (costEnabled()) bataRows.pop();
   panelRows = [
     { panjang: '322', qty: '9'  },
     { panjang: '297', qty: '22' },
@@ -12581,6 +12603,9 @@ function importHistoryData(event) {
 // ════════════════════════════════════════════════════════════════
 const PW_USERS = ['proconlite'];               // siapa yang sudah pakai UI baru
 function pwOn() { return !!(currentUser && PW_USERS.includes(currentUser.id)); }
+// v1.8.0: tampilan baru dipakai semua akun. Fiturnya (tab WA, Data, untung) tetap dijaga pwOn() dan costEnabled().
+const PW_UI = ['proconlite', 'proconpersada'];
+function pwUi() { return !!(currentUser && PW_UI.includes(currentUser.id)); }
 
 const PW_KEC = {"Kab. Pacitan": "Arjosari|Bandar|Donorojo|Kebonagung|Nawangan|Ngadirojo|Pacitan|Pringkuku|Punung|Sudimoro|Tegalombo|Tulakan", "Kab. Ponorogo": "Babadan|Badegan|Balong|Bungkal|Jambon|Jenangan|Jetis|Kauman|Mlarak|Ngebel|Ngrayun|Ponorogo|Pudak|Pulung|Sambit|Sampung|Sawoo|Siman|Slahung|Sooko|Sukorejo", "Kab. Trenggalek": "Bendungan|Dongko|Durenan|Gandusari|Kampak|Karangan|Munjungan|Panggul|Pogalan|Pule|Suruh|Trenggalek|Tugu|Watulimo", "Kab. Tulungagung": "Bandung|Besuki|Boyolangu|Campurdarat|Gondang|Kalidawir|Karangrejo|Kauman|Kedungwaru|Ngantru|Ngunut|Pagerwojo|Pakel|Pucanglaban|Rejotangan|Sendang|Sumbergempol|Tanggunggunung|Tulungagung", "Kab. Blitar": "Bakung|Binangun|Doko|Gandusari|Garum|Kademangan|Kanigoro|Kesamben|Nglegok|Panggungrejo|Ponggok|Sanankulon|Selopuro|Selorejo|Srengat|Sutojayan|Talun|Udanawu|Wates|Wlingi|Wonodadi|Wonotirto", "Kab. Kediri": "Badas|Banyakan|Gampengrejo|Grogol|Gurah|Kandangan|Kandat|Kayen Kidul|Kepung|Kras|Kunjang|Mojo|Ngadiluwih|Ngancar|Ngasem|Pagu|Papar|Pare|Plemahan|Plosoklaten|Puncu|Purwoasri|Ringinrejo|Semen|Tarokan|Wates", "Kab. Malang": "Ampelgading|Bantur|Bululawang|Dampit|Dau|Donomulyo|Gedangan|Gondanglegi|Jabung|Kalipare|Karangploso|Kasembon|Kepanjen|Kromengan|Lawang|Ngajum|Ngantang|Pagak|Pagelaran|Pakis|Pakisaji|Poncokusumo|Pujon|Singosari|Sumbermanjing Wetan|Sumberpucung|Tajinan|Tirtoyudo|Tumpang|Turen|Wagir|Wajak|Wonosari", "Kab. Lumajang": "Candipuro|Gucialit|Jatiroto|Kedungjajang|Klakah|Kunir|Lumajang|Padang|Pasirian|Pasrujambe|Pronojiwo|Randuagung|Ranuyoso|Rowokangkung|Senduro|Sukodono|Sumbersuko|Tekung|Tempeh|Tempursari|Yosowilangun", "Kab. Jember": "Ajung|Ambulu|Arjasa|Balung|Bangsalsari|Gumukmas|Jelbuk|Jenggawah|Jombang|Kalisat|Kaliwates|Kencong|Ledokombo|Mayang|Mumbulsari|Pakusari|Panti|Patrang|Puger|Rambipuji|Semboro|Silo|Sukorambi|Sukowono|Sumberbaru|Sumberjambe|Sumbersari|Tanggul|Tempurejo|Umbulsari|Wuluhan", "Kab. Banyuwangi": "Bangorejo|Banyuwangi|Blimbingsari|Cluring|Gambiran|Genteng|Giri|Glagah|Glenmore|Kabat|Kalibaru|Kalipuro|Licin|Muncar|Pesanggaran|Purwoharjo|Rogojampi|Sempu|Siliragung|Singojuruh|Songgon|Srono|Tegaldlimo|Tegalsari|Wongsorejo", "Kab. Bondowoso": "Binakal|Bondowoso|Botolinggo|Cermee|Curahdami|Grujugan|Jambesari Darus Sholah|Klabang|Maesan|Pakem|Prajekan|Pujer|Sempol|Sukosari|Sumberwringin|Taman Krocok|Tamanan|Tapen|Tegalampel|Tenggarang|Tlogosari|Wonosari|Wringin", "Kab. Situbondo": "Arjasa|Asembagus|Banyuglugur|Banyuputih|Besuki|Bungatan|Jangkar|Jatibanteng|Kapongan|Kendit|Mangaran|Mlandingan|Panarukan|Panji|Situbondo|Suboh|Sumbermalang", "Kab. Probolinggo": "Bantaran|Banyuanyar|Besuk|Dringu|Gading|Gending|Kotaanyar|Kraksaan|Krejengan|Krucil|Kuripan|Leces|Lumbang|Maron|Paiton|Pajarakan|Pakuniran|Sukapura|Sumber|Sumberasih|Tegalsiwalan|Tiris|Tongas|Wonomerto", "Kab. Pasuruan": "Bangil|Beji|Gempol|Gondangwetan|Grati|Kejayan|Kraton|Lekok|Lumbang|Nguling|Pandaan|Pasrepan|Pohjentrek|Prigen|Purwodadi|Purwosari|Puspo|Rejoso|Rembang|Sukorejo|Tosari|Tutur|Winongan|Wonorejo", "Kab. Sidoarjo": "Balongbendo|Buduran|Candi|Gedangan|Jabon|Krembung|Krian|Porong|Prambon|Sedati|Sidoarjo|Sukodono|Taman|Tanggulangin|Tarik|Tulangan|Waru|Wonoayu", "Kab. Mojokerto": "Bangsal|Dawarblandong|Dlanggu|Gedeg|Gondang|Jatirejo|Jetis|Kemlagi|Kutorejo|Mojoanyar|Mojosari|Ngoro|Pacet|Pungging|Puri|Sooko|Trawas|Trowulan", "Kab. Jombang": "Bandarkedungmulyo|Bareng|Diwek|Gudo|Jogoroto|Jombang|Kabuh|Kesamben|Kudu|Megaluh|Mojoagung|Mojowarno|Ngoro|Ngusikan|Perak|Peterongan|Plandaan|Ploso|Sumobito|Tembelang|Wonosalam", "Kab. Nganjuk": "Bagor|Baron|Berbek|Gondang|Jatikalen|Kertosono|Lengkong|Loceret|Nganjuk|Ngetos|Ngluyu|Ngronggot|Pace|Patianrowo|Prambon|Rejoso|Sawahan|Sukomoro|Tanjunganom|Wilangan", "Kab. Madiun": "Balerejo|Dagangan|Dolopo|Geger|Gemarang|Jiwan|Kare|Kebonsari|Madiun|Mejayan|Pilangkenceng|Saradan|Sawahan|Wonoasri|Wungu", "Kab. Magetan": "Barat|Bendo|Karangrejo|Karas|Kartoharjo|Kawedanan|Lembeyan|Magetan|Maospati|Ngariboyo|Nguntoronadi|Panekan|Parang|Plaosan|Poncol|Sidorejo|Sukomoro|Takeran", "Kab. Ngawi": "Bringin|Geneng|Gerih|Jogorogo|Karanganyar|Karangjati|Kasreman|Kedunggalar|Kendal|Kwadungan|Mantingan|Ngawi|Ngrambe|Padas|Pangkur|Paron|Pitu|Sine|Widodaren", "Kab. Bojonegoro": "Balen|Baureno|Bojonegoro|Bubulan|Dander|Gayam|Gondang|Kalitidu|Kanor|Kapas|Kasiman|Kedewan|Kedungadem|Kepohbaru|Malo|Margomulyo|Ngambon|Ngasem|Ngraho|Padangan|Purwosari|Sekar|Sugihwaras|Sukosewu|Sumberrejo|Tambakrejo|Temayang|Trucuk", "Kab. Tuban": "Bancar|Bangilan|Grabagan|Jatirogo|Jenu|Kenduruan|Kerek|Merakurak|Montong|Palang|Parengan|Plumpang|Rengel|Semanding|Senori|Singgahan|Soko|Tambakboyo|Tuban|Widang", "Kab. Lamongan": "Babat|Bluluk|Brondong|Deket|Glagah|Kalitengah|Karangbinangun|Karanggeneng|Kedungpring|Kembangbahu|Lamongan|Laren|Maduran|Mantup|Modo|Ngimbang|Paciran|Pucuk|Sambeng|Sarirejo|Sekaran|Solokuro|Sugio|Sukodadi|Sukorame|Tikung|Turi", "Kab. Gresik": "Balongpanggang|Benjeng|Bungah|Cerme|Driyorejo|Duduksampeyan|Dukun|Gresik|Kebomas|Kedamean|Manyar|Menganti|Panceng|Sangkapura|Sidayu|Tambak|Ujungpangkah|Wringinanom", "Kab. Bangkalan": "Arosbaya|Bangkalan|Blega|Burneh|Galis|Geger|Kamal|Klampis|Kokop|Konang|Kwanyar|Labang|Modung|Sepulu|Socah|Tanah Merah|Tanjung Bumi|Tragah", "Kab. Sampang": "Banyuates|Camplong|Jrengik|Karangpenang|Kedungdung|Ketapang|Omben|Pangarengan|Robatal|Sampang|Sokobanah|Sreseh|Tambelangan|Torjun", "Kab. Pamekasan": "Batumarmar|Galis|Kadur|Larangan|Pademawu|Pakong|Palengaan|Pamekasan|Pasean|Pegantenan|Proppo|Tlanakan|Waru", "Kab. Sumenep": "Ambunten|Arjasa|Batang Batang|Batuan|Batuputih|Bluto|Dasuk|Dungkek|Ganding|Gapura|Gayam|Giliginting|Guluk-Guluk|Kalianget|Kangayan|Kota Sumenep|Lenteng|Manding|Masalembu|Nonggunong|Pasongsongan|Pragaan|Ra'as|Rubaru|Sapeken|Saronggi|Talango", "Kota Kediri": "Kota|Mojoroto|Pesantren", "Kota Blitar": "Kepanjenkidul|Sananwetan|Sukorejo", "Kota Malang": "Blimbing|Kedungkandang|Klojen|Lowokwaru|Sukun", "Kota Probolinggo": "Kademangan|Kanigaran|Kedopok|Mayangan|Wonoasih", "Kota Pasuruan": "Bugul Kidul|Gadingrejo|Panggungrejo|Purworejo", "Kota Mojokerto": "Kranggan|Magersari|Prajuritkulon", "Kota Madiun": "Kartoharjo|Manguharjo|Taman", "Kota Surabaya": "Asem Rowo|Benowo|Bubutan|Bulak|Dukuh Pakis|Gayungan|Genteng|Gubeng|Gunung Anyar|Jambangan|Karang Pilang|Kenjeran|Krembangan|Lakarsantri|Mulyorejo|Pabean Cantian|Pakal|Rungkut|Sambikerep|Sawahan|Semampir|Simokerto|Sukolilo|Sukomanunggal|Tambaksari|Tandes|Tegalsari|Tenggilis Mejoyo|Wiyung|Wonocolo|Wonokromo", "Kota Batu": "Batu|Bumiaji|Junrejo"};
 const PW_TRUK = 11.52;
@@ -12741,7 +12766,7 @@ const PW_WM_PANEL = '<svg class="hc-wm" viewBox="0 0 24 24" aria-hidden="true"><
 const _pwOrigRenderHistory = renderHistory;
 renderHistory = function () {
   _pwOrigRenderHistory.apply(this, arguments);
-  if (!pwOn()) return;
+  if (!pwUi()) return;
   const pend = new Set(pwInvPending().map(e => String(e.id)));
   document.querySelectorAll('#history-grid .history-card').forEach(card => {
     const m = (card.getAttribute('onclick') || '').match(/loadFromHistory\((\d+)\)/); if (!m) return;
@@ -12759,13 +12784,13 @@ renderHistory = function () {
 };
 
 function pwSyncState() {
-  const n = PWS.db.outbox.length + pwInvPending().length;
+  const n = (pwOn() ? PWS.db.outbox.length : 0) + pwInvPending().length;
   if (!navigator.onLine) return { c: 'off', ic: PW_IC.cloudOff, t: n ? `Offline · ${n} di HP` : 'Offline' };
   if (n || PWS.busy) return { c: 'wait', ic: PW_IC.cloudUp, t: PWS.busy ? 'Mengirim…' : `${n} menunggu` };
   return { c: 'ok', ic: PW_IC.cloud, t: 'Tersinkron' };
 }
 function pwSyncUI() {
-  if (!pwOn()) { document.querySelectorAll('.sync-chip').forEach(e => e.remove()); return; }
+  if (!pwUi()) { document.querySelectorAll('.sync-chip').forEach(e => e.remove()); return; }
   const s = pwSyncState();
   document.querySelectorAll('#main-view>header,#cost-view>header,#profile-view>header,#history-view>header,#wa-view>header').forEach(h => {
     let c = h.querySelector('.sync-chip');
@@ -12777,19 +12802,19 @@ function pwSyncSheet() {
   const s = pwSyncState(), n = PWS.db.outbox.length, ni = pwInvPending().length;
   const cnt = PW_TABLES.reduce((a, t) => a + PWS.list(t).length, 0);
   pwOpen('Status data', `
-    <div class="pw-res"><small>${navigator.onLine ? 'Internet tersambung' : 'Tidak ada internet'}</small><b>${pwE(s.t)}</b><small>Terakhir tersinkron: ${pwAgo(PWS.db.syncedAt)}</small></div>
+    <div class="pw-res"><small>${navigator.onLine ? 'Internet tersambung' : 'Tidak ada internet'}</small><b>${pwE(s.t)}</b>${pwOn() ? `<small>Terakhir tersinkron: ${pwAgo(PWS.db.syncedAt)}</small>` : ''}</div>
     <div class="pw-tl" style="margin-top:12px">
       <div><span>${PW_IC.cloud.replace('<svg', '<svg width="16" height="16"')}</span><span><b>Tersimpan di HP &amp; cloud</b>: ada di HP ini (bisa dibuka tanpa internet) dan sudah masuk cloud, jadi aman walau HP hilang dan terlihat juga di HP/laptop lain yang login.</span></div>
       <div><span>${PW_IC.phone.replace('<svg', '<svg width="16" height="16"')}</span><span><b>Hanya di HP ini</b>: sudah tersimpan di HP, akan terkirim sendiri begitu ada internet.</span></div>
     </div>
-    <div class="pw-kv"><span>Data WA di HP ini</span><b>${cnt} data</b></div>
-    <div class="pw-kv"><span>Data WA menunggu terkirim</span><b>${n}</b></div>
+    ${pwOn() ? `<div class="pw-kv"><span>Data WA di HP ini</span><b>${cnt} data</b></div>
+    <div class="pw-kv"><span>Data WA menunggu terkirim</span><b>${n}</b></div>` : ''}
     <div class="pw-kv"><span>Invoice menunggu terkirim</span><b>${ni}</b></div>
     <div class="pw-kv"><span>Versi aplikasi</span><b>v${pwE(APP_VERSION)}</b></div>
-    <p class="pw-note">Tampilan memakai sistem desain yang sama dengan bricon-partner.com. Harga per kota, ulasan, dan nomor invoice memakai data yang sama dengan web dan tab Invoice.</p>
+    ${pwOn() ? `<p class="pw-note">Tampilan memakai sistem desain yang sama dengan bricon-partner.com. Harga per kota, ulasan, dan nomor invoice memakai data yang sama dengan web dan tab Invoice.</p>` : ''}
     <div class="pw-acts"><button class="pw-btn ink" onclick="pwSyncNow(this)">Sinkronkan sekarang</button></div>`);
 }
-async function pwSyncNow(b) { if (b) { b.disabled = true; b.textContent = 'Menyinkronkan…'; } await PWS.flush(); await pwInvRetry(); await PWS.pull(); pwClose(); toast('Data sudah disinkronkan'); }
+async function pwSyncNow(b) { if (b) { b.disabled = true; b.textContent = 'Menyinkronkan…'; } if (pwOn()) await PWS.flush(); await pwInvRetry(); if (pwOn()) await PWS.pull(); else await loadHistoryFromCloud(); pwClose(); toast('Data sudah disinkronkan'); }
 
 // ════════════════════════════════════════════════════════════════
 //  STATE + DATA BANTU
@@ -13365,7 +13390,7 @@ function pwMountNav() {
   SWIPE_VIEW_ID.wa = 'wa-view';
 }
 function pwApplyUser() {
-  document.body.classList.toggle('ds-v2', pwOn());
+  document.body.classList.toggle('ds-v2', pwUi());
   pwMountNav(); pwSyncUI();
   if (!pwOn()) { const w = document.getElementById('wa-view'); if (w) w.style.display = 'none'; return; }
   PWS.load(); pwLoadRefLocal();
@@ -15960,8 +15985,8 @@ document.addEventListener('click', e => {
   const bs = [...b.parentNode.children].filter(x => x.tagName === 'BUTTON'); bs[(bs.indexOf(b) + 1) % bs.length].click(); p8Cyc();
 }, true);
 const _p8SelFix = pwSelFix;
-pwSelFix = function () { if (pwOn()) p8Cyc(); return _p8SelFix.apply(this, arguments); };
-{ let q = 0; const st = () => new MutationObserver(() => { if (q || !currentUser || !pwOn()) return; q = 1; Promise.resolve().then(() => { q = 0; p8Cyc(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); document.body ? st() : document.addEventListener('DOMContentLoaded', st); }
+pwSelFix = function () { if (pwUi()) p8Cyc(); return _p8SelFix.apply(this, arguments); };
+{ let q = 0; const st = () => new MutationObserver(() => { if (q || !currentUser || !pwUi()) return; q = 1; Promise.resolve().then(() => { q = 0; p8Cyc(); }); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] }); document.body ? st() : document.addEventListener('DOMContentLoaded', st); }
 
 // ── 2. KEYBOARD ──
 // Apk baru mengecilkan panel saat keyboard muncul. Kalau panel tidak mengecil (apk lama atau HP tertentu),
@@ -16011,7 +16036,7 @@ window.p9HistY = () => P9.y;
 
 // ── pil hitam bergeser mengikuti tab yang aktif ─────────────────
 function p9Ink(bar, key, sel) {
-  if (!bar || !pwOn()) return;
+  if (!bar || !pwUi()) return;
   const a = bar.querySelector(sel); if (!a || !a.offsetWidth) return;
   let k = bar.querySelector(':scope>.p9-ink'); bar.classList.add('p9-bar');
   const to = { x: a.offsetLeft, y: a.offsetTop, w: a.offsetWidth, h: a.offsetHeight };
@@ -16023,7 +16048,7 @@ function p9Ink(bar, key, sel) {
   P9.ink[key] = to; put(to);
 }
 function p9Inks() {
-  if (!pwOn() || PW_MINI) return;
+  if (!pwUi() || PW_MINI) return;
   p9Ink(document.querySelector('#bottomNav .bottomnav-inner'), 'bawah', '.bottomnav-btn.active');
   document.querySelectorAll('.topnav').forEach(n => p9Ink(n, 'atas', '.topnav-btn.active'));
   p9Ink(document.getElementById('pwSeg'), 'wa', 'button.on');
@@ -16061,7 +16086,7 @@ function p9Go(from, to, y, fn) {
   fn();
   const next = p9Cur(), ord = swipeTabOrder(), dir = Math.sign(ord.indexOf(to) - ord.indexOf(from));
   p9Inks();
-  const plain = !pwOn() || PW_MINI || window.__diam || p9Reduce() || document.hidden || !next || !next.animate || !dir;
+  const plain = !pwUi() || PW_MINI || window.__diam || p9Reduce() || document.hidden || !next || !next.animate || !dir;
   if (plain) { if (y) window.scrollTo(0, y); return; }
   const o = { duration: 340, easing: P9_EASE, fill: 'both' };
   if (innerWidth > 768 || cur === next || !cur) {
@@ -16107,7 +16132,7 @@ loadFromHistory = function (id) {
   if (!_viewingHistoryDetail && (document.getElementById('custName').value.trim() || document.getElementById('custAddr').value.trim())) P9.draft = p9Snap();
   const r = _p9Load.apply(this, arguments);
   window.scrollTo(0, 0);
-  if (pwOn() && !P9.quiet && !p9Reduce()) { const m = document.getElementById('main-view').lastElementChild; if (m && m.animate) m.animate([{ transform: 'translate3d(60px,0,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: P9_EASE }); }
+  if (pwUi() && !P9.quiet && !p9Reduce()) { const m = document.getElementById('main-view').lastElementChild; if (m && m.animate) m.animate([{ transform: 'translate3d(60px,0,0)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: P9_EASE }); }
   return r;
 };
 // tombol kembali HP: daftar History kembali ke posisi terakhir
@@ -16162,7 +16187,7 @@ const _p9Csync = costSyncSectionTabs;
 costSyncSectionTabs = function () { const r = _p9Csync.apply(this, arguments); p9Inks(); return r; };
 const _p9Mode = setMode;
 setMode = function (m) {
-  if (!pwOn() || m === mode || !p9Show('main-view') || P9.run || P9.quiet) return _p9Mode.apply(this, arguments);
+  if (!pwUi() || m === mode || !p9Show('main-view') || P9.run || P9.quiet) return _p9Mode.apply(this, arguments);
   return p9Swap(() => document.getElementById(mode === 'panel' ? 'sec-panel' : 'sec-bata'), m === 'panel' ? 1 : -1, () => _p9Mode(m));
 };
 
@@ -16220,7 +16245,7 @@ pwRowAct = function (c) {
 
 // ── buka cepat ──────────────────────────────────────────────────
 const _p9User = applyUserProfile;
-applyUserProfile = function () { const r = _p9User.apply(this, arguments); try { localStorage.setItem('im_ui', pwOn() ? 'v2' : 'v1'); } catch (e) {} requestAnimationFrame(p9Inks); return r; };
+applyUserProfile = function () { const r = _p9User.apply(this, arguments); try { localStorage.setItem('im_ui', pwOn() ? 'v2' : pwUi() ? 'v3' : 'v1'); } catch (e) {} requestAnimationFrame(p9Inks); return r; };
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.)/.test(location.hostname))) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   navigator.serviceWorker.addEventListener('message', (e) => { if (e.data === 'versi-baru') p9UpCek(true); });
@@ -16421,7 +16446,7 @@ async function p9WebGo() {
 const P9_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l.8 12.5h9.4L17.500 7M10.200 11v5M13.800 11v5"/></svg>';
 const _p9HistCard = renderHistory;
 renderHistory = function () {
-  const r = _p9HistCard.apply(this, arguments); if (!pwOn()) return r;
+  const r = _p9HistCard.apply(this, arguments); if (!pwUi()) return r;
   const by = new Map((getHistory() || []).map(e => [String(e.id), e])), pend = new Set(pwInvPending().map(e => String(e.id)));
   document.querySelectorAll('#history-grid .history-card:not(.hc2)').forEach(c => {
     const id = ((c.getAttribute('onclick') || '').match(/loadFromHistory\((\d+)\)/) || [])[1], e = by.get(id); if (!e) return;
@@ -16858,7 +16883,7 @@ function invDrafSimpan() {
   }, 600);
 }
 if (!PW_MINI) {
-  ['input', 'change', 'click'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#main-view .sidebar') && !e.target.closest('#exportBtn,#newInvBtn')) invDrafSimpan(); }, true));
+  ['input', 'change', 'click'].forEach(t => document.addEventListener(t, e => { if (e.target.closest && e.target.closest('#main-view .sidebar') && !e.target.closest('#exportBtn,#newInvBtn,#u18Dl')) invDrafSimpan(); }, true));
   const _p10Last = restoreLastMainTab;
   restoreLastMainTab = function () {
     const punya = !!P9.draft, r = _p10Last.apply(this, arguments);
@@ -18190,6 +18215,238 @@ document.addEventListener('pointerdown', e => {
   const esc = v => { if (v.key === 'Escape') g17Lepas(true); };
   b.addEventListener('pointermove', gerak); ['pointerup', 'pointercancel'].forEach(t => b.addEventListener(t, lepas)); document.addEventListener('keydown', esc);
 });
+
+
+// ════════════════════════════════════════════════════════════════
+//  v1.8.0 (Reyhan 2026-12-31): akun ayah memakai tampilan yang sama, ditambah
+//  1. Unduh JPG / PDF bersebelahan   2. Kirim ke Sales (langsung ke chat WA, satu nomor per merek)
+//  3. History per bulan + filter bulan dan tahun   4. Unduh banyak invoice sekaligus
+//  Hanya akun proconpersada. Mau dipakai akun lain: ubah U18_USERS.
+// ════════════════════════════════════════════════════════════════
+const U18_USERS = ['proconpersada'];
+const u18On = () => !!(currentUser && !PW_MINI && U18_USERS.includes(currentUser.id));
+const U18 = { bln: 'all', thn: 'all', sales: {}, uid: '', jalan: null };
+const U18_MEREK = { citicon: 'Citicon', grandel: 'Grand Elephant', bricon: 'Bricon' };
+const U18_DL = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M5 19.500h14"/></svg>';
+
+// ── berkas: JPG, PDF, ZIP (dirakit sendiri, tanpa pustaka tambahan) ──
+const u18Jpg = (cv, q) => new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('gambar gagal dibuat')), 'image/jpeg', q || 0.92));
+/** hal = [{ b: Blob jpeg, w, h }]. Satu gambar per halaman A4, yang terlalu panjang dikecilkan supaya muat. */
+function u18Pdf(hal) {
+  const A = 595.28, T = 841.89, n = hal.length, isi = [], pos = []; let len = 0;
+  const tulis = (x) => { isi.push(x); len += typeof x === 'string' ? x.length : x.size; }, obj = (i, x) => { pos[i] = len; tulis(`${i} 0 obj\n${x}\nendobj\n`); };
+  tulis('%PDF-1.4\n');
+  obj(1, '<</Type/Catalog/Pages 2 0 R>>');
+  obj(2, `<</Type/Pages/Count ${n}/Kids[${hal.map((_, i) => `${3 + i * 3} 0 R`).join(' ')}]>>`);
+  hal.forEach((g, i) => {
+    const p = 3 + i * 3, k = Math.min(A / g.w, T / g.h), w = g.w * k, t = g.h * k, s = `q ${w.toFixed(2)} 0 0 ${t.toFixed(2)} ${((A - w) / 2).toFixed(2)} ${(T - t).toFixed(2)} cm /G Do Q`;
+    obj(p, `<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${A} ${T}]/Resources<</XObject<</G ${p + 2} 0 R>>>>/Contents ${p + 1} 0 R>>`);
+    obj(p + 1, `<</Length ${s.length}>>\nstream\n${s}\nendstream`);
+    pos[p + 2] = len; tulis(`${p + 2} 0 obj\n<</Type/XObject/Subtype/Image/Width ${g.w}/Height ${g.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${g.b.size}>>\nstream\n`); tulis(g.b); tulis('\nendstream\nendobj\n');
+  });
+  const x = len, m = 3 + n * 3;
+  tulis(`xref\n0 ${m}\n0000000000 65535 f \n${pos.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<</Size ${m}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+  return new Blob(isi, { type: 'application/pdf' });
+}
+let U18_CRC = null;
+function u18Crc(u) {
+  if (!U18_CRC) U18_CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = U18_CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0;
+}
+/** daftar = [{ nama, b: Blob }]. Tanpa dimampatkan, karena JPG memang sudah kecil. */
+async function u18Zip(daftar) {
+  const isi = [], pusat = [], enc = new TextEncoder(), d = new Date(); let len = 0, cl = 0;
+  const jam = d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1, tgl = (d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate();
+  const kepala = (sig, awal, crc, sz, nm, lokal) => { const v = new DataView(new ArrayBuffer(lokal ? 30 : 46)); v.setUint32(0, sig, true); let o = 4; if (!lokal) { v.setUint16(o, 20, true); o += 2; } [20, 0x800, 0, jam, tgl].forEach(z => { v.setUint16(o, z, true); o += 2; }); [crc, sz, sz].forEach(z => { v.setUint32(o, z, true); o += 4; }); v.setUint16(o, nm.length, true); if (!lokal) v.setUint32(42, awal, true); return new Uint8Array(v.buffer); };
+  for (const f of daftar) {
+    const nm = enc.encode(f.nama), crc = u18Crc(new Uint8Array(await f.b.arrayBuffer()));
+    pusat.push(kepala(0x02014b50, len, crc, f.b.size, nm), nm); cl += 46 + nm.length;
+    isi.push(kepala(0x04034b50, 0, crc, f.b.size, nm, true), nm, f.b); len += 30 + nm.length + f.b.size;
+  }
+  const v = new DataView(new ArrayBuffer(22)); v.setUint32(0, 0x06054b50, true); v.setUint16(8, daftar.length, true); v.setUint16(10, daftar.length, true); v.setUint32(12, cl, true); v.setUint32(16, len, true);
+  return new Blob([...isi, ...pusat, new Uint8Array(v.buffer)], { type: 'application/zip' });
+}
+async function u18Berkas(cv, fmt) { const b = await u18Jpg(cv); return fmt === 'pdf' ? u18Pdf([{ b, w: cv.width, h: cv.height }]) : b; }
+function u18Simpan(blob, nama) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = nama; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+
+// ── 1 + 2. tombol di form invoice ────────────────────────────────
+async function u18Unduh(fmt, b) {
+  const B = document.querySelectorAll('#u18Dl button'); B.forEach(x => { x.disabled = true; });
+  try { await doExport(fmt, b); } finally { B.forEach(x => { x.disabled = false; }); }
+}
+function u18Tombol() {
+  const on = u18On(), ex = document.getElementById('exportBtn'), cs = document.getElementById('copySalesBtn'); if (!ex || !cs) return;
+  let d = document.getElementById('u18Dl'), s = document.getElementById('u18Sales');
+  if (on && !d) {
+    ex.insertAdjacentHTML('beforebegin', `<div id="u18Dl" role="group" aria-label="Unduh invoice">${['jpg', 'pdf'].map(f => `<button type="button" class="btn-primary btn-green" onclick="u18Unduh('${f}',this)">${U18_DL}<span>Unduh ${f.toUpperCase()}</span></button>`).join('')}</div>`);
+    cs.insertAdjacentHTML('afterend', `<div id="u18Sales"><button type="button" class="btn-primary btn-sales" onclick="u18Kirim()">${PW_IC.wa}<span>Kirim ke Sales</span></button><p></p></div>`);
+    d = document.getElementById('u18Dl'); s = document.getElementById('u18Sales');
+  }
+  if (!d) return;
+  const edit = _viewingHistoryDetail && !isReadOnly;
+  d.style.display = on && !edit ? '' : 'none'; ex.style.display = on && !edit ? 'none' : ''; s.style.display = on ? '' : 'none';
+  u18SalesInfo();
+}
+const _u18Mode = updateActionButtonMode;
+updateActionButtonMode = function () { const r = _u18Mode.apply(this, arguments); u18Tombol(); return r; };
+const _u18Brand = setBrand;
+setBrand = function () { const r = _u18Brand.apply(this, arguments); u18SalesInfo(); return r; };
+
+const U18_KEY = () => 'u18_sales_' + currentUser.id;
+const u18Nomor = () => { const x = U18.sales[currentBrand]; return x && pw6PhOk(x.p) ? x : null; };
+function u18SalesInfo() {
+  const p = document.querySelector('#u18Sales p'); if (!p || !u18On()) return; const x = u18Nomor();
+  p.innerHTML = x ? `Sales ${U18_MEREK[currentBrand]}: ${pwE([x.n, pwFmtPhone(x.p)].filter(Boolean).join(', '))} <button type="button" onclick="u18Atur()">Ganti</button>` : '';
+}
+function u18Pesan() {
+  if (!document.getElementById('custName').value.trim()) { toast('Isi nama pelanggan dulu', 'error'); document.getElementById('custName').focus(); return ''; }
+  const t = buildSalesMessage(); if (t.includes('(item belum diisi)')) { toast('Isi barangnya dulu', 'error'); return ''; } return t;
+}
+function u18Kirim() { const t = u18Pesan(); if (!t) return; const x = u18Nomor(); x ? pwOpenWa(x.p, t) : u18Atur(true); }
+/** Nomor sales disimpan per merek, karena tiap merek punya sales sendiri. */
+function u18Atur(kirim) {
+  const x = U18.sales[currentBrand] || {}, m = U18_MEREK[currentBrand];
+  pwOpen(`Sales ${m}`, `<p class="pw-note" style="margin-top:0">Pesanan ${m} dikirim langsung ke chat orang ini. Cukup diisi sekali.</p>
+    ${pwF('Nomor WA', `<input id="u18P" type="tel" inputmode="tel" autocomplete="off" placeholder="0812 3456 7890" value="${pwE(x.p ? pwFmtPhone(x.p) : '')}">`)}
+    ${pwF('Nama (boleh kosong)', `<input id="u18N" autocomplete="off" value="${pwE(x.n || '')}">`)}
+    <div class="pw-acts"><button type="button" class="pw-btn ink" onclick="u18AturOk(${!!kirim})">${kirim ? 'Simpan dan buka WA' : 'Simpan'}</button></div>`);
+}
+function u18AturOk(kirim) {
+  const p = pwPhone62(pwV('u18P')), n = pwV('u18N').trim();
+  if (!/^62\d{8,13}$/.test(p)) { toast('Nomor WA belum benar', 'error'); document.getElementById('u18P').focus(); return; }
+  U18.sales = Object.assign({}, U18.sales, { [currentBrand]: { p, n, u: pwNow() } }); try { localStorage.setItem(U18_KEY(), JSON.stringify(U18.sales)); } catch (e) {}
+  pwClose(); u18SalesInfo(); if (kirim) { const t = u18Pesan(); if (t) pwOpenWa(p, t); } else toast('Nomor sales tersimpan');
+  u18SalesSync();
+}
+/** Yang paling baru menang per merek, jadi HP dan laptop sama. */
+async function u18SalesSync() {
+  const id = currentUser.id;
+  try {
+    const { data, error } = await _sb.from('wa_user_settings').select('data').eq('user_id', id).maybeSingle(); if (error || !currentUser || currentUser.id !== id) return;
+    const s = (data && data.data) || {}, awan = s.sales || {}, G = Object.assign({}, awan); let kirim = false;
+    Object.keys(U18.sales).forEach(k => { if (!G[k] || (U18.sales[k].u || '') > (G[k].u || '')) { G[k] = U18.sales[k]; kirim = true; } });
+    U18.sales = G; localStorage.setItem(U18_KEY(), JSON.stringify(G)); u18SalesInfo();
+    if (kirim) await _sb.from('wa_user_settings').upsert({ user_id: id, data: Object.assign({}, s, { sales: G }), updated_at: pwNow() });
+  } catch (e) {}
+}
+
+// ── 3. History: filter bulan/tahun dan pemisah per bulan ─────────
+/** 'YYYY-MM' dari tanggal invoice. */
+const u18Bln = (e) => /^\d{4}-\d{2}/.test(e.docDate || '') ? e.docDate.slice(0, 7) : pwIsoBln(e.ts);
+const pwIsoBln = (t) => { const d = new Date(t); return isNaN(d) ? '0000-00' : `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+const u18BlnNm = (k) => `${STAT_MONTHS[+k.slice(5) - 1] || 'Tanpa tanggal'} ${k.startsWith('0000') ? '' : k.slice(0, 4)}`.trim();
+const u18Urut = (a, b) => u18Bln(a).localeCompare(u18Bln(b)) || String(a.docDate || '').localeCompare(String(b.docDate || '')) || new Date(a.ts) - new Date(b.ts);
+const u18Pas = (e, b, t) => { const k = u18Bln(e); return (t === 'all' || k.slice(0, 4) === String(t)) && (b === 'all' || +k.slice(5) - 1 === +b); };
+function u18Saring(L) { return u18On() ? L.filter(e => u18Pas(e, U18.bln, U18.thn)).sort((a, b) => u18Urut(b, a)) : L; }
+const u18Thn = () => [...new Set((getHistory() || []).map(e => u18Bln(e).slice(0, 4)))].filter(y => y !== '0000').sort().reverse();
+const u18Opt = (v, l, cur) => `<option value="${v}"${String(cur) === String(v) ? ' selected' : ''}>${l}</option>`;
+const u18OptB = (cur, semua) => (semua ? u18Opt('all', 'Semua bulan', cur) : '') + STAT_MONTHS.map((m, i) => u18Opt(i, m, cur)).join('');
+const u18OptT = (cur, semua) => (semua ? u18Opt('all', 'Semua tahun', cur) : '') + u18Thn().map(y => u18Opt(y, y, cur)).join('');
+function u18Bar() {
+  let b = document.getElementById('u18Bar'); const tb = document.querySelector('#history-view .hist-toolbar'); if (!tb) return;
+  if (!u18On() || !(getHistory() || []).length) { if (b) b.remove(); return; }
+  if (!b) { tb.insertAdjacentHTML('beforebegin', '<div id="u18Bar"></div>'); b = document.getElementById('u18Bar'); }
+  const sig = [U18.bln, U18.thn, u18Thn()].join('|'); if (b.dataset.sig === sig) return; b.dataset.sig = sig;
+  b.innerHTML = `<div class="stat-filters"><select aria-label="Bulan" onchange="U18.bln=this.value;renderHistory()">${u18OptB(U18.bln, true)}</select><select aria-label="Tahun" onchange="U18.thn=this.value;renderHistory()">${u18OptT(U18.thn, true)}</select></div>
+    <button type="button" class="pw-btn ink" onclick="u18Banyak()">${U18_DL}Unduh banyak invoice</button>`;
+}
+const _u18Hist = renderHistory;
+renderHistory = function () {
+  const r = _u18Hist.apply(this, arguments); u18Bar(); if (!u18On()) return r;
+  const by = new Map((getHistory() || []).map(e => [String(e.id), e])), n = {}; let k0 = '';
+  const C = [...document.querySelectorAll('#history-grid .history-card')].map(c => { const e = by.get(((c.getAttribute('onclick') || '').match(/loadFromHistory\((\d+)\)/) || [])[1]), k = e ? u18Bln(e) : ''; n[k] = (n[k] || 0) + 1; return [c, k]; });
+  C.forEach(([c, k]) => {
+    if (!k || k === k0) return; k0 = k;
+    c.insertAdjacentHTML('beforebegin', `<div class="u18-bln"><h3>${u18BlnNm(k)}</h3><span>${n[k]} invoice</span>${k.startsWith('0000') ? '' : `<button type="button" aria-label="Unduh invoice ${u18BlnNm(k)}" onclick="u18Banyak('${k}')">${U18_DL}Unduh</button>`}</div>`);
+  });
+  return r;
+};
+
+// ── 4. unduh banyak ──────────────────────────────────────────────
+/** Susun satu invoice tanpa menyentuh isian form. Semuanya selesai dalam satu langkah, jadi tidak sempat terlihat. */
+function u18Html(e) {
+  const v = (x) => String(x || '').trim(), pm = document.getElementById('pricePerM2'), ow = document.getElementById('ongkir-wrap'), oi = document.getElementById('ongkirInput'), O = [ow.className, oi.value], B = ['bata-summary', 'panel-summary', 'biaya-langsir-summary'].map(i => document.getElementById(i)).filter(Boolean).map(x => [x, x.innerHTML, x.style.cssText]);
+  const L = [mode, currentBrand, bataRows, panelRows, groutingRows, ongkir, biayaLangsir, priceNonPasang, priceMode, pm.value, deliveryMethod, ongkirKeepOverThreshold];
+  try {
+    mode = e.mode; currentBrand = BRAND_META[e.brand] ? e.brand : 'citicon'; bataRows = e.bataRows || []; panelRows = e.panelRows || []; groutingRows = e.groutingRows || [];
+    deliveryMethod = e.deliveryMethod || 'kirim'; ongkir = e.ongkir || ''; ongkirKeepOverThreshold = parseNum(ongkir) > 0; biayaLangsir = e.biayaLangsir || ''; priceNonPasang = e.priceNonPasang || ''; pm.value = formatRibuanDisplay(e.pricePerM2 || '');
+    priceMode = e.priceMode || (parseNum(priceNonPasang) > 0 && !e.pricePerM2 ? 'nonpasang' : 'terpasang');
+    const p = { docNo: v(e.docNo), dateStr: fmtDateID(e.docDate || ''), salute: e.salute || 'Bpk.', custName: v(e.custName), custAddr: v(e.custAddr), custPhone: v(e.custPhone), custPhone2: v(e.custPhone2), bankInfo: e.bankInfo || '', bankInfoPanel: e.bankInfoPanel || e.bankInfo || '', deliveryMethod: e.deliveryMethod || 'kirim', pickupAddr: e.pickupAddr || '' };
+    return mode === 'bata' ? buildBata(p) : buildPanel(p);
+  } finally {
+    [mode, currentBrand, bataRows, panelRows, groutingRows, ongkir, biayaLangsir, priceNonPasang, priceMode, pm.value, deliveryMethod, ongkirKeepOverThreshold] = L;
+    B.forEach(([x, i, c]) => { x.innerHTML = i; x.style.cssText = c; }); [ow.className, oi.value] = O; syncMortarBox();
+  }
+}
+/** Kertas kosong terpisah: html2canvas menyalin seluruh halaman tiap kali memotret, jadi halamannya dibuat sekecil mungkin. */
+function u18Kertas() {
+  const f = document.createElement('iframe'); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.style.cssText = 'position:fixed;left:-9000px;top:0;width:794px;height:1200px;border:0;visibility:hidden'; document.body.append(f);
+  const d = f.contentDocument; d.open(); d.write(`<!DOCTYPE html><html lang="id"><head><style>${document.getElementById('tw-css').textContent}body{margin:0;background:#fff}#k{width:794px;min-height:1122px;background:#fff;overflow:hidden;visibility:visible}</style></head><body><div id="k"></div></body></html>`); d.close();
+  return { f, k: d.getElementById('k') };
+}
+async function u18Potret(K, e, sk) {
+  K.k.innerHTML = u18Html(e);
+  await Promise.all([...K.k.querySelectorAll('img')].map(i => i.decode ? i.decode().catch(() => {}) : 0));
+  const c = await html2canvas(K.k, { scale: sk, useCORS: true, backgroundColor: '#ffffff', logging: false, width: 794, height: K.k.offsetHeight, letterRendering: true, imageTimeout: 0 });
+  const o = { b: await u18Jpg(c, 0.88), w: c.width, h: c.height }; c.width = c.height = 0; return o;
+}
+const u18Nama = (t) => String(t).replace(/[\/\\:*?"<>|\s]+/g, '-').replace(/^-+|-+$/g, '');
+function u18Banyak(k) {
+  if (U18.jalan) return; const T = u18Thn(); if (!T.length) return toast('Belum ada invoice', 'error');
+  const akhir = (getHistory() || []).map(u18Bln).sort().pop();
+  U18.f = { per: k || U18.bln !== 'all' || U18.thn === 'all' ? 'bln' : 'thn', b: k ? +k.slice(5) - 1 : U18.bln !== 'all' ? +U18.bln : +akhir.slice(5) - 1, t: k ? k.slice(0, 4) : U18.thn !== 'all' ? U18.thn : akhir.slice(0, 4), m: 'all', fmt: (U18.f || {}).fmt || 'pdf' };
+  pwOpen('Unduh banyak invoice', '<div id="u18F"></div>'); u18F();
+}
+const u18Pilih = () => { const F = U18.f; return (getHistory() || []).filter(e => u18Pas(e, F.per === 'bln' ? F.b : 'all', F.t) && (F.m === 'all' || (e.brand || 'citicon') === F.m)).sort(u18Urut); };
+function u18F() {
+  const w = document.getElementById('u18F'), F = U18.f; if (!w) return; const n = u18Pilih().length, S = (k, a) => `<div class="pw-seg" role="group">${a.map(([v, l]) => `<button type="button" class="${F[k] === v ? 'on' : ''}" aria-pressed="${F[k] === v}" onclick="U18.f.${k}='${v}';u18F()">${l}</button>`).join('')}</div>`;
+  const sel = (k, o) => `<select data-fx="1" onchange="U18.f.${k}=this.value;u18F()">${o}</select>`;
+  w.innerHTML = `${S('per', [['bln', 'Per bulan'], ['thn', 'Per tahun']])}
+    <div class="u18-2">${F.per === 'bln' ? pwF('Bulan', sel('b', u18OptB(F.b))) : ''}${pwF('Tahun', sel('t', u18OptT(F.t)))}</div>
+    ${pwF('Merek', sel('m', u18Opt('all', 'Semua merek', F.m) + Object.keys(U18_MEREK).map(b => u18Opt(b, U18_MEREK[b], F.m)).join('')))}
+    <div class="pw-field"><span>Bentuk file</span>${S('fmt', [['pdf', 'PDF'], ['jpg', 'JPG']])}</div>
+    <p class="pw-note">${!n ? 'Tidak ada invoice pada pilihan ini.' : F.fmt === 'pdf' ? 'Digabung jadi satu PDF, satu invoice per halaman, siap dicetak.' : 'Satu gambar per invoice, dikemas dalam satu file ZIP.'}</p>
+    <div class="pw-acts"><button type="button" class="pw-btn ink" ${n ? '' : 'disabled'} onclick="u18Mulai()">${n ? `Unduh ${n} invoice` : 'Unduh'}</button></div>`;
+}
+async function u18Mulai() {
+  const L = u18Pilih(), F = Object.assign({}, U18.f), w = document.getElementById('u18F'); if (!L.length || U18.jalan || !w) return;
+  const J = U18.jalan = { stop: false }, nm = u18Nama(['invoice', F.m === 'all' ? '' : U18_MEREK[F.m], F.per === 'bln' ? STAT_MONTHS[F.b] : '', F.t].filter(Boolean).join(' ').toLowerCase());
+  // lewat apk, berkas dikirim sebagai teks panjang. Dibagi supaya memori HP tidak penuh.
+  const MAKS = PW_BR ? 9e6 : 150e6; let K = null, kump = [], besar = 0, bag = 0, jadi = 0; const dipakai = {};
+  w.innerHTML = `<div class="u18-j" role="status"><b>Menyiapkan 0 dari ${L.length}</b><div><i></i></div><p class="pw-note">Jangan tutup aplikasi dulu.</p></div><div class="pw-acts"><button type="button" class="pw-btn" id="u18Stop">Batal</button></div>`;
+  document.getElementById('u18Stop').onclick = () => { J.stop = true; };
+  const tulis = async (habis) => {
+    if (!kump.length) return; bag++; const f = nm + (habis && bag === 1 ? '' : `-bagian-${bag}`), x = kump; kump = []; besar = 0;
+    u18Simpan(F.fmt === 'pdf' ? u18Pdf(x) : await u18Zip(x), f + (F.fmt === 'pdf' ? '.pdf' : '.zip')); await new Promise(r => setTimeout(r, PW_BR ? 1500 : 300));
+  };
+  try {
+    K = u18Kertas();
+    for (const e of L) {
+      if (J.stop || !w.isConnected) { J.stop = true; break; }
+      const g = await u18Potret(K, e, 2); let n = u18Nama(`${e.docNo || e.id} ${(e.custName || '').slice(0, 30)}`); dipakai[n] = (dipakai[n] || 0) + 1; if (dipakai[n] > 1) n += '-' + dipakai[n]; g.nama = n + '.jpg';
+      if (kump.length && besar + g.b.size > MAKS) await tulis(false);
+      kump.push(g); besar += g.b.size; jadi++;
+      const b = w.querySelector('b'), i = w.querySelector('.u18-j i'); if (b) b.textContent = `Menyiapkan ${jadi} dari ${L.length}`; if (i) i.style.width = jadi / L.length * 100 + '%';
+      await new Promise(r => setTimeout(r, 0));
+    }
+    if (!J.stop) { await tulis(true); if (w.isConnected) pwClose(); toast(`✓ ${jadi} invoice diunduh${bag > 1 ? ` dalam ${bag} file` : ''}`); }
+    else { if (w.isConnected) u18F(); toast(bag ? `Dihentikan. ${bag} file sudah terunduh` : 'Unduhan dibatalkan'); }
+  } catch (e) { console.error(e); toast('Gagal mengunduh: ' + e.message, 'error'); if (w.isConnected) u18F(); }
+  finally { if (K) K.f.remove(); U18.jalan = null; }
+}
+
+// ── sambungan akun ───────────────────────────────────────────────
+const _u18User = applyUserProfile;
+applyUserProfile = function () {
+  const r = _u18User.apply(this, arguments);
+  try {
+    document.body.classList.toggle('u18', u18On());
+    if (U18.uid !== currentUser.id) { Object.assign(U18, { uid: currentUser.id, bln: 'all', thn: 'all', sales: {} }); if (u18On()) { try { U18.sales = JSON.parse(localStorage.getItem(U18_KEY()) || '{}') || {}; } catch (e) {} u18SalesSync(); } }
+    u18Tombol();
+  } catch (e) { console.error('u18', e); }
+  return r;
+};
+['online', 'offline'].forEach(t => window.addEventListener(t, () => { if (u18On()) pwSyncUI(); }));
 
 </script>
 </body>
